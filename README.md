@@ -7,7 +7,6 @@ Nama & NIM:
   
 Dokumen ini merangkum permasalahan operasional yang sering dialami oleh pengelola *homestay*, rekomendasi solusi berbasis *Software as a Service* (SaaS), model monetisasi yang sesuai untuk segmen UMKM/homestay, serta transformasi alur kerja dari sistem manual (*As-Is*) ke sistem terotomatisasi (*To-Be*).
 
--
 ## 1. Rumusan Masalah & Rekomendasi Solusi SaaS
 
 Pengelola *homestay* umumnya memiliki keterbatasan sumber daya manusia (sering kali dikelola sendiri oleh pemilik atau tim kecil), namun dituntut untuk hadir di berbagai *Online Travel Agent* (OTA) seperti Airbnb, Traveloka, Tiket.com, Agoda, dan Booking.com.
