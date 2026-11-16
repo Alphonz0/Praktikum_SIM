@@ -1,218 +1,91 @@
-# Praktikum_SIM
-# StayPilot – SaaS AI Agent untuk Homestay & Hostel UMKM
+# Analisis Kebutuhan SaaS Channel Manager untuk Homestay RumahTeman
+Nama & NIM:
+- Aufa Nur Falah (12010224130027)
+- Holy Candlelin
+- Hayfa Razi
+- Herviza Nafis
+  
+Dokumen ini merangkum permasalahan operasional yang sering dialami oleh pengelola *homestay*, rekomendasi solusi berbasis *Software as a Service* (SaaS), model monetisasi yang sesuai untuk segmen UMKM/homestay, serta transformasi alur kerja dari sistem manual (*As-Is*) ke sistem terotomatisasi (*To-Be*).
 
-Mitra: Rumah Teman Hostel & Homestay, Semarang · Tugas SIM (ERP, SCM, CRM) · Kelompok 2
+-
+## 1. Rumusan Masalah & Rekomendasi Solusi SaaS
 
-## 0. Catatan sebelum membaca
+Pengelola *homestay* umumnya memiliki keterbatasan sumber daya manusia (sering kali dikelola sendiri oleh pemilik atau tim kecil), namun dituntut untuk hadir di berbagai *Online Travel Agent* (OTA) seperti Airbnb, Traveloka, Tiket.com, Agoda, dan Booking.com.
 
-- Semua masalah di bawah adalah **hipotesis** dari jenis usaha dan listing publik di platform pemesanan. Belum dari wawancara. Beri tanda setelah bertemu pemilik: terbukti, tidak terbukti, atau perlu digali.
-- **SCM di penginapan** berarti pengadaan perlengkapan, linen, bahan sarapan, vendor laundry dan vendor perawatan, bukan pergudangan barang jualan. Jelaskan framing ini di laporan supaya tidak dianggap lemah.
-- StayPilot adalah nama kerja. Ganti sesuai selera kelompok.
+| No | Kategori Masalah | Rumusan Masalah (Pain Points) | Dampak Bisnis | Rekomendasi Solusi SaaS | Fitur Utama yang Dibutuhkan |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | **Manajemen Inventori & Ketersediaan** | Pemilik harus menutup/membuka ketersediaan kamar secara manual di setiap aplikasi OTA setiap kali ada tamu yang memesan atau membatalkan pesanan. | Terjadi *overbooking* (pemesanan ganda), pembatalan sepihak oleh homestay, terkena penalti dari OTA, dan reputasi/ulasan buruk. | **Real-Time Two-Way Sync (Channel Manager)** | Sinkronisasi kalender otomatis dua arah antar semua OTA dan pemesanan langsung (*walk-in*) dalam hitungan detik. |
+| **2** | **Manajemen Harga (Pricing)** | Kesulitan mengubah harga secara serentak saat musim liburan (*high season*), akhir pekan, atau hari kerja (*low season*) di berbagai platform. | Kehilangan potensi margin keuntungan saat permintaan tinggi, atau kamar kosong karena harga tidak kompetitif saat *low season*. | **Centralized Rate & Dynamic Pricing** | Pengaturan harga terpusat dari satu dasbor, pengaturan aturan harga otomatis berdasarkan okupansi atau musim (*rule-based pricing*). |
+| **3** | **Komunikasi & Administrasi Tamu** | Pemilik kewalahan membalas pesan masuk dari berbagai aplikasi OTA dan harus mengirimkan detail lokasi atau panduan *check-in* secara berulang via WhatsApp. | Respon lambat menurunkan peringkat homestay di algoritma OTA; kesalahan informasi *check-in* membuat tamu tidak nyaman. | **Unified Inbox & Automated Messaging** | Kotak masuk terpadu untuk semua OTA dan pesan otomatis (konfirmasi *booking*, pengingat *check-in*, dan permintaan ulasan). |
+| **4** | **Ketergantungan pada Komisi OTA** | Sebagian besar tamu datang dari OTA dengan potongan komisi tinggi (15%–20%), sementara homestay tidak memiliki sistem pemesanan mandiri. | Margin keuntungan tergerus oleh biaya komisi platform pihak ketiga. | **Direct Booking Engine** | Pembuatan tautan/widget pemesanan langsung (*commission-free*) yang bisa dipasang di bio Instagram, Google Business Profile, atau WhatsApp. |
+| **5** | **Pencatatan & Laporan Keuangan** | Data pemesanan, pembayaran DP, pelunasan, dan komisi OTA dicatat terpisah di buku tulis atau Excel manual. | Sulit mengetahui keuntungan bersih secara akurat, rawan selisih kas, dan memakan waktu saat rekapitulasi bulanan. | **Automated Reporting & PMS Lite** | Dasbor laporan okupansi, pendapatan kotor/bersih otomatis, dan pencatatan status pembayaran tamu (*Property Management System* sederhana). |
 
-## 1. Profil singkat mitra (verifikasi saat wawancara)
+---
 
-- Rumah Teman Hostel & Homestay, Jl. Lemah Gempal 1 No.25, Bulustalan, Semarang Selatan.
-- Dijual lewat banyak platform pemesanan online dan Instagram, dengan tipe hunian campuran (kamar hostel dengan kamar mandi bersama dan unit homestay).
-- Jam check-in 14.00–22.00, check-out 12.00, ada jam tenang malam hari, parkir berbayar, dan sarapan.
+## 2. Strategi Monetisasi SaaS
 
-## 2. 51 masalah spesifik yang bisa diselesaikan SaaS + AI Agent
+Karena target pasar adalah pengelola *homestay* (yang umumnya memiliki 1 hingga 15 kamar dan sensitif terhadap biaya tetap yang besar), model monetisasi harus fleksibel dan terasa terjangkau dibandingkan komisi OTA.
 
-Kolom ketiga menyebut apa yang dikerjakan AI Agent, bukan sekadar fitur dashboard. Singkatan: E = ERP, S = SCM, C = CRM.
+### A. Tiered Subscription (Langganan Berjenjang Berdasarkan Jumlah Kamar)
+* **Paket Starter (Gratis / Freemium):** Maksimal 1–2 kamar, sinkronisasi maksimal 2 OTA, dasbor dasar. *(Tujuan: Akuisisi pengguna dan validasi produk).*
+* **Paket Basic (Rp 150.000 – Rp 250.000 / bulan):** Maksimal 5 kamar, sinkronisasi *unlimited* OTA, kalender terpusat, dan laporan dasar.
+* **Paket Pro (Rp 350.000 – Rp 500.000 / bulan):** Maksimal 15 kamar, semua fitur Basic + *Direct Booking Engine*, *Automated WhatsApp Messaging*, dan *Dynamic Pricing*.
+* **Paket Enterprise / Multi-Property (Custom):** Untuk pengelola yang memiliki banyak unit homestay di berbagai lokasi.
 
-### A. Reservasi & Channel (9)
+### B. Transaction Fee (Biaya Transaksi pada Direct Booking)
+* Mengenakan biaya administrasi kecil (misalnya **1% – 2%** atau flat **Rp 2.500/transaksi**) khusus untuk pemesanan yang masuk melalui *Direct Booking Engine* yang menggunakan *payment gateway* terintegrasi (QRIS, Virtual Account). Angka ini jauh lebih menarik bagi pemilik dibandingkan komisi OTA sebesar 15%–20%.
 
-| No | Masalah spesifik | Peran AI Agent | Modul |
-| --- | --- | --- | --- |
-| 1 | Double booking karena kalender tiap platform dan booking langsung diperbarui manual | Menyinkronkan ketersediaan lintas channel dan menutup kamar otomatis saat terjual | E |
-| 2 | Booking dari WhatsApp/Instagram dicatat di buku atau chat, terpisah dari kalender | Membaca percakapan dan membuat booking di kalender pusat setelah konfirmasi staf | E, C |
-| 3 | Komisi tiap platform berbeda, pemilik tidak tahu pendapatan bersih per channel | Menghitung net revenue per channel dan menyarankan mendorong booking langsung | E |
-| 4 | Terlalu bergantung pada platform pemesanan, tidak ada halaman booking sendiri | Menyediakan halaman booking langsung dan agen chat yang memproses pemesanan | E, C |
-| 5 | Tarif tidak diperbarui saat akhir pekan, libur, atau acara besar di Semarang | Merekomendasikan tarif harian dari okupansi, kalender libur, dan acara | E |
-| 6 | Inventori campuran (per bed, per kamar privat, unit homestay) mudah bentrok | Mengatur alokasi dan menutup bed terkait saat kamar privat terjual | E |
-| 7 | Pembatalan dan no-show tidak ditangani, kamar kosong terlambat dijual ulang | Mendeteksi pembatalan, membuka slot, dan menawarkan ke daftar tunggu | E, C |
-| 8 | Permintaan perpanjang atau ubah tanggal butuh cek manual dan hitung selisih harga | Mengecek ketersediaan, menghitung selisih, dan menyiapkan konfirmasi | E |
-| 9 | Booking rombongan (komunitas, keluarga) dinegosiasi manual lewat chat | Menyusun penawaran paket multi-kamar dan tagihan DP | E, C |
+### C. Add-Ons (Fitur Tambahan Berbayar)
+* **WhatsApp Official API Blast:** Paket kuota pesan otomatis WhatsApp untuk pengiriman *invoice* digital dan kode *smart lock*.
+* **Integrasi Smart Lock (IoT):** Sinkronisasi pembuatan PIN pintu otomatis yang hanya aktif selama durasi menginap tamu.
 
-### B. Komunikasi Tamu (8)
+---
 
-| No | Masalah spesifik | Peran AI Agent | Modul |
-| --- | --- | --- | --- |
-| 10 | Pertanyaan berulang (jam check-in, parkir, sarapan, jarak ke stasiun) dijawab manual | Menjawab dari knowledge base penginapan | C |
-| 11 | Chat di luar jam kerja tidak terbalas sehingga calon tamu pindah ke tempat lain | Membalas instan dan menandai chat yang perlu manusia | C |
-| 12 | Tamu asing berbahasa Inggris dan bahasa lain sulit dilayani staf | Menerjemahkan dan membalas multibahasa | C |
-| 13 | Chat tersebar di WhatsApp pribadi, Instagram, dan inbox platform | Mengumpulkan semuanya di satu inbox dengan ringkasan | C |
-| 14 | Konfirmasi booking, instruksi kedatangan, dan pengingat dikirim manual | Mengirim pesan terjadwal sesuai status booking | C |
-| 15 | Aturan rumah (jam tenang, tamu tambahan, larangan tertentu) tidak disampaikan konsisten sehingga memicu konflik | Mengirim aturan dan meminta persetujuan tamu sebelum kedatangan | C |
-| 16 | Jam kedatangan tamu tidak diketahui sehingga penjaga menunggu atau tamu menunggu | Meminta estimasi tiba dan memberi tahu staf yang berjaga | C |
-| 17 | Keluhan tamu (AC, air panas, kebisingan) via chat tercecer | Mengklasifikasi keluhan dan membuat tiket perawatan otomatis | C, E |
+## 3. Alur Bisnis: As-Is vs. To-Be
 
-### C. Operasional Harian (10)
+### A. Alur Bisnis As-Is (Kondisi Saat Ini - Manual)
+Pada kondisi ini, pengelola bekerja secara reaktif dan melakukan banyak pekerjaan berulang (*repetitive tasks*).
 
-| No | Masalah spesifik | Peran AI Agent | Modul |
-| --- | --- | --- | --- |
-| 18 | Check-in memakai fotokopi KTP dan formulir kertas | Pre-check-in online dengan ekstraksi data dari foto identitas | E |
-| 19 | Rekap tamu untuk pelaporan ke lingkungan sekitar (RT/RW) dibuat manual | Menyusun rekap tamu siap lapor | E |
-| 20 | Jadwal pembersihan tidak sinkron dengan jam check-out dan booking berikutnya | Menyusun jadwal housekeeping otomatis dari booking | E |
-| 21 | Status kamar (kotor, bersih, siap) dikabarkan lewat chat | Memperbarui papan status kamar real-time dari laporan staf | E |
-| 22 | Pemeriksaan kamar setelah tamu pulang tidak terstandar sehingga kerusakan sulit dibuktikan | Memandu checklist foto dan membandingkan dengan kondisi sebelumnya | E |
-| 23 | Barang tertinggal tidak tercatat | Mencatat barang, mencocokkan ke tamu, dan menghubungi tamu | C |
-| 24 | Perawatan bersifat reaktif, AC atau kran baru diperbaiki setelah komplain | Menjadwalkan perawatan preventif dari riwayat tiket | E, S |
-| 25 | Staf sedikit dan tugas bergantung pada pemilik | Membagi tugas harian dan mengirim pengingat | E |
-| 26 | Pergantian shift tanpa serah terima tertulis | Membuat ringkasan serah terima otomatis | E |
-| 27 | Pemakaian listrik dan air tidak dipantau per kamar | Mencatat meter berkala dan memberi peringatan jika melonjak | E |
+```text
+[Tamu Memesan di OTA A]
+          │
+          ▼
+[Pemilik Menerima Notifikasi Email/Aplikasi OTA A]
+          │
+          ▼
+[Pemilik Membuka Aplikasi OTA B, C, dan D Secara Manual] ──► (Risiko: Telat update -> OVERBOOKING)
+          │
+          ▼
+[Menutup Ketersediaan Kamar Satu per Satu di Setiap OTA]
+          │
+          ▼
+[Mencatat Data Tamu & Harga di Buku Tulis / Excel]
+          │
+          ▼
+[Menghubungi Tamu via WhatsApp Secara Manual untuk Kirim Lokasi & Info Check-in]
+          │
+          ▼
+[Rekapitulasi Keuangan & Hitung Komisi OTA Secara Manual di Akhir Bulan]
+```
 
-### D. Keuangan & Harga (9)
+### B. Alur Bisnis To-Be (Kondisi Masa Depan - Dengan SaaS Channel Manager)
+Pada kondisi ini, sistem SaaS bertindak sebagai pusat kendali (*single source of truth*) yang mengotomatisasi distribusi data.
 
-| No | Masalah spesifik | Peran AI Agent | Modul |
-| --- | --- | --- | --- |
-| 28 | Pencairan dari platform pemesanan berbeda jadwal dan potongan, rekonsiliasi manual | Mencocokkan pencairan dengan booking dan menandai selisih | E |
-| 29 | Pembayaran langsung (tunai, transfer, QRIS) tidak dicocokkan dengan booking | Membaca bukti transfer dan mencocokkannya ke booking | E |
-| 30 | DP dan pelunasan rombongan tidak terpantau | Melacak status bayar dan menagih otomatis | E, C |
-| 31 | Tidak ada laporan okupansi, tarif rata-rata, dan pendapatan per kamar tersedia | Membuat dashboard KPI dan ringkasan mingguan dalam bahasa biasa | E |
-| 32 | Biaya operasional tidak dicatat per kategori sehingga laba bersih tidak jelas | Membaca foto struk dan mengkategorikan pengeluaran | E |
-| 33 | Harga ditentukan perasaan, biaya per kamar-malam tidak diketahui | Menghitung biaya per kamar terisi dan batas harga minimum | E |
-| 34 | Biaya tambahan (parkir, sarapan, extra bed, laundry) tidak selalu ditagih | Menambahkan biaya ke tagihan tamu otomatis | E |
-| 35 | Deposit atau ganti rugi kerusakan tanpa bukti | Mengikat foto kerusakan ke tagihan tamu | E |
-| 36 | Rekap omzet untuk kewajiban pajak (UMKM dan daerah) disusun mendadak | Menyusun rekap omzet bulanan. Verifikasi aturan setempat dengan ahli. | E |
-
-### E. Pengadaan & Vendor – SCM (9)
-
-| No | Masalah spesifik | Peran AI Agent | Modul |
-| --- | --- | --- | --- |
-| 37 | Perlengkapan (sabun, sampo, tisu, air mineral) habis mendadak | Memprediksi pemakaian dari okupansi dan membuat daftar belanja | S |
-| 38 | Linen dan handuk tidak terhitung jumlah dan kondisinya | Mengelola stok linen dengan batas minimum (par level) | S |
-| 39 | Laundry ke vendor luar tanpa pelacakan jumlah kirim dan terima | Melacak batch cucian dan menandai selisih | S |
-| 40 | Belanja bahan sarapan tidak sesuai jumlah tamu | Menghitung kebutuhan bahan dari jumlah tamu menginap besok | S |
-| 41 | Harga tidak dibandingkan antar toko atau pemasok | Membandingkan harga dari riwayat dan menyarankan tempat beli | S |
-| 42 | Vendor perawatan hanya di kontak HP tanpa riwayat biaya dan kualitas | Membuat direktori vendor dengan riwayat dan penilaian | S |
-| 43 | Barang kecil (kunci, remote, sprei) hilang atau rusak tanpa penggantian terjadwal | Mencatat aset dan mengingatkan penggantian | S |
-| 44 | Pembelian tanpa bukti tercatat sehingga sulit diaudit | Mengubah foto struk menjadi catatan pembelian dan penerimaan | S, E |
-| 45 | Aset besar (AC, kasur, lemari) tanpa jadwal servis dan garansi | Mengingatkan servis dan masa garansi | S, E |
-
-### F. Pengalaman Tamu & Data – CRM (6)
-
-| No | Masalah spesifik | Peran AI Agent | Modul |
-| --- | --- | --- | --- |
-| 46 | Tidak ada riwayat tamu sehingga tamu kembali diperlakukan seperti tamu baru | Membangun profil dan preferensi tamu dari percakapan dan booking | C |
-| 47 | Tidak ada insentif tamu kembali atau referral | Menawarkan promo personal ke tamu yang pernah menginap | C |
-| 48 | Ulasan di platform pemesanan tidak dipantau dan dibalas tidak konsisten | Membuat draf balasan dan merangkum tema keluhan | C |
-| 49 | Tidak ada follow-up setelah menginap untuk meminta ulasan | Mengirim terima kasih dan permintaan ulasan di waktu yang tepat | C |
-| 50 | Segmen tamu (backpacker asing, dinas, keluarga, mahasiswa) tidak diketahui sehingga promo salah sasaran | Mensegmentasi tamu dan menyarankan paket | C |
-| 51 | Data identitas tamu rawan bocor jika disimpan di galeri HP atau chat (kepatuhan UU PDP No. 27/2022) | Menyimpan data terenkripsi dengan masa simpan dan penghapusan otomatis | C, E |
-
-## 3. Konsep bisnis
-
-### 3.1 Ringkasan
-
-StayPilot adalah SaaS operasional untuk homestay, hostel, dan guest house kecil (5–20 kamar) di Indonesia. Bedanya dengan aplikasi manajemen penginapan biasa: **AI Agent mengerjakan tugasnya**, bukan hanya menampilkan data. Agent membalas tamu, mencegah double booking, membuat tiket perawatan, menyusun daftar belanja, dan merekap keuangan. Manusia hanya menyetujui keputusan penting.
-
-### 3.2 Pelanggan dan masalah inti
-
-- **Pelanggan awal:** pemilik homestay/hostel UMKM di Semarang, dimulai dari mitra pilot Rumah Teman, lalu Jawa Tengah.
-- **Masalah inti:** pemilik merangkap resepsionis, admin, dan keuangan, sehingga kehilangan tamu karena balasan lambat, kena double booking, dan tidak tahu laba sebenarnya.
-- **Mengapa belum selesai:** aplikasi manajemen penginapan global mahal, berbahasa Inggris, dan tidak menyentuh WhatsApp, kanal utama tamu lokal.
-
-### 3.3 Proposisi nilai
-
-- Satu sistem untuk tiga hal: kalender dan keuangan (ERP), perlengkapan dan vendor (SCM), tamu dan promosi (CRM).
-- Bekerja lewat WhatsApp dan foto, dua hal yang sudah dipakai staf tiap hari.
-- Hemat waktu admin dan mengurangi kehilangan booking, bukan menambah pekerjaan baru.
-
-### 3.4 Model bisnis (hipotesis harga, uji lewat wawancara)
-
-| Paket | Sasaran | Harga awal (hipotesis) | Isi |
-| --- | --- | --- | --- |
-| Starter | Hingga 5 kamar | Rp99.000–149.000 per bulan | Kalender, inbox, agent FAQ, laporan dasar |
-| Growth | Hingga 15 kamar | Rp249.000–349.000 per bulan | Ditambah agent operasional, perlengkapan, tarif dinamis |
-| Add-on | Semua paket | Berbasis pemakaian | Pesan WhatsApp, pembacaan identitas dan struk |
-
-Tanpa komisi per booking, ini bisa jadi pembeda dibanding platform pemesanan. Tanyakan kesediaan membayar ke pemilik sebelum memakai angka ini di laporan.
-
-### 3.5 Pembeda
-
-- Dibangun untuk skala UMKM Indonesia: harga terjangkau, bahasa Indonesia, alur lewat WhatsApp.
-- Agent yang bertindak dan meminta persetujuan, dengan jejak audit.
-- Menjembatani booking langsung dan platform pemesanan di satu kalender.
-
-### 3.6 Risiko dan mitigasi
-
-- **Akses data platform pemesanan terbatas.** Mulai dari sinkronisasi kalender (iCal/ekspor kalender jika tersedia), lalu integrasi resmi setelah ada skala.
-- **WhatsApp Business API butuh persetujuan dan biaya.** Prototype memakai simulator chat. Produksi menunggu akun resmi.
-- **Agent salah menjawab.** Batasi ke knowledge base, wajib persetujuan manusia untuk perubahan harga, booking, dan uang.
-- **Data identitas tamu sensitif.** Enkripsi, retensi terbatas, dan persetujuan sesuai UU PDP.
-- **Adopsi rendah.** Antarmuka sederhana di HP, pelatihan singkat, dan hasil terlihat dalam seminggu.
-
-## 4. Prototype produk
-
-### 4.1 Cakupan MVP: 12 masalah inti
-
-Karena anggota kelompok terbatas, kerjakan 12 masalah dari daftar 51. Sisanya masuk roadmap.
-
-| No | Masalah | Agent | Modul |
-| --- | --- | --- | --- |
-| 1 | Double booking lintas channel | Reservasi | E |
-| 5 | Tarif tidak diperbarui | Reservasi | E |
-| 10 | Pertanyaan tamu berulang | Concierge | C |
-| 13 | Chat tersebar | Concierge | C |
-| 14 | Konfirmasi dan pengingat manual | Concierge | C |
-| 17 | Keluhan tamu tercecer | Operasional | C, E |
-| 20 | Jadwal housekeeping tidak sinkron | Operasional | E |
-| 21 | Status kamar via chat | Operasional | E |
-| 28 | Rekonsiliasi pencairan platform | Keuangan | E |
-| 31 | Tidak ada laporan KPI | Keuangan | E |
-| 37 | Perlengkapan habis mendadak | Operasional | S |
-| 46 | Tidak ada riwayat tamu | Concierge | C |
-
-### 4.2 Empat AI Agent
-
-| Agent | Tugas | Alat yang dipakai | Persetujuan manusia |
-| --- | --- | --- | --- |
-| Reservasi | Sinkronisasi kalender, cegah double booking, usul tarif | Kalender, data booking | Perubahan tarif |
-| Concierge | Balas tamu, kumpulkan data, buat profil | Knowledge base, profil tamu | Hal di luar FAQ |
-| Operasional | Tiket perawatan, jadwal housekeeping, daftar belanja | Tiket, stok, jadwal | Pembelian dan pesanan vendor |
-| Keuangan & Insight | Rekonsiliasi, KPI, ringkasan mingguan | Pembayaran, pengeluaran | Koreksi catatan uang |
-
-### 4.3 Layar prototype
-
-1. **Dashboard hari ini:** check-in/out, kamar yang perlu dibersihkan, tugas, dan notifikasi agent.
-2. **Kalender kamar:** semua channel dalam satu tampilan dengan peringatan bentrok.
-3. **Inbox tamu:** chat simulasi WhatsApp, balasan agent, dan tombol ambil alih.
-4. **Papan housekeeping dan perawatan:** tiket otomatis dari chat dan status kamar.
-5. **Perlengkapan:** stok, batas minimum, dan daftar belanja yang disarankan.
-6. **Keuangan dan laporan:** pendapatan per channel, pengeluaran, dan KPI mingguan.
-
-### 4.4 Alur demo = skenario uji integrasi di tracker
-
-1. **Booking masuk:** kalender terisi, tamu masuk CRM, pesan konfirmasi terkirim.
-2. **Tamu mengeluh AC:** agent membuat tiket, tugas muncul di papan perawatan, tamu mendapat balasan.
-3. **Check-out:** status kamar menjadi kotor, jadwal pembersihan terbentuk, stok perlengkapan berkurang.
-4. **Stok menipis:** agent menyusun daftar belanja untuk disetujui.
-5. **Pembayaran masuk:** tercocokkan ke booking, laporan keuangan diperbarui.
-6. **Pembatalan:** kamar terbuka kembali, daftar tunggu ditawari, catatan uang dikoreksi.
-
-### 4.5 Arsitektur ringkas
-
-- **Frontend:** web app responsif (mobile-first) berbahasa Indonesia.
-- **Backend dan basis data:** layanan terkelola dengan database relasional, otentikasi, dan penyimpanan file.
-- **AI Agent:** model bahasa dengan pemanggilan alat (tool use) ke fungsi aplikasi, plus log setiap tindakan.
-- **Integrasi:** simulator WhatsApp dan sinkronisasi kalender untuk prototype.
-- **Keamanan:** hak akses per peran, enkripsi data identitas, dan kunci API tidak disimpan di sisi klien.
-
-### 4.6 Ukuran keberhasilan pilot
-
-- Waktu balas chat pertama turun dari jam ke menit.
-- Double booking nol selama masa uji.
-- Waktu rekap harian turun dari puluhan menit ke beberapa menit.
-- Perlengkapan habis mendadak turun.
-- Pemilik tahu pendapatan bersih per channel tiap minggu.
-
-Tangkap kondisi sebelum prototype dipakai (baseline) agar hasilnya bisa dibandingkan.
-
-## 5. Pertanyaan wawancara untuk memvalidasi
-
-1. Berapa persen booking datang dari platform pemesanan, WhatsApp, Instagram, dan walk-in?
-2. Ceritakan kejadian double booking atau tamu hilang terakhir. Apa akibatnya?
-3. Siapa yang membalas chat tamu di luar jam kerja, dan berapa lama biasanya?
-4. Bagaimana kamu tahu stok sabun, handuk, dan bahan sarapan sudah menipis?
-5. Bagaimana kamu menghitung untung bulan lalu, dan berapa lama mengerjakannya?
-6. Berapa yang bersedia kamu bayar per bulan untuk sistem yang mengurangi masalah-masalah itu?
+```text
+[Tamu Memesan di OTA A / Website Direct Booking / Walk-in]
+          │
+          ▼
+[Sistem SaaS Menerima Data Pemesanan Secara Real-Time]
+          │
+          ├─────────────────────────────────────────────────────────┐
+          ▼                                                         ▼
+[Otomatis Menutup Ketersediaan Kamar di OTA B, C, D]      [Otomatis Mencatat Data Tamu & Keuangan]
+  (Sinkronisasi < 5 detik, Zero Overbooking)                (Masuk ke Dasbor Laporan Real-Time)
+          │                                                         │
+          └────────────────────────────┬────────────────────────────┘
+                                       ▼
+          [Sistem Mengirim Pesan Otomatis (Invoice & Panduan Check-in) ke Tamu]
+                                       │
+                                       ▼
+          [Pemilik Hanya Memantau Okupansi & Performa Bisnis dari Satu Aplikasi]
+```
