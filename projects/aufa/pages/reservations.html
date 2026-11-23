@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reservasi | StaySync</title>
+<link rel="stylesheet" href="../css/reset.css">
+<link rel="stylesheet" href="../css/variables.css">
+<link rel="stylesheet" href="../css/typography.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/dashboard.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head><body><a class="skip-link" href="#konten">Lewati ke konten</a>
+<div class="app">
+<aside class="sidebar"><div class="sidebar__brand">StaySync<small>One Dashboard. Every Booking.</small></div>
+<nav aria-label="Menu utama"><ul class="nav">
+<li><a class="nav__link" href="../index.html">Ringkasan</a></li>
+<li><a class="nav__link" href="../pages/reservations.html" aria-current="page">Reservasi</a></li>
+<li><a class="nav__link" href="../pages/rooms.html">Kelola Kamar</a></li>
+<li><a class="nav__link" href="../pages/calendar.html">Kalender Ketersediaan</a></li>
+<li><a class="nav__link" href="../pages/channels.html">Saluran OTA</a></li>
+<li><a class="nav__link" href="../pages/reports.html">Laporan</a></li>
+<li><a class="nav__link" href="../pages/settings.html">Pengaturan</a></li>
+</ul></nav><p class="sidebar__plan">Paket Starter<br>Kamar terpakai: 18 dari 30</p></aside>
+<div><header class="topbar"><span class="topbar__brand">Stay<span>Sync</span></span><div class="property" role="group" aria-label="Properti aktif">Villa Asri Ungaran &#9662;</div><span class="text-muted">Senin, 23 November 2026</span></header>
+<main class="main" id="konten"><div class="container">
+<div class="page-header"><div><h1>Reservasi</h1><p>Lihat dan cari semua pemesanan tamu Anda.</p></div><button class="btn btn--primary" type="button">Tambah Reservasi</button></div><div class="grid grid--3">
+<div class="card stat"><span class="stat__label">Reservasi Aktif</span><span class="metric">42</span><span class="stat__note"></span></div>
+<div class="card stat"><span class="stat__label">Menunggu Pembayaran</span><span class="metric">6</span><span class="stat__note"></span></div>
+<div class="card stat"><span class="stat__label">Dibatalkan</span><span class="metric">3</span><span class="stat__note">bulan ini</span></div>
+</div>
+<div class="filters"><div class="field"><label for="q">Cari tamu</label><input class="input" id="q" type="search" placeholder="Nama atau kode booking"></div><div class="field"><label for="d">Tanggal</label><input class="input" id="d" type="date"></div><div class="field"><label for="st">Status</label><select class="input" id="st"><option>Semua status</option><option>Dikonfirmasi</option><option>Menunggu</option></select></div><div class="field"><label for="sr">Sumber</label><select class="input" id="sr"><option>Semua sumber</option><option>Booking.com</option><option>Agoda</option></select></div></div>
+<div class="table-wrap"><table class="table"><caption class="text-muted" style="text-align:left;padding:8px 16px">Daftar reservasi</caption><thead><tr><tr><th scope="col">Tamu</th><th scope="col">Tipe Kamar</th><th scope="col">Check-in</th><th scope="col">Check-out</th><th scope="col">Sumber</th><th scope="col">Pembayaran</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead><tbody><tr><td>Budi Santoso</td><td>Deluxe</td><td>23 Nov</td><td>25 Nov</td><td>Booking.com</td><td><span class="badge badge--success">Lunas</span></td><td><span class="badge badge--info">Check-in hari ini</span></td><td><button class="btn" type="button">Detail</button></td>
+<tr><td>Siti Rahmawati</td><td>Standard</td><td>24 Nov</td><td>26 Nov</td><td>Agoda</td><td><span class="badge badge--warning">DP 50%</span></td><td><span class="badge badge--neutral">Dikonfirmasi</span></td><td><button class="btn" type="button">Detail</button></td>
+<tr><td>Andi Pratama</td><td>Family Suite</td><td>22 Nov</td><td>23 Nov</td><td>Langsung</td><td><span class="badge badge--success">Lunas</span></td><td><span class="badge badge--warning">Check-out hari ini</span></td><td><button class="btn" type="button">Detail</button></td>
+<tr><td>Maya Putri</td><td>Deluxe</td><td>27 Nov</td><td>30 Nov</td><td>Traveloka</td><td><span class="badge badge--danger">Belum bayar</span></td><td><span class="badge badge--neutral">Menunggu</span></td><td><button class="btn" type="button">Detail</button></td></tbody></table></div>
+</div></main></div></div></body></html>
