@@ -1,2 +1,2 @@
 # StaySync Design System
-Token warna, jarak, radius: css/variables.css. Komponen (.card .btn .badge .table .field .input .status .empty .modal): css/components.css. Breakpoint 768px, 1024px, 1440px (mobile-first). Mobile: menu bawah yang bisa digeser; desktop: sidebar tetap.
+Token: css/variables.css. Komponen: components.css (card, btn, badge, table, field, input, status, notice, chip, timeline). Modul: inbox.css, payments.css. Breakpoint 768/1024/1440px, mobile-first. Menu dikelompokkan; modul yang belum dibuat tampil "Segera".

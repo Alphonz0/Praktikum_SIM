@@ -1,0 +1,3 @@
+.flow{display:grid;gap:var(--s2);counter-reset:s;grid-template-columns:1fr}.flow li{counter-increment:s;display:flex;gap:var(--s3);align-items:center;padding:var(--s3);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);font-size:.875rem}.flow li::before{content:counter(s);flex:0 0 28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.8rem}
+.methods{display:flex;flex-wrap:wrap;gap:var(--s2)}
+@media(min-width:768px){.flow{grid-template-columns:1fr 1fr}}

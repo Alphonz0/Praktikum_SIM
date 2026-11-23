@@ -11,3 +11,5 @@
 .grid{display:grid;gap:var(--s3);grid-template-columns:repeat(2,1fr)}
 .stack{display:grid;gap:var(--s4)}
 .skip-link{position:absolute;left:-999px}.skip-link:focus{left:var(--s2);top:var(--s2);background:#fff;padding:var(--s2);z-index:50}
+.nav-groups{display:flex;gap:var(--s1);overflow-x:auto}.nav-group{display:contents}.nav{display:contents}.nav__title{display:none}
+.nav__link--soon{opacity:.55;cursor:default}.nav__link--soon small{margin-left:6px;font-size:.7rem;border:1px solid #64748B;border-radius:99px;padding:0 6px}

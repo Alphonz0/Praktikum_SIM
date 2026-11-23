@@ -5,3 +5,4 @@
 .nav{flex-direction:column;overflow:visible}.topbar__brand{display:none}.main{padding-bottom:var(--s6)}.grid--4{grid-template-columns:repeat(4,1fr)}.grid--6{grid-template-columns:repeat(3,1fr)}.split{grid-template-columns:2fr 1fr}}
 @media(min-width:1440px){.grid--6{grid-template-columns:repeat(6,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:1024px){.sidebar{overflow-y:auto}.nav-groups{display:block;overflow:visible}.nav-group{display:block;margin-bottom:var(--s4)}.nav{display:flex;flex-direction:column}.nav__title{display:block;color:#94A3B8;font-size:.72rem;font-weight:600;padding:0 var(--s3) var(--s1)}.inbox{grid-template-columns:300px 1fr 280px}}
