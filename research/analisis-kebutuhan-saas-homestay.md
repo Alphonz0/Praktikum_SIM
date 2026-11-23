@@ -66,23 +66,6 @@ Pada kondisi ini, pengelola bekerja secara reaktif dan melakukan banyak pekerjaa
           ▼
 [Rekapitulasi Keuangan & Hitung Komisi OTA Secara Manual di Akhir Bulan]
 ```
-
-### B. Alur Bisnis To-Be (Kondisi Masa Depan - Dengan SaaS Channel Manager)
-Pada kondisi ini, sistem SaaS bertindak sebagai pusat kendali (*single source of truth*) yang mengotomatisasi distribusi data.
-
-```text
-[Tamu Memesan di OTA A / Website Direct Booking / Walk-in]
-          │
-          ▼
-[Sistem SaaS Menerima Data Pemesanan Secara Real-Time]
-          │
-          ├─────────────────────────────────────────────────────────┐
-          ▼                                                         ▼
-[Otomatis Menutup Ketersediaan Kamar di OTA B, C, D]      [Otomatis Mencatat Data Tamu & Keuangan]
-  (Sinkronisasi < 5 detik, Zero Overbooking)                (Masuk ke Dasbor Laporan Real-Time)
-          │                                                         │
-          └────────────────────────────┬────────────────────────────┘
-                                       ▼
           [Sistem Mengirim Pesan Otomatis (Invoice & Panduan Check-in) ke Tamu]
                                        │
                                        ▼
