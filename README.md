@@ -10,7 +10,7 @@ Repositori kolaboratif untuk analisis kebutuhan sistem, eksplorasi proses bisnis
 | No | Nama | NIM | Ruang Kerja Proyek | Fokus Modul / Peran |
 |:--:|:---|:---:|:---|:---|
 | 1 | **Aufa Nur Falah** | 12010224130027 | [`projects/aufa/`](projects/aufa/) | Channel Manager & Direct Booking |
-| 2 | **Holy Candlelin** | - | [`projects/holy/`](projects/holy/) | Modul Praktikum SIM |
+| 2 | **Holy Candlelin** | 12010225140051 | [`projects/holy/`](projects/holy/) | Modul Praktikum SIM |
 | 3 | **Hayfa Razi** | - | [`projects/hayfa/`](projects/hayfa/) | Modul Praktikum SIM |
 | 4 | **Herviza Nafis** | - | [`projects/herviza/`](projects/herviza/) | Modul Praktikum SIM |
 
