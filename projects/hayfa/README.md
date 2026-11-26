@@ -2,7 +2,7 @@
 
 ## Informasi Anggota
 - **Nama:** Hayfa Razi
-- **NIM:** 12010225140076
+- **NIM:** 12010225140070
 - **Fokus Fitur/Modul:** Modul Praktikum SIM (Homestay RumahTeman)
 - **Dokumen Riset:** [Lihat di research/analisis-kebutuhan-saas-homestay.md](../../research/analisis-kebutuhan-saas-homestay.md)
 
