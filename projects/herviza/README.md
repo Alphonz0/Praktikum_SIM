@@ -2,7 +2,7 @@
 
 ## Informasi Anggota
 - **Nama:** Herviza Nafis
-- **NIM:** -
+- **NIM:** 12010225140095
 - **Fokus Fitur/Modul:** Modul Praktikum SIM (Homestay RumahTeman)
 - **Dokumen Riset:** [Lihat di research/analisis-kebutuhan-saas-homestay.md](../../research/analisis-kebutuhan-saas-homestay.md)
 
