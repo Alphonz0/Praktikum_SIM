@@ -40,9 +40,9 @@
                 <span data-icon="calendar"></span>
                 Senin, 23 November 2026
               </span>
-              <a class="btn btn--primary" href="pages/reservations.html">
+              <button class="btn btn--primary" type="button" id="btn-dash-add">
                 <span data-icon="plus"></span> Reservasi Baru
-              </a>
+              </button>
             </div>
           </div>
 
@@ -334,7 +334,7 @@
               <div class="table-toolbar">
                 <div class="table-toolbar__left">
                   <h2 id="tabel-terbaru">Reservasi Terbaru</h2>
-                  <span class="badge badge--brand">4 baru</span>
+                  <span class="badge badge--brand" id="dash-res-count">4 total</span>
                 </div>
                 <div class="table-toolbar__right">
                   <div class="menu">
@@ -362,6 +362,7 @@
                 </div>
               </div>
 
+              <p class="text-muted" id="dash-res-msg" role="status" aria-live="polite" style="padding:0 16px"></p>
               <div class="table-wrap">
                 <table class="table">
                   <thead>
@@ -370,117 +371,10 @@
                       <th scope="col">Kamar &amp; tanggal</th>
                       <th scope="col">Kanal</th>
                       <th scope="col">Status</th>
-                      <th scope="col" class="cell-actions"><span class="visually-hidden">Aksi</span></th>
+                      <th scope="col" class="cell-actions">Aksi</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    <tr>
-                      <td>
-                        <div class="person">
-                          <span class="avatar" aria-hidden="true">BS</span>
-                          <span class="person__meta">
-                            <strong>Budi Santoso</strong>
-                            <span>budi.santoso@email.com</span>
-                          </span>
-                        </div>
-                      </td>
-                      <td><span class="cell-strong">Deluxe 201</span><span class="cell-sub">23–25 Nov · 2 malam</span></td>
-                      <td>
-                        <span class="chan"><i class="chan__logo chan__logo--booking">B</i>Booking.com</span>
-                      </td>
-                      <td><span class="badge badge--info badge--dot">Check-in hari ini</span></td>
-                      <td class="cell-actions">
-                        <div class="menu">
-                          <button class="icon-btn icon-btn--sm" type="button" data-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="Aksi untuk Budi Santoso">
-                            <span data-icon="dots"></span>
-                          </button>
-                          <div class="menu__panel" role="menu">
-                            <a class="menu__item" role="menuitem" href="pages/reservations.html">Lihat detail</a>
-                            <a class="menu__item" role="menuitem" href="pages/inbox.html">Kirim pesan</a>
-                            <a class="menu__item" role="menuitem" href="pages/payments.html">Catat pembayaran</a>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <div class="person">
-                          <span class="avatar avatar--blue" aria-hidden="true">SR</span>
-                          <span class="person__meta">
-                            <strong>Siti Rahmawati</strong>
-                            <span>siti.rahmawati@email.com</span>
-                          </span>
-                        </div>
-                      </td>
-                      <td><span class="cell-strong">Standard 103</span><span class="cell-sub">24–26 Nov · 2 malam</span></td>
-                      <td><span class="chan"><i class="chan__logo chan__logo--agoda">A</i>Agoda</span></td>
-                      <td><span class="badge badge--neutral badge--dot">Dikonfirmasi</span></td>
-                      <td class="cell-actions">
-                        <div class="menu">
-                          <button class="icon-btn icon-btn--sm" type="button" data-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="Aksi untuk Siti Rahmawati">
-                            <span data-icon="dots"></span>
-                          </button>
-                          <div class="menu__panel" role="menu">
-                            <a class="menu__item" role="menuitem" href="pages/reservations.html">Lihat detail</a>
-                            <a class="menu__item" role="menuitem" href="pages/inbox.html">Kirim pesan</a>
-                            <a class="menu__item" role="menuitem" href="pages/payments.html">Catat pembayaran</a>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <div class="person">
-                          <span class="avatar avatar--amber" aria-hidden="true">AP</span>
-                          <span class="person__meta">
-                            <strong>Andi Pratama</strong>
-                            <span>andi.pratama@email.com</span>
-                          </span>
-                        </div>
-                      </td>
-                      <td><span class="cell-strong">Family Suite 301</span><span class="cell-sub">22–23 Nov · 1 malam</span></td>
-                      <td><span class="chan"><i class="chan__logo chan__logo--direct">L</i>Langsung</span></td>
-                      <td><span class="badge badge--warning badge--dot">Check-out hari ini</span></td>
-                      <td class="cell-actions">
-                        <div class="menu">
-                          <button class="icon-btn icon-btn--sm" type="button" data-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="Aksi untuk Andi Pratama">
-                            <span data-icon="dots"></span>
-                          </button>
-                          <div class="menu__panel" role="menu">
-                            <a class="menu__item" role="menuitem" href="pages/reservations.html">Lihat detail</a>
-                            <a class="menu__item" role="menuitem" href="pages/housekeeping.html">Tugaskan housekeeping</a>
-                            <a class="menu__item" role="menuitem" href="pages/payments.html">Catat pembayaran</a>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <div class="person">
-                          <span class="avatar avatar--indigo" aria-hidden="true">MP</span>
-                          <span class="person__meta">
-                            <strong>Maya Putri</strong>
-                            <span>maya.putri@email.com</span>
-                          </span>
-                        </div>
-                      </td>
-                      <td><span class="cell-strong">Deluxe 202</span><span class="cell-sub">27–30 Nov · 3 malam</span></td>
-                      <td><span class="chan"><i class="chan__logo chan__logo--traveloka">T</i>Traveloka</span></td>
-                      <td><span class="badge badge--danger badge--dot">Belum bayar</span></td>
-                      <td class="cell-actions">
-                        <div class="menu">
-                          <button class="icon-btn icon-btn--sm" type="button" data-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="Aksi untuk Maya Putri">
-                            <span data-icon="dots"></span>
-                          </button>
-                          <div class="menu__panel" role="menu">
-                            <a class="menu__item" role="menuitem" href="pages/reservations.html">Lihat detail</a>
-                            <a class="menu__item" role="menuitem" href="pages/inbox.html">Kirim pengingat</a>
-                            <a class="menu__item" role="menuitem" href="pages/payments.html">Kirim tautan bayar</a>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
+                  <tbody id="dash-res-rows"></tbody>
                 </table>
               </div>
             </section>
@@ -664,6 +558,8 @@
       </main>
     </div>
   </div>
+<script src="js/crud-kit.js"></script>
+<script src="js/dashboard.js"></script>
 <script type="module">
 import { mountDashboardIcal } from './js/ical-widgets.js';
 mountDashboardIcal('dash-ical');
