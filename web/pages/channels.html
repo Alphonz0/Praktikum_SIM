@@ -15,13 +15,18 @@
     <aside class="sidebar" data-layout-sidebar></aside>
 <div class="app__body"><header class="topbar" data-layout-topbar></header>
 <main class="main" id="konten"><div class="container">
-<div class="page-header"><div><h1>Saluran OTA</h1><p>Integrasi belum aktif pada versi prototipe ini.</p></div></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><article class="card stack"><div class="card__head"><h2>Booking.com</h2><span class="badge badge--neutral">Belum Terhubung</span></div><p class="text-muted">Sinkronisasi terakhir: belum pernah</p><p class="text-muted">Setelah akses API resmi disetujui, stok dan harga bisa disinkronkan.</p><button class="btn" type="button" disabled>Hubungkan</button></article><article class="card stack"><div class="card__head"><h2>Agoda</h2><span class="badge badge--warning">Menunggu Akses API</span></div><p class="text-muted">Sinkronisasi terakhir: belum pernah</p><p class="text-muted">Setelah akses API resmi disetujui, stok dan harga bisa disinkronkan.</p><button class="btn" type="button" disabled>Hubungkan</button></article><article class="card stack"><div class="card__head"><h2>Traveloka</h2><span class="badge badge--neutral">Belum Terhubung</span></div><p class="text-muted">Sinkronisasi terakhir: belum pernah</p><p class="text-muted">Setelah akses API resmi disetujui, stok dan harga bisa disinkronkan.</p><button class="btn" type="button" disabled>Hubungkan</button></article><article class="card stack"><div class="card__head"><h2>Airbnb</h2><span class="badge badge--neutral">Belum Terhubung</span></div><p class="text-muted">Sinkronisasi terakhir: belum pernah</p><p class="text-muted">Setelah akses API resmi disetujui, stok dan harga bisa disinkronkan.</p><button class="btn" type="button" disabled>Hubungkan</button></article></div>
+<div class="page-header"><div><h1>Saluran OTA</h1><p>Kelola saluran OTA, status koneksi, dan komisi.</p></div><button class="btn btn--primary" type="button" id="btn-add">Tambah Saluran OTA</button></div>
+<p class="text-muted" id="ch-msg" role="status" aria-live="polite"></p>
+<div class="grid" id="channel-cards" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"></div>
+<section class="stack"><div class="card__head"><h2>Daftar Saluran OTA</h2><button class="btn" type="button" id="btn-reset">Kembalikan data contoh</button></div>
+<div class="table-wrap" id="ch-table-wrap"><table class="table"><caption class="text-muted" style="text-align:left;padding:8px 16px">Kelola saluran terhubung</caption><thead><tr><th scope="col">Saluran</th><th scope="col">Status</th><th scope="col">Komisi</th><th scope="col">Sinkronisasi Terakhir</th><th scope="col">Aksi</th></tr></thead><tbody id="ch-rows"></tbody></table></div>
+<div class="empty" id="ch-empty" hidden><p>Belum ada saluran OTA.</p></div></section>
 <section class="card stack">
 <div class="card__head"><h2>Sinkronisasi iCal</h2><span class="chip">AKTIF</span></div>
 <p class="text-muted">iCal tersedia lebih dulu daripada API resmi: kalender OTA bisa ditarik dan dibagikan tanpa menunggu persetujuan mitra. Ringkasan feed yang sudah terhubung ditampilkan di bawah.</p>
 <div id="ical-summary"></div>
 <div class="actions" style="justify-content:flex-start"><a class="btn btn--primary" href="ical-sync.html">Kelola Integrasi iCal</a></div>
-</section></div></main></div></div><script type="module">
+</section></div></main></div></div><script src="../js/crud-kit.js"></script><script src="../js/channels.js"></script><script type="module">
 import { mountChannelSummary } from '../js/ical-widgets.js';
 mountChannelSummary('ical-summary');
 </script>
