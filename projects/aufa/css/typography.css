@@ -1,3 +1,77 @@
-body{font-family:var(--font);font-size:15px;line-height:1.5;color:var(--text);background:var(--bg)}
-h1{font-size:1.5rem;line-height:1.25;color:var(--navy);font-weight:700}h2{font-size:1.05rem;color:var(--navy);font-weight:650}h3{font-size:.95rem;font-weight:600}
-.text-muted{color:var(--muted);font-size:.875rem}.metric{font-size:1.75rem;font-weight:700;color:var(--navy);line-height:1.1}
+/* Tipografi — hierarki ala TailAdmin: judul kecil semibold, angka metrik besar. */
+body {
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-body);
+  background: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  color: var(--text-strong);
+}
+
+h2 {
+  font-size: .9375rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -.005em;
+  color: var(--text-strong);
+}
+
+h3 {
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+p { color: inherit; }
+
+strong, b { font-weight: 600; }
+
+small { font-size: .75rem; }
+
+.text-muted { color: var(--text-muted); font-size: .8125rem; }
+.text-faint { color: var(--text-faint); font-size: .75rem; }
+.text-strong { color: var(--text-strong); }
+
+/* Angka metrik */
+.metric {
+  display: block;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  display: block;
+  font-size: .8125rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.eyebrow {
+  display: block;
+  font-size: .6875rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.num { font-variant-numeric: tabular-nums; }
+
+@media (min-width: 768px) {
+  body { font-size: 15px; }
+  h1 { font-size: 1.625rem; }
+  .metric { font-size: 1.875rem; }
+}

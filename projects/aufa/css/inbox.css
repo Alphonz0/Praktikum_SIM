@@ -1,6 +1,61 @@
-.inbox{display:grid;gap:var(--s3);grid-template-columns:1fr}
-.inbox__list,.inbox__thread,.inbox__info{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--s3);min-width:0}
-.conv{display:grid;gap:2px;padding:var(--s3);border-radius:var(--r-sm);border-bottom:1px solid var(--border)}.conv--active{background:#F0FDFA;border-color:transparent}.conv__top{display:flex;justify-content:space-between;gap:var(--s2);font-weight:600}.conv__meta{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;font-size:.78rem;color:var(--muted)}.conv__prev{font-size:.85rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.unread{background:var(--teal);color:#fff;border-radius:99px;font-size:.72rem;padding:0 7px}.prio{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--danger)}.prio--mid{background:var(--warning)}.prio--low{background:var(--border)}
-.thread{display:grid;gap:var(--s3);margin:var(--s3) 0}.bubble{max-width:85%;padding:var(--s3);border-radius:var(--r-md);background:#F1F5F9;font-size:.9rem}.bubble--out{justify-self:end;background:var(--teal);color:#fff}.bubble time{display:block;font-size:.72rem;opacity:.7;margin-top:2px}.bubble--note{justify-self:stretch;max-width:100%;background:#FFFBEB;border:1px dashed var(--orange);color:var(--text)}
-.quick{display:flex;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s3)}.quick .btn{min-height:36px;font-size:.8rem;font-weight:500}.composer textarea{width:100%;min-height:80px;padding:var(--s3);border:1px solid var(--border);border-radius:var(--r-sm);resize:vertical}
+.inbox { display: grid; gap: 16px; grid-template-columns: 1fr; }
+.inbox__list, .inbox__thread, .inbox__info {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-2xl);
+  padding: 14px;
+  min-width: 0;
+  box-shadow: var(--shadow-card);
+}
+.inbox__list ul { display: grid; gap: 2px; }
+.conv {
+  display: grid;
+  gap: 3px;
+  padding: 12px;
+  border-radius: var(--r-lg);
+  border-bottom: 1px solid var(--border-soft);
+  cursor: pointer;
+  transition: background .15s ease;
+}
+.conv:hover { background: var(--bg-hover); }
+.conv--active { background: var(--bg-active); border-color: transparent; }
+.conv__top { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; font-size: .84375rem; color: var(--text-strong); }
+.conv__prev { font-size: .8125rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conv__meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .71875rem; color: var(--text-muted); }
+.unread { background: var(--brand-500); color: #fff; border-radius: var(--r-full); font-size: .6875rem; font-weight: 600; padding: 0 7px; margin-left: auto; }
+.prio { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: var(--error-500); }
+.prio--mid { background: var(--warning-500); }
+.prio--low { background: var(--border-strong); }
+.thread { display: grid; gap: 12px; margin: 14px 0; }
+.bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--bg-subtle);
+  color: var(--text-body);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.bubble--out { justify-self: end; background: var(--brand-500); color: #fff; border-radius: 14px 14px 4px 14px; }
+.bubble time { display: block; font-size: .6875rem; opacity: .7; margin-top: 3px; }
+.bubble--note {
+  justify-self: stretch;
+  max-width: 100%;
+  background: var(--warning-50);
+  border: 1px dashed var(--warning-500);
+  color: var(--warning-700);
+}
+[data-theme="dark"] .bubble--note { background: rgba(247, 144, 9, .1); color: #FEC84B; }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.quick .btn { min-height: 32px; font-size: .75rem; font-weight: 500; }
+.composer textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  color: var(--text-strong);
+  resize: vertical;
+}
+.composer textarea:focus { outline: 0; border-color: var(--brand-400); box-shadow: 0 0 0 3px var(--ring); }
