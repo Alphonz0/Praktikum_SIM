@@ -9,13 +9,63 @@
 ---
 
 ## Panduan Memulai (Getting Started)
-*(Akan diperbarui seiring pembuatan prototipe oleh harness agent)*
 
-1. Buka folder ini di editor / agent.
-2. Jalankan perintah instalasi.
-3. Jalankan server lokal.
+Aplikasi ini HTML/CSS/JS tanpa build step. Karena memakai ES module, halaman harus dibuka lewat server lokal (bukan `file://`).
+
+1. Jalankan server dari folder ini:
+   - `python -m http.server 8000` (Windows bisa `py -m http.server 8000`), atau
+   - `node --version` lalu `npx serve .` bila Node tersedia.
+2. Buka `http://localhost:8000/login.html` lalu masuk, atau langsung `http://localhost:8000/index.html` untuk melihat prototipe tanpa Supabase.
+3. Opsional, hubungkan Supabase:
+   - Jalankan `supabase/schema.sql`, lalu `supabase/ical.sql`, di Supabase SQL Editor.
+   - Isi `js/config.js` (Project URL dan kunci publishable).
+   - Bila feed OTA diblokir CORS, deploy `supabase/functions/ical` lalu isi `ICAL_PROXY_URL` di `js/config.js`.
+4. Uji modul iCal tanpa browser:
+   - `node --test tests/` — 44 pemeriksaan parser, generator, penyimpanan, dan sinkronisasi.
+   - `node tools/check-ids.cjs` — memastikan semua id yang dipakai JS ada di markup.
+
+---
+
+## Modul Integrasi iCal (tambahan terbaru)
+
+Integrasi iCal memberi jalur integrasi OTA yang **bisa dipakai sekarang**, tanpa menunggu persetujuan API mitra resmi. Sifatnya terbatas dan jujur: hanya status tanggal.
+
+**Halaman:** [`pages/ical-sync.html`](pages/ical-sync.html) — menu *Integrasi iCal* di sidebar.
+
+| Arah | Yang terjadi | Berkas |
+| :--- | :--- | :--- |
+| **Import** | Tarik feed `.ics` dari Airbnb/Booking.com/Agoda, ubah setiap VEVENT menjadi blokir tanggal per tipe kamar. | `js/ical.js`, `js/ical-store.js` |
+| **Import manual** | Tempel isi `.ics` bila tautan diblokir CORS. | `pages/ical-sync.html` |
+| **Export** | Susun feed `.ics` dari blokir yang ada, lalu salin/unduh untuk ditempel ke kolom kalender eksternal OTA. | `buildExportIcs()` |
+| **Proxy** | Edge Function menarik feed dari sisi server dan mengembalikannya dengan header CORS. | `supabase/functions/ical/index.ts` |
+
+**Aturan tanggal yang dipakai:** sesuai RFC 5545, `DTEND` bersifat **eksklusif**. Pemesanan 4 Des sampai 6 Des memblokir malam 4 dan 5 Des (2 malam), sehingga `checkout` dan `checkin` pada hari yang sama tidak dianggap konflik.
+
+**Deteksi overbooking:** `findConflicts()` menandai tanggal yang diblokir oleh lebih dari satu kanal, lalu halaman menampilkan panel peringatan.
+
+**Batas yang perlu diketahui (jangan diklaim lebih):**
+- iCal tidak membawa harga, jumlah stok, atau data tamu; hanya status tanggal.
+- Pembaruan bergantung jadwal polling OTA, umumnya 15 menit sampai beberapa jam.
+- Karena itu iCal **mengurangi** tetapi belum menghilangkan risiko double booking; API kanal resmi tetap diperlukan untuk ARI penuh.
+- Blokir per tipe kamar, bukan per nomor kamar, karena feed OTA umumnya per listing.
+
+**Berkas baru:**
+
+| Berkas | Isi |
+| :--- | :--- |
+| `js/ical.js` | Parser/generator RFC 5545 murni: unfold, parse VEVENT, escape, fold 75 oktet, aritmetika tanggal, konflik. |
+| `js/ical-store.js` | Model feed, penyimpanan (adapter localStorage/Supabase), `syncFeed`, `syncAll`, ekspor, ringkasan. |
+| `js/ical-sync.js` | Controller halaman Integrasi iCal. |
+| `js/ical-widgets.js` | Widget read-only untuk Dashboard, Saluran OTA, dan Kalender. |
+| `css/ical.css` | Gaya khusus modul iCal. |
+| `supabase/ical.sql` | Tabel `ical_feeds`, `ical_sync_log`, `ical_export_tokens` + RLS. |
+| `supabase/functions/ical/index.ts` | Edge Function proxy + penyaji feed publik. |
+| `tests/ical.test.mjs`, `tests/ical-store.test.mjs` | 44 uji otomatis. |
+
+---
 
 # Riset Teknis: Channel Manager, Integrasi OTA, dan Pooled Inventory
+
 
 Dokumen ini merangkum konsep dasar sistem distribusi perhotelan/properti (*Channel Manager*), metode integrasinya, serta strategi pengelolaan inventaris untuk mencegah *overbooking*.
 

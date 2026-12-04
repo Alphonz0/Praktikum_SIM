@@ -5,10 +5,13 @@
 **Fase 4:** integrasi resmi satu per satu, mulai dari yang aksesnya paling pasti (pembayaran), setelah riset kelayakan selesai.
 **Fase 5:** AI, kampanye, analitik nyata, penagihan langganan.
 
+**Fase 2b (selesai):** modul JavaScript pertama yang berjalan nyata — **Integrasi iCal** (`pages/ical-sync.html`): impor feed OTA, impor manual, ekspor `.ics`, deteksi konflik overbooking, widget di Dashboard/Saluran OTA/Kalender, plus 44 uji otomatis dan skema Supabase + Edge Function.
+
 | Status | Modul |
 |---|---|
 | Dirancang penuh (tampilan) | Dashboard, Reservasi, Kalender, Kamar |
+| **Berfungsi (JavaScript nyata)** | **Integrasi iCal** |
 | Dirancang sebagian | Saluran OTA, Inbox, CRM, Payment, Direct Booking, Finance, Housekeeping, Tim, Marketing, AI, Insights, Langganan, Guest Experience, Laporan, Pengaturan |
 | Menunggu JavaScript | semua filter, form, dan tombol |
 | Menunggu backend | semua data |
-| Bergantung akses API eksternal | OTA, pesan, pembayaran, media sosial |
+| Bergantung akses API eksternal | OTA (ARI penuh), pesan, pembayaran, media sosial |

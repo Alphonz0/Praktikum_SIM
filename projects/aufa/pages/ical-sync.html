@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Integrasi iCal | StaySync</title>
+<link rel="stylesheet" href="../css/reset.css">
+<link rel="stylesheet" href="../css/variables.css">
+<link rel="stylesheet" href="../css/typography.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/dashboard.css">
+<link rel="stylesheet" href="../css/ical.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head><body><a class="skip-link" href="#konten">Lewati ke konten</a>
+<div class="app"><aside class="sidebar"><div class="sidebar__brand">StaySync<small>One Dashboard. Every Booking.</small></div><nav aria-label="Menu utama"><div class="nav-groups"><section class="nav-group"><h2 class="nav__title">Menu Utama</h2><ul class="nav"><li><a class="nav__link" href="../index.html">Dashboard</a></li><li><a class="nav__link" href="reservations.html">Reservasi</a></li><li><a class="nav__link" href="calendar.html">Kalender</a></li><li><a class="nav__link" href="rooms.html">Kelola Kamar</a></li><li><a class="nav__link" href="channels.html">Saluran OTA</a></li><li><a class="nav__link" href="ical-sync.html" aria-current="page">Integrasi iCal</a></li></ul></section><section class="nav-group"><h2 class="nav__title">Komunikasi</h2><ul class="nav"><li><a class="nav__link" href="inbox.html">Unified Inbox</a></li><li><a class="nav__link" href="guest-crm.html">Guest CRM</a></li><li><a class="nav__link" href="guest-experience.html">Guest Experience</a></li></ul></section><section class="nav-group"><h2 class="nav__title">Operasional Bisnis</h2><ul class="nav"><li><a class="nav__link" href="payments.html">Payment Center</a></li><li><a class="nav__link" href="direct-booking.html">Direct Booking</a></li><li><a class="nav__link" href="housekeeping.html">Housekeeping</a></li><li><a class="nav__link" href="team.html">Team Management</a></li></ul></section><section class="nav-group"><h2 class="nav__title">Pertumbuhan</h2><ul class="nav"><li><a class="nav__link" href="marketing.html">Marketing</a></li><li><a class="nav__link" href="ai-assistant.html">AI Assistant</a></li><li><a class="nav__link" href="insights.html">Business Insights</a></li></ul></section><section class="nav-group"><h2 class="nav__title">Manajemen</h2><ul class="nav"><li><a class="nav__link" href="finance.html">Finance</a></li><li><a class="nav__link" href="reports.html">Laporan</a></li><li><a class="nav__link" href="settings.html">Pengaturan</a></li><li><a class="nav__link" href="subscription.html">Subscription</a></li></ul></section></div></nav><p class="sidebar__plan">Paket Starter (contoh)<br>Kamar terpakai: 18 dari 30</p></aside>
+<div><header class="topbar"><span class="topbar__brand">Stay<span>Sync</span></span><div class="property" role="group" aria-label="Properti aktif">Villa Asri Ungaran &#9662;</div><span class="text-muted">Integrasi Kalender</span></header>
+<main class="main" id="konten"><div class="container">
+
+<div class="page-header"><div><h1>Integrasi iCal</h1><p>Tarik kalender OTA ke StaySync, dan bagikan kalender StaySync ke OTA.</p></div><button class="btn btn--primary" type="button" id="btn-sync-all">Sinkronkan Semua</button></div>
+
+<p class="notice">iCal hanya berisi status tanggal (terisi atau kosong) tanpa harga dan jumlah stok, dan pembaruannya bisa tertunda 15 menit sampai beberapa jam. Untuk proteksi overbooking yang ketat, tetap gunakan API kanal resmi.</p>
+<p class="text-muted" id="ical-msg" role="status" aria-live="polite"></p>
+
+<div class="ical-summary">
+<div class="card stat"><span class="stat__label">Feed aktif</span><span class="metric" id="st-feed">0</span></div>
+<div class="card stat"><span class="stat__label">Blokir terbaca</span><span class="metric" id="st-blok">0</span></div>
+<div class="card stat"><span class="stat__label">Malam terblokir</span><span class="metric" id="st-malam">0</span></div>
+<div class="card stat"><span class="stat__label">Tanggal berkonflik</span><span class="metric" id="st-konflik">0</span></div>
+</div>
+<p class="text-muted" id="st-catatan" hidden></p>
+
+<section class="card notice ical-conflict" id="ical-conflicts" hidden>
+<h2>Kemungkinan overbooking</h2>
+<p class="text-muted">Tanggal berikut diblokir oleh lebih dari satu kanal. Periksa apakah ini pemesanan ganda.</p>
+<ul id="ical-conflicts-list"></ul>
+</section>
+
+<section class="card stack">
+<div class="card__head"><h2>Tambah Feed iCal dari OTA</h2><span class="chip">IMPORT</span></div>
+<p class="text-muted">Tempel alamat kalender iCal dari Airbnb, Booking.com, Agoda, atau kanal lain. Setiap feed mewakili satu tipe kamar.</p>
+<form class="form-grid" id="form-add-feed" novalidate>
+<div class="field"><label for="f-name">Nama feed (opsional)</label><input class="input" id="f-name" autocomplete="off" placeholder="Airbnb - Deluxe"></div>
+<div class="field"><label for="f-channel">Kanal</label><select class="input" id="f-channel"></select></div>
+<div class="field"><label for="f-room">Tipe kamar</label><select class="input" id="f-room"></select></div>
+<div class="field"><label for="f-url">Alamat feed .ics</label><input class="input" id="f-url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.airbnb.com/calendar/ical/12345.ics?s=..."></div>
+<div class="actions" style="grid-column:1/-1"><button class="btn btn--primary" type="submit">Tambah Feed</button></div>
+</form>
+<details><summary class="text-muted">Di mana alamat iCal saya?</summary>
+<ol class="ical-steps" style="margin-top:12px">
+<li>Airbnb: menu Kalender, pilih listing, lalu Ekspor kalender.</li>
+<li>Booking.com: Extranet, Kalender, lalu Sinkronkan kalender.</li>
+<li>Agoda: YCS, bagian Kalender atau Rate and Availability.</li>
+<li>Salin tautan yang berakhiran .ics dan tempel di formulir atas.</li>
+</ol>
+</details>
+</section>
+
+<section class="stack">
+<div class="card__head"><h2>Feed Terhubung</h2><span class="chip">SINKRONISASI</span></div>
+<div class="stack" id="ical-feeds-wrap"><div class="stack" id="ical-feeds"></div></div>
+<div class="empty" id="ical-feeds-empty" hidden><p>Belum ada feed iCal.</p><p>Tambahkan feed di atas, atau impor manual bila tautan diblokir CORS.</p></div>
+</section>
+
+<section class="card stack ical-paste">
+<div class="card__head"><h2>Impor Manual (tanpa tautan)</h2><span class="chip">CADANGAN</span></div>
+<p class="text-muted">Banyak OTA tidak mengizinkan pengambilan langsung dari browser (CORS). Buka tautan iCal di tab baru, salin seluruh isinya, lalu tempel di sini.</p>
+<form id="form-paste" class="stack" novalidate>
+<div class="ical-paste__row">
+<div class="field"><label for="p-name">Nama sumber</label><input class="input" id="p-name" autocomplete="off" placeholder="Booking.com - Standard"></div>
+<div class="field"><label for="p-channel">Kanal</label><select class="input" id="p-channel"></select></div>
+</div>
+<div class="field"><label for="p-room">Tipe kamar</label><select class="input" id="p-room"></select></div>
+<div class="field"><label for="p-text">Isi berkas .ics</label><textarea class="input" id="p-text" spellcheck="false" placeholder="BEGIN:VCALENDAR&#10;VERSION:2.0&#10;...&#10;END:VCALENDAR"></textarea></div>
+<div class="actions"><button class="btn" type="button" id="btn-example">Isi contoh</button><button class="btn btn--primary" type="submit">Impor</button></div>
+</form>
+</section>
+
+<section class="card stack">
+<div class="card__head"><h2>Ekspor Kalender StaySync</h2><span class="chip">EXPORT</span></div>
+<p class="text-muted">Bagikan blokir dari StaySync ke OTA agar tanggal yang sudah terisi tidak dijual lagi di kanal lain. Berkas ini berisi seluruh blokir aktif dari semua feed.</p>
+<div class="actions" style="justify-content:flex-start"><button class="btn btn--primary" type="button" id="btn-export">Buat Feed Ekspor</button></div>
+<div class="ical-export" id="export-card" hidden>
+<div class="field"><label for="export-out">Isi feed .ics</label><textarea class="input" id="export-out" readonly></textarea></div>
+<div class="actions"><button class="btn" type="button" id="btn-copy-export">Salin</button><button class="btn btn--primary" type="button" id="btn-download-export">Unduh .ics</button></div>
+</div>
+</section>
+
+<section class="card stack">
+<div class="card__head"><h2>Log Sinkronisasi</h2><button class="btn btn--sm" type="button" id="btn-clear-log">Kosongkan</button></div>
+<div class="table-wrap" id="ical-log-wrap" hidden><table class="table ical-log"><caption class="text-muted" style="text-align:left;padding:8px 16px">20 kejadian terakhir</caption><thead><tr><th scope="col">Waktu</th><th scope="col">Sumber</th><th scope="col">Status</th><th scope="col">Keterangan</th><th scope="col">Jalur</th></tr></thead><tbody id="ical-log-rows"></tbody></table></div>
+<div class="empty" id="ical-log-empty"><p>Belum ada aktivitas sinkronisasi.</p></div>
+</section>
+
+</div></main></div></div>
+
+<dialog class="modal" id="del-dialog" aria-labelledby="del-title"><div class="stack"><h2 id="del-title">Hapus feed</h2><p id="del-text"></p><div class="actions"><button class="btn" type="button" id="del-cancel">Batal</button><button class="btn btn--danger" type="button" id="del-ok">Ya, hapus</button></div></div></dialog>
+
+<script type="module" src="../js/ical-sync.js"></script></body></html>
+
