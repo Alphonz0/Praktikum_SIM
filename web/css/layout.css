@@ -7,6 +7,10 @@
   min-height: 100dvh;
 }
 
+html[data-auth-pending="1"] .app {
+  visibility: hidden;
+}
+
 .app__body {
   display: flex;
   flex-direction: column;
@@ -398,10 +402,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 10px 8px;
+  padding: 6px 10px 4px;
   font-size: .8125rem;
   font-weight: 600;
   color: var(--text-strong);
+}
+
+.menu__sub {
+  padding: 0 10px 6px;
+  font-size: .71875rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .menu__item {
