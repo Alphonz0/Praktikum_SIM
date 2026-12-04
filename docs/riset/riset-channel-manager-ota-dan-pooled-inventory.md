@@ -35,7 +35,7 @@ Dalam menghubungkan kalender properti ke OTA, terdapat dua metode utama yang mem
 | **Risiko Double Booking** | **Tinggi**, karena adanya jeda waktu (*latency*) saat pembaruan kalender. | **Sangat Rendah**, karena pemotongan stok terjadi seketika. |
 | **Skala Penggunaan** | Cocok untuk properti kecil (1–3 unit villa/homestay) dengan trafik rendah. | Wajib untuk hotel, apartemen, atau manajemen properti dengan banyak unit dan kanal. |
 
-> Catatan implementasi: modul iCal pada prototipe ini memakai kolom kanan (batasan) sebagai dasar desain, sehingga panel peringatan overbooking ditampilkan secara eksplisit. Lihat [`../pages/ical-sync.html`](../pages/ical-sync.html).
+> Catatan implementasi: modul iCal pada prototipe ini memakai kolom kanan (batasan) sebagai dasar desain, sehingga panel peringatan overbooking ditampilkan secara eksplisit. Lihat [`../../web/pages/ical-sync.html`](../../web/pages/ical-sync.html).
 
 ---
 

@@ -1,87 +1,87 @@
-# Struktur Repositori & Konvensi
+# Struktur Repositori
 
-Dokumen ini menjelaskan **di mana setiap berkas harus diletakkan** agar repositori mudah dipahami manusia maupun sistem (agent AI, skrip, GitHub). Aturan ini berlaku untuk semua anggota.
+Repositori ini adalah **satu aplikasi**, bukan kumpulan folder per orang.
 
-## 1. Peta Repositori
+## 1. Peta
 
 ```text
 Praktikum_SIM/
-├── README.md                      # indeks utama: siapa mengerjakan apa, cara menjalankan
-├── AGENTS.md                      # SATU-SATUNYA aturan agen global
-├── .gitignore
+├── README.md          # ringkasan proyek, anggota, cara deploy
+├── AGENTS.md          # aturan kerja agent AI (global)
+├── project.json       # metadata aplikasi: stack, entrypoint, target deploy
+├── netlify.toml       # konfigurasi deploy statis (publish = "web")
 │
-├── docs/                          # dokumen milik KELOMPOK (bukan satu orang)
+├── web/               # ★ aplikasi yang di-deploy (satu-satunya kode klien)
+│   ├── README.md      # cara menjalankan & menguji
+│   ├── AGENTS.md      # aturan khusus folder aplikasi
+│   ├── index.html  login.html
+│   ├── pages/         # halaman modul
+│   ├── css/  js/      # gaya & logika
+│   └── tests/  tools/ # uji dan skrip pengembangan
+│
+├── supabase/          # backend: skema SQL + Edge Function
+│   ├── schema.sql
+│   ├── ical.sql
+│   └── functions/ical/index.ts
+│
+├── docs/              # SEMUA dokumen (tidak ada folder nama orang)
+│   ├── README.md      # indeks dokumen
+│   ├── kontribusi.md  # pemetaan penulis
+│   ├── struktur.md    # berkas ini
 │   ├── analisis-kebutuhan-saas-homestay.md
-│   └── STRUKTUR.md                # dokumen ini
+│   ├── riset/         # dokumen riset
+│   └── produk/        # dokumen produk & teknis
 │
-└── projects/                      # satu folder per anggota
-    ├── README.md                  # indeks keempat project
-    └── <nama>/
-        ├── README.md
-        ├── AGENTS.md
-        ├── project.json
-        ├── docs/
-        └── (kode, bila ada)
+├── tools/             # skrip tingkat repo (check-links)
+└── .github/workflows/ # deploy GitHub Pages (opsional)
 ```
 
-## 2. Aturan Penempatan Berkas
+## 2. Aturan Penempatan
 
-| Jenis berkas | Tempat yang benar | Tempat yang salah |
-| :--- | :--- | :--- |
-| Riset/analisis milik satu orang | `projects/<nama>/docs/` | root repo, root folder project, folder orang lain |
-| Dokumen bersama seluruh kelompok | `docs/` | `projects/<nama>/docs/` |
-| Kode/prototipe | `projects/<nama>/` (sejajar `docs/`) | `docs/`, root repo |
-| Panduan agent | `AGENTS.md` root + satu per project | menyebar di banyak berkas lain |
-| Metadata mesin | `projects/<nama>/project.json` | README saja |
+| Jenis berkas | Tempat |
+| :--- | :--- |
+| Halaman, CSS, JS, aset gambar | `web/` (aset di `web/assets/` bila ada) |
+| Uji otomatis & skrip yang butuh path aplikasi | `web/tests/`, `web/tools/` |
+| SQL, migrasi, Edge Function | `supabase/` |
+| Riset pasar/kompetitor/harga | `docs/riset/` |
+| Kebutuhan produk, arsitektur, desain, roadmap, panduan teknis | `docs/produk/` |
+| Dokumen bersama & konvensi | `docs/` (akar) |
+| Skrip pemeriksa seluruh repo | `tools/` |
 
-**Prinsip:** satu orang = satu folder. Jika sebuah berkas tidak jelas pemiliknya, berarti itu dokumen kelompok dan tempatnya di `docs/`.
+**Jangan:** membuat folder bernama orang, menaruh dokumen di `web/`, atau menaruh kode di `docs/`.
 
 ## 3. Konvensi Penamaan
 
-- Huruf kecil semua, kata dipisah tanda hubung: `riset-harga-dan-ekosistem-ota.md`.
-- **Tanpa** spasi, tanda kurung, garis bawah, atau awalan nomor urut (`03-`, `04-`).
-- **Tanpa** karakter non-ASCII (hindari `&`, `%`, huruf beraksen).
-- Satu topik = satu berkas; jangan membuat `(1)` atau `final`/`final2` sebagai penanda versi.
-- Format utama dokumen adalah **Markdown**. Berkas `.docx`/`.pdf` hanya sebagai arsip dan wajib punya pasangan `.md`.
+- Huruf kecil, kebab-case: `riset-harga-dan-ekosistem-ota.md`, `ical-sync.html`.
+- Tanpa spasi, kurung, garis bawah, awalan nomor (`03-`), atau karakter non-ASCII.
+- Pengecualian yang diizinkan: `README.md`, `AGENTS.md`, `LICENSE`.
+- Satu topik = satu berkas. Tidak ada `(1)`, `final`, `final2`.
+- Format dokumen utama **Markdown**; `.docx`/`.pdf` hanya arsip + wajib punya pasangan `.md`.
 
-Alasan: nama dengan spasi/kurung harus di-escape di shell, terpotong saat dijadikan URL, dan menyulitkan skrip.
+## 4. Mengapa Satu Folder Aplikasi
 
-## 4. Isi Wajib Tiap Project
+- **Deploy sederhana:** publish directory = `web`, tanpa memindahkan berkas.
+- **Path relatif aman:** seluruh rujukan aset memakai path relatif, jadi `web/` bisa dipindah atau dijadikan root host tanpa mengubah kode.
+- **Batas jelas:** kode klien (`web/`), backend (`supabase/`), dan dokumen (`docs/`) tidak tercampur.
+- **Tidak ada duplikasi:** tidak ada struktur yang harus disalin per orang.
 
-| Berkas | Fungsi | Wajib? |
-| :--- | :--- | :--- |
-| `README.md` | Identitas, status, cara menjalankan, peta folder, daftar dokumen | Ya |
-| `AGENTS.md` | Batasan kerja agent AI; merujuk `../../AGENTS.md` | Ya |
-| `project.json` | Metadata mesin | Ya |
-| `docs/` | Semua dokumen riset | Ya, bila ada dokumen |
+## 5. Alur Kerja
 
-Contoh `project.json` minimal:
-
-```json
-{
-  "slug": "nama-folder",
-  "anggota": { "nama": "Nama Lengkap", "nim": "1201022xxxxxxxx" },
-  "judul": "Judul singkat pekerjaan",
-  "status": "riset",
-  "stack": ["markdown"],
-  "entrypoint": null,
-  "dokumen": ["docs/contoh-dokumen.md"]
-}
+```bash
+git checkout -b feat/<topik>
+# ubah berkas...
+git add web/ docs/
+git commit -m "feat(<topik>): ringkasan"
+git push origin feat/<topik>
 ```
 
-Nilai `status` yang dipakai: `riset`, `prototipe-berjalan`, `selesai`.
-
-## 5. Alur Kerja Git
-
-1. Kerja di branch `work/<nama>` atau branch fitur.
-2. Hanya ubah folder sendiri; `docs/` dan `README.md` root adalah wilayah bersama (koordinasikan dulu).
-3. Commit dengan awalan `feat(<nama>)`, `docs(<nama>)`, atau `chore(<nama>)`.
-4. Ajukan Pull Request ke `main`.
+Buat Pull Request ke `main`. Kontribusi per anggota dicatat di [`kontribusi.md`](kontribusi.md), bukan lewat nama folder.
 
 ## 6. Pemeriksaan Sebelum Commit
 
-- [ ] Tidak ada berkas baru di luar folder sendiri (kecuali `docs/` bersama).
-- [ ] Semua dokumen ada di `docs/`, nama berkas sesuai konvensi.
-- [ ] `README.md` dan `project.json` diperbarui bila isi folder berubah.
-- [ ] Tidak ada kredensial/API key yang ikut ter-commit.
-- [ ] Bila ada kode: perintah uji di `README.md` benar-benar jalan.
+- [ ] Berkas di folder yang benar (lihat tabel §2).
+- [ ] Nama berkas sesuai konvensi (§3).
+- [ ] `cd web && node --test tests/` lulus dan `node tools/check-ids.cjs` bersih.
+- [ ] `node tools/check-links.cjs` (dari root) tidak menemukan tautan mati.
+- [ ] `README.md` / `docs/` masih akurat.
+- [ ] Tidak ada kredensial di dalam repo.

@@ -1,0 +1,21 @@
+# Deploy statis StaySync ke Netlify.
+# Tidak ada build step: Netlify hanya menerbitkan folder web/.
+
+[build]
+  publish = "web"
+  command = ""
+
+# Header keamanan dasar untuk situs statis.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Berkas .ics yang diunduh pengguna tidak boleh dibuka inline sebagai HTML.
+[[headers]]
+  for = "*.ics"
+  [headers.values]
+    Content-Type = "text/calendar; charset=utf-8"
+    Content-Disposition = "attachment"

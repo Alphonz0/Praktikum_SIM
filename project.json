@@ -1,0 +1,49 @@
+{
+  "nama": "StaySync",
+  "deskripsi": "Channel Manager & Direct Booking Engine untuk Homestay RumahTeman",
+  "jenis": "aplikasi-web-statis",
+  "status": "prototipe-berjalan",
+  "stack": ["html", "css", "javascript-vanilla", "es-module", "supabase"],
+  "build": "tanpa-build",
+  "entrypoint": "web/index.html",
+  "deploy": {
+    "publish_directory": "web",
+    "konfigurasi": ["netlify.toml", ".github/workflows/deploy-pages.yml"],
+    "catatan": "Situs statis tanpa build step. Vercel/Cloudflare: set directory ke web."
+  },
+  "menjalankan": {
+    "perintah": "py -m http.server 8000 --directory web",
+    "buka": "http://localhost:8000/index.html",
+    "butuh_server": true
+  },
+  "pengujian": {
+    "perintah": "cd web && node --test tests/",
+    "jumlah_uji": 44,
+    "tambahan": ["cd web && node tools/check-ids.cjs", "node tools/check-links.cjs"]
+  },
+  "backend": {
+    "sql": ["supabase/schema.sql", "supabase/ical.sql"],
+    "edge_functions": ["supabase/functions/ical/index.ts"],
+    "konfigurasi_klien": "web/js/config.js"
+  },
+  "modul_berfungsi": ["integrasi-ical"],
+  "dokumen": {
+    "indeks": "docs/README.md",
+    "riset": [
+      "docs/riset/riset-pasar-homestay.md",
+      "docs/riset/analisis-kompetitor-dan-strategi.md",
+      "docs/riset/riset-harga-dan-ekosistem-ota.md",
+      "docs/riset/analisis-kompetitor-lanjutan.md",
+      "docs/riset/riset-2-analisis-kompetitor-dan-fitur.md",
+      "docs/riset/riset-channel-manager-ota-dan-pooled-inventory.md"
+    ],
+    "produk": [
+      "docs/produk/product-requirements.md",
+      "docs/produk/module-architecture.md",
+      "docs/produk/design-system.md",
+      "docs/produk/development-roadmap.md",
+      "docs/produk/integration-feasibility.md",
+      "docs/produk/supabase-setup.md"
+    ]
+  }
+}
