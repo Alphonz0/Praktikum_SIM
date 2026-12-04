@@ -1,19 +1,43 @@
-# Praktikum Sistem Informasi Manajemen (SIM) — Kelompok SaaS Homestay
+# StaySync — Channel Manager & Direct Booking untuk Homestay
 
-Analisis kebutuhan dan prototipe SaaS **Channel Manager & Direct Booking** untuk Homestay RumahTeman. Repositori ini menggabungkan riset kelompok, riset individual, dan satu prototipe aplikasi yang berjalan.
+Proyek Praktikum Sistem Informasi Manajemen (SIM) berupa **aplikasi web siap deploy** untuk mengelola channel OTA homestay: kalender terpusat, reservasi, kamar, saluran OTA, integrasi iCal, hingga laporan.
+
+Repositori ini **satu aplikasi**, bukan kumpulan folder per orang. Seluruh kode ada di [`web/`](web/), dokumen di [`docs/`](docs/), dan backend Supabase di [`supabase/`](supabase/).
 
 ---
 
-## 👥 Anggota & Ruang Kerja
+## 🚀 Deploy
 
-| No | Nama | NIM | Folder | Fokus | Status |
-| :--: | :--- | :---: | :--- | :--- | :--- |
-| 1 | **Aufa Nur Falah** | 12010224130027 | [`projects/aufa/`](projects/aufa/) | Channel Manager & Direct Booking Engine | **Prototipe berjalan** |
-| 2 | **Holy Candlelin** | 12010225140051 | [`projects/holy/`](projects/holy/) | Analisis kompetitor & matriks fitur | Riset |
-| 3 | **Hayfa Razi** | 12010225140070 | [`projects/hayfa/`](projects/hayfa/) | Riset pasar & strategi positioning | Riset |
-| 4 | **Herviza Nafis** | 12010225140095 | [`projects/herviza/`](projects/herviza/) | Riset harga & ekosistem OTA | Riset |
+Aplikasi berupa situs statis tanpa build step. Publish directory: **`web`**.
 
-Prinsipnya sederhana: **satu orang = satu folder**. Semua berkas milik seseorang ada di dalam foldernya masing-masing; dokumen bersama ada di `docs/`.
+| Platform | Cara |
+| :--- | :--- |
+| **Netlify** | Hubungkan repo — `netlify.toml` sudah mengatur `publish = "web"`. Tidak perlu setting lain. |
+| **Vercel** | Import repo, set **Root Directory** = `web`, framework = *Other*. Build command kosong. |
+| **Cloudflare Pages** | Build command kosong, **Build output directory** = `web`. |
+| **GitHub Pages** | Aktifkan *Settings → Pages → Source: GitHub Actions*; workflow `.github/workflows/deploy-pages.yml` akan menerbitkan `web/`. |
+
+Setelah deploy, isi kunci Supabase publishable di [`web/js/config.js`](web/js/config.js) (lihat [`docs/produk/supabase-setup.md`](docs/produk/supabase-setup.md)). Tanpa Supabase, aplikasi tetap bisa dibuka dalam mode prototipe (data contoh di `localStorage`).
+
+---
+
+## 💻 Menjalankan Lokal
+
+```bash
+py -m http.server 8000 --directory web      # Windows
+# atau: python3 -m http.server 8000 --directory web
+```
+
+Buka <http://localhost:8000/index.html>.
+
+Uji otomatis:
+
+```bash
+cd web
+node --test tests/          # 44 pemeriksaan
+node tools/check-ids.cjs    # validasi id markup
+cd .. && node tools/check-links.cjs   # validasi tautan dokumen
+```
 
 ---
 
@@ -21,87 +45,81 @@ Prinsipnya sederhana: **satu orang = satu folder**. Semua berkas milik seseorang
 
 ```text
 Praktikum_SIM/
-├── README.md      # halaman ini — indeks repo
-├── AGENTS.md      # aturan kerja agent AI (satu sumber, berlaku untuk semua folder)
-├── .gitignore
+├── README.md                  # halaman ini
+├── AGENTS.md                  # aturan kerja agent AI
+├── project.json               # metadata aplikasi (stack, entrypoint, deploy)
+├── netlify.toml               # publish = "web"
 │
-├── docs/          # dokumen milik KELOMPOK
-│   ├── analisis-kebutuhan-saas-homestay.md   # rumusan masalah, monetisasi, alur As-Is vs To-Be
-│   └── struktur.md                           # konvensi penempatan & penamaan berkas
+├── web/                       # ★ SATU folder aplikasi yang di-deploy
+│   ├── index.html  login.html
+│   ├── pages/                 # 19 halaman modul
+│   ├── css/  js/              # token, shell, komponen, modul
+│   └── tests/  tools/
 │
-└── projects/      # satu folder per anggota
-    ├── README.md  # indeks keempat project
-    ├── aufa/      # aplikasi StaySync + modul Integrasi iCal (kode berjalan)
-    ├── hayfa/     # docs/riset-pasar-homestay.md, docs/analisis-kompetitor-dan-strategi.md
-    ├── herviza/   # docs/riset-harga-dan-ekosistem-ota.md, docs/analisis-kompetitor-lanjutan.md
-    └── holy/      # docs/riset-2-analisis-kompetitor-dan-fitur.md (+ .docx arsip)
+├── supabase/                  # backend (deploy terpisah)
+│   ├── schema.sql  ical.sql
+│   └── functions/ical/index.ts
+│
+├── docs/                      # semua dokumen, tanpa folder nama orang
+│   ├── README.md              # indeks dokumen
+│   ├── kontribusi.md          # siapa mengerjakan bagian apa
+│   ├── struktur.md            # konvensi repo
+│   ├── analisis-kebutuhan-saas-homestay.md
+│   ├── riset/                 # 7 dokumen riset
+│   └── produk/                # 6 dokumen produk & teknis
+│
+├── tools/check-links.cjs      # pemeriksa tautan dokumen
+└── .github/workflows/deploy-pages.yml
 ```
-
-Setiap folder project memakai susunan seragam: `README.md`, `AGENTS.md`, `project.json`, dan `docs/`. Detail konvensi: [`docs/struktur.md`](docs/struktur.md).
 
 ---
 
-## 🚀 Menjalankan Prototipe (projects/aufa)
+## ✨ Yang Sudah Berjalan
 
-Prototipe memakai ES module tanpa build step, jadi harus lewat server lokal:
-
-```bash
-cd projects/aufa
-py -m http.server 8000      # Windows; atau: python3 -m http.server 8000
-```
-
-Buka <http://localhost:8000/index.html>. Coba modul iCal: buka `pages/ical-sync.html` → **Isi contoh** → **Impor**.
-
-Pengujian tanpa browser:
-
-```bash
-node --test tests/          # 44 pemeriksaan
-node tools/check-ids.cjs    # validasi id markup
-```
-
-Folder lain (hayfa, herviza, holy) berisi dokumen; tidak ada yang perlu dijalankan.
-
----
-
-## 📊 Ringkasan Isi Riset
-
-| Dokumen | Pertanyaan yang dijawab |
+| Bagian | Status |
 | :--- | :--- |
-| [`docs/analisis-kebutuhan-saas-homestay.md`](docs/analisis-kebutuhan-saas-homestay.md) | Masalah apa yang dialami pengelola homestay? Solusi SaaS dan model monetisasi apa yang masuk akal? Bagaimana alur kerja berubah (As-Is → To-Be)? |
-| [`projects/hayfa/docs/riset-pasar-homestay.md`](projects/hayfa/docs/riset-pasar-homestay.md) | Siapa target pasar, fitur apa yang menentukan, seberapa siap dukungan Bahasa Indonesia? |
-| [`projects/hayfa/docs/analisis-kompetitor-dan-strategi.md`](projects/hayfa/docs/analisis-kompetitor-dan-strategi.md) | Bagaimana posisi kompetitor dari sisi harga dan bagaimana strategi masuk pasar? |
-| [`projects/herviza/docs/riset-harga-dan-ekosistem-ota.md`](projects/herviza/docs/riset-harga-dan-ekosistem-ota.md) | Berapa harga langganan yang wajar dan bagaimana ekosistem OTA di Indonesia? |
-| [`projects/herviza/docs/analisis-kompetitor-lanjutan.md`](projects/herviza/docs/analisis-kompetitor-lanjutan.md) | Di mana celah kompetitor yang bisa diisi produk kita? |
-| [`projects/holy/docs/riset-2-analisis-kompetitor-dan-fitur.md`](projects/holy/docs/riset-2-analisis-kompetitor-dan-fitur.md) | Bagaimana perbandingan lima channel manager populer dan fitur mana yang wajib ada? |
-| [`projects/aufa/docs/riset-channel-manager-ota-dan-pooled-inventory.md`](projects/aufa/docs/riset-channel-manager-ota-dan-pooled-inventory.md) | Bagaimana cara kerja ARI, iCal vs API, dan pooled inventory mencegah overbooking? |
+| 20 halaman antarmuka (dashboard + 19 modul) | Tampilan selesai, tema terang/gelap, responsif 375–1440px |
+| **Integrasi iCal** | **Berfungsi**: import feed OTA, impor manual, ekspor `.ics`, deteksi konflik, widget di 3 halaman |
+| Supabase | Skema + RLS + Edge Function tersedia; tabel perlu dijalankan manual di SQL Editor |
+| Integrasi API OTA (ARI penuh), pembayaran, WhatsApp | Belum — lihat [`docs/produk/integration-feasibility.md`](docs/produk/integration-feasibility.md) |
+
+Rincian aplikasi: [`web/README.md`](web/README.md).
+
+---
+
+## 👥 Anggota & Kontribusi
+
+| Nama | NIM | Kontribusi utama |
+| :--- | :--- | :--- |
+| Aufa Nur Falah | 12010224130027 | Aplikasi StaySync: arsitektur, 20 halaman UI, modul integrasi iCal, Supabase + Edge Function, uji otomatis |
+| Holy Candlelin | 12010225140051 | Analisis kompetitor & matriks fitur SaaS channel manager |
+| Hayfa Razi | 12010225140070 | Riset pasar homestay & strategi positioning |
+| Herviza Nafis | 12010225140095 | Riset harga & ekosistem OTA, analisis kompetitor lanjutan |
+
+Pemetaan dokumen per anggota: [`docs/kontribusi.md`](docs/kontribusi.md).
+
+---
+
+## 📚 Dokumen
+
+- Indeks lengkap: [`docs/README.md`](docs/README.md)
+- Rumusan masalah, monetisasi, alur As-Is vs To-Be: [`docs/analisis-kebutuhan-saas-homestay.md`](docs/analisis-kebutuhan-saas-homestay.md)
+- Kebutuhan produk: [`docs/produk/product-requirements.md`](docs/produk/product-requirements.md)
+- Riset teknis ARI / iCal / pooled inventory: [`docs/riset/riset-channel-manager-ota-dan-pooled-inventory.md`](docs/riset/riset-channel-manager-ota-dan-pooled-inventory.md)
 
 ---
 
 ## 🔄 Alur Kerja Git
 
-### Pertama kali (clone)
-
 ```bash
 git clone https://github.com/Alphonz0/Praktikum_SIM.git
 cd Praktikum_SIM
-```
-
-### Sebelum mulai bekerja
-
-```bash
-git checkout work/<nama>     # atau: git checkout -b work/<nama>
-git pull origin main
-```
-
-### Setelah selesai
-
-```bash
+git checkout -b feat/<topik>
+# ...kerjakan perubahan...
 git status
-git add projects/<nama>/
-git commit -m "feat(<nama>): deskripsi singkat"
-git push origin work/<nama>
+git add web/ docs/
+git commit -m "feat(<topik>): deskripsi singkat"
+git push origin feat/<topik>
 ```
 
-Lalu buat **Pull Request** dari `work/<nama>` ke `main` di GitHub: klik **Compare & pull request**, isi judul dan ringkasan perubahan.
-
-**Aturan penting:** hanya ubah folder sendiri. `README.md` root, `AGENTS.md`, dan `docs/` adalah wilayah bersama — koordinasikan dulu sebelum mengubahnya.
+Lalu buat Pull Request ke `main`. Aturan lengkap ada di [`AGENTS.md`](AGENTS.md) dan [`docs/struktur.md`](docs/struktur.md).

@@ -95,5 +95,5 @@ Pada kondisi ini, pemilik cukup menetapkan aturan sekali, lalu sistem yang beker
 
 **Yang berubah dari sisi pemilik:** tidak lagi membuka aplikasi OTA satu per satu, tidak lagi mencatat manual di buku/Excel, dan tidak lagi menghitung komisi OTA dengan tangan. Tugasnya bergeser dari operator menjadi pemantau.
 
-> Catatan: versi iCal (lihat [`../projects/aufa/docs/riset-channel-manager-ota-dan-pooled-inventory.md`](../projects/aufa/docs/riset-channel-manager-ota-dan-pooled-inventory.md)) adalah **langkah antara** menuju To-Be: stok tersinkron, tetapi masih dengan jeda polling dan tanpa harga. ARI penuh baru tercapai lewat API kanal resmi.
+> Catatan: versi iCal (lihat [`riset/riset-channel-manager-ota-dan-pooled-inventory.md`](riset/riset-channel-manager-ota-dan-pooled-inventory.md)) adalah **langkah antara** menuju To-Be: stok tersinkron, tetapi masih dengan jeda polling dan tanpa harga. ARI penuh baru tercapai lewat API kanal resmi.
 

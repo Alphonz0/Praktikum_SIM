@@ -1,0 +1,99 @@
+# StaySync — Aplikasi Web
+
+Satu-satunya folder aplikasi yang di-deploy. Isinya seluruh antarmuka dan logika sisi klien: 20 halaman, komponen CSS, modul JavaScript, serta uji otomatis.
+
+| Keterangan | Isi |
+| :--- | :--- |
+| **Jenis** | Situs statis (HTML/CSS/JS), ES module |
+| **Build** | Tidak ada — tidak perlu `npm install` maupun bundler |
+| **Publish directory** | `web` |
+| **Backend opsional** | Supabase (lihat [`../supabase/`](../supabase/)) |
+
+---
+
+## Menjalankan Lokal
+
+Halaman memakai ES module, jadi harus lewat server lokal (bukan `file://`):
+
+```bash
+# dari root repo
+cd web
+py -m http.server 8000         # Windows
+# atau: python3 -m http.server 8000
+```
+
+Buka <http://localhost:8000/index.html>. Untuk mencoba modul iCal tanpa akun OTA: **Integrasi iCal** → **Isi contoh** → **Impor**.
+
+> Alternatif: dari root repo jalankan `py -m http.server 8000 --directory web`.
+
+---
+
+## Pengujian
+
+```bash
+cd web
+node --test tests/          # 44 pemeriksaan: parser iCal, generator, penyimpanan, sinkronisasi
+node tools/check-ids.cjs    # memastikan id yang dipakai JS ada di markup
+```
+
+Keduanya berjalan tanpa dependensi eksternal (memakai test runner bawaan Node).
+
+---
+
+## Peta Folder
+
+| Path | Isi |
+| :--- | :--- |
+| `index.html` | Dashboard |
+| `login.html` | Halaman masuk |
+| `pages/` | 19 halaman modul: reservasi, kalender, kamar, saluran OTA, integrasi iCal, inbox, CRM, guest experience, payment, direct booking, housekeeping, tim, marketing, AI, insights, finance, laporan, pengaturan, langganan |
+| `css/` | `variables.css` (token + tema gelap), `layout.css` (shell), `components.css`, dan CSS per modul |
+| `js/` | `layout.js` (sidebar/topbar), `rooms.js`, `ical.js`, `ical-store.js`, `ical-sync.js`, `ical-widgets.js`, Supabase client |
+| `tests/` | Uji modul iCal (`node --test`) |
+| `tools/` | Pemeriksa id markup dan pemasang komponen iCal |
+
+---
+
+## Konfigurasi Supabase
+
+1. Jalankan [`../supabase/schema.sql`](../supabase/schema.sql) lalu [`../supabase/ical.sql`](../supabase/ical.sql) di SQL Editor Supabase.
+2. Isi `js/config.js`:
+
+```js
+export const SUPABASE_URL = 'https://<project>.supabase.co';
+export const SUPABASE_ANON_KEY = '<kunci publishable>';
+export const ICAL_PROXY_URL = '';   // opsional, lihat di bawah
+```
+
+3. Bila feed OTA diblokir CORS, deploy Edge Function lalu isi `ICAL_PROXY_URL`:
+   `supabase functions deploy ical --no-verify-jwt`
+
+Detail langkah dan catatan keamanan: [`../docs/produk/supabase-setup.md`](../docs/produk/supabase-setup.md).
+
+**Penting:** jangan pernah menaruh kunci `service_role` di folder ini. Hanya kunci publishable yang boleh ada di sisi klien.
+
+---
+
+## Modul Integrasi iCal
+
+| Arah | Yang terjadi | Berkas |
+| :--- | :--- | :--- |
+| **Import** | Tarik feed `.ics` OTA → blokir tanggal per tipe kamar | `js/ical.js`, `js/ical-store.js` |
+| **Import manual** | Tempel isi `.ics` bila tautan diblokir CORS | `pages/ical-sync.html` |
+| **Export** | Susun `.ics` dari blokir aktif untuk ditempel ke OTA | `buildExportIcs()` |
+| **Proxy** | Edge Function menarik feed dari server + header CORS | [`../supabase/functions/ical/index.ts`](../supabase/functions/ical/index.ts) |
+
+`DTEND` bersifat **eksklusif** (4–6 Des = 2 malam). Tanggal yang diblokir lebih dari satu kanal ditandai sebagai kemungkinan overbooking.
+
+**Batas yang jujur:** iCal hanya membawa status tanggal (tanpa harga/stok/data tamu), pembaruannya mengikuti jadwal polling OTA (15 menit–beberapa jam), dan pengambilan langsung dari server OTA sungguhan belum diuji karena butuh akun/listing aktif.
+
+---
+
+## Dokumen Terkait
+
+- [Kebutuhan produk](../docs/produk/product-requirements.md)
+- [Arsitektur modul](../docs/produk/module-architecture.md)
+- [Design system](../docs/produk/design-system.md)
+- [Peta jalan](../docs/produk/development-roadmap.md)
+- [Kelayakan integrasi](../docs/produk/integration-feasibility.md)
+- [Riset teknis: ARI, iCal vs API, pooled inventory](../docs/riset/riset-channel-manager-ota-dan-pooled-inventory.md)
