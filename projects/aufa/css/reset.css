@@ -1,1 +1,30 @@
-*,*::before,*::after{box-sizing:border-box}body,h1,h2,h3,p,ul,table{margin:0;padding:0}ul{list-style:none}a{color:inherit;text-decoration:none}img,svg{max-width:100%;display:block}button,input,select{font:inherit;color:inherit}table{border-collapse:collapse}
+/* Reset minimalis */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body, h1, h2, h3, h4, p, ul, ol, figure, table { margin: 0; padding: 0; }
+
+ul, ol { list-style: none; }
+
+a { color: inherit; text-decoration: none; }
+
+img, svg, video { max-width: 100%; display: block; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+button { background: none; border: 0; cursor: pointer; }
+
+table { border-collapse: collapse; width: 100%; }
+
+hr { border: 0; border-top: 1px solid var(--border-soft); margin: 0; }
+
+[hidden] { display: none !important; }
+
+::selection { background: var(--brand-100); color: var(--brand-900); }
+
+/* Scrollbar halus */
+* { scrollbar-width: thin; scrollbar-color: var(--gray-300) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: var(--r-full); }
+::-webkit-scrollbar-track { background: transparent; }

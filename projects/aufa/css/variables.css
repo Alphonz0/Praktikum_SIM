@@ -1,2 +1,179 @@
-:root{--navy:#172B4D;--teal:#159A91;--bg:#F8FAFC;--surface:#fff;--orange:#F59E0B;--success:#16A34A;--warning:#EAB308;--danger:#DC2626;--text:#1E293B;--muted:#64748B;--border:#E2E8F0;
---r-sm:8px;--r-md:12px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--shadow:0 1px 2px rgba(23,43,77,.06),0 4px 12px rgba(23,43,77,.05);--font:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+/* ==========================================================================
+   StaySync — Design Tokens
+   Skala warna mengikuti pola TailAdmin (brand 25–900, gray 25–900, semantic
+   50/500/700). Token semantik di bawah dipakai komponen; palet mentah tetap
+   dipakai untuk chart dan aksen.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Brand — turunan navy #172B4D + teal #159A91 */
+  --brand-25: #F1FAF9;
+  --brand-50: #E6F6F4;
+  --brand-100: #C7EDE9;
+  --brand-200: #9BDDD7;
+  --brand-300: #63C9C0;
+  --brand-400: #2FAEA4;
+  --brand-500: #159A91;
+  --brand-600: #0F7F79;
+  --brand-700: #0C6661;
+  --brand-800: #0A4F4B;
+  --brand-900: #093F3C;
+  --brand-dark: #172B4D;
+
+  /* Netral (TailAdmin) */
+  --gray-25: #FCFCFD;
+  --gray-50: #F7F9FB;
+  --gray-100: #F2F4F7;
+  --gray-200: #E4E7EC;
+  --gray-300: #D0D5DD;
+  --gray-400: #98A2B3;
+  --gray-500: #667085;
+  --gray-600: #475467;
+  --gray-700: #344054;
+  --gray-800: #1D2939;
+  --gray-900: #101828;
+  --gray-950: #0C111D;
+
+  /* Semantik */
+  --success-50: #ECFDF3;
+  --success-100: #D1FADF;
+  --success-500: #12B76A;
+  --success-600: #039855;
+  --success-700: #027A48;
+  --warning-50: #FFFAEB;
+  --warning-100: #FEF0C7;
+  --warning-500: #F79009;
+  --warning-600: #DC6803;
+  --warning-700: #B54708;
+  --error-50: #FEF3F2;
+  --error-100: #FEE4E2;
+  --error-500: #F04438;
+  --error-600: #D92D20;
+  --error-700: #B42318;
+  --info-50: #EFF8FF;
+  --info-100: #D1E9FF;
+  --info-500: #2E90FA;
+  --info-600: #1570EF;
+  --info-700: #175CD3;
+
+  /* Warna chart per kanal */
+  --chart-booking: #159A91;
+  --chart-agoda: #2E90FA;
+  --chart-traveloka: #F79009;
+  --chart-direct: #6172F3;
+  --chart-airbnb: #F97066;
+
+  /* Permukaan & teks (light) */
+  --white: #FFFFFF;
+  --color-bg: #F7F9FB;
+  --bg-page: var(--color-bg);
+  --bg-surface: #FFFFFF;
+  --bg-surface-2: var(--gray-25);
+  --bg-subtle: var(--gray-50);
+  --bg-hover: var(--gray-50);
+  --bg-active: var(--brand-50);
+  --sidebar-bg: #FFFFFF;
+  --topbar-bg: rgba(255, 255, 255, .9);
+
+  --border: var(--gray-200);
+  --border-soft: var(--gray-100);
+  --border-strong: var(--gray-300);
+
+  --text-strong: var(--gray-900);
+  --text-body: var(--gray-700);
+  --text-muted: var(--gray-500);
+  --text-faint: var(--gray-400);
+  --text-inverse: #FFFFFF;
+  --text-brand: var(--brand-600);
+
+  /* Radius */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-xl: 14px;
+  --r-2xl: 16px;
+  --r-3xl: 20px;
+  --r-full: 999px;
+
+  /* Spasi */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s7: 32px;
+  --s8: 40px;
+
+  /* Bayangan dua lapis */
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, .05);
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, .04), 0 10px 24px -14px rgba(16, 24, 40, .14);
+  --shadow-dropdown: 0 8px 16px -4px rgba(16, 24, 40, .08), 0 20px 40px -12px rgba(16, 24, 40, .18);
+  --shadow-modal: 0 24px 64px -16px rgba(16, 24, 40, .28);
+
+  /* Shell */
+  --sidebar-w: 290px;
+  --sidebar-w-collapsed: 88px;
+  --topbar-h: 72px;
+  --content-max: 1440px;
+
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --ring: rgba(21, 154, 145, .28);
+
+  /* Alias lama — dipakai modul CSS lain agar tetap kompatibel */
+  --navy: var(--brand-dark);
+  --teal: var(--brand-500);
+  --bg: var(--bg-page);
+  --surface: var(--bg-surface);
+  --orange: var(--warning-500);
+  --success: var(--success-500);
+  --warning: var(--warning-500);
+  --danger: var(--error-500);
+  --text: var(--text-body);
+  --muted: var(--text-muted);
+  --shadow: var(--shadow-card);
+}
+
+/* ==========================================================================
+   Dark mode
+   ========================================================================== */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #0C111D;
+  --bg-page: #0C111D;
+  --bg-surface: #161E2C;
+  --bg-surface-2: #1A2231;
+  --bg-subtle: #1A2231;
+  --bg-hover: #1D2939;
+  --bg-active: rgba(21, 154, 145, .16);
+  --sidebar-bg: #101828;
+  --topbar-bg: rgba(16, 24, 40, .92);
+
+  --border: #243042;
+  --border-soft: #1D2939;
+  --border-strong: #344054;
+
+  --text-strong: #F2F4F7;
+  --text-body: #D0D5DD;
+  --text-muted: #98A2B3;
+  --text-faint: #667085;
+  --text-inverse: #0C111D;
+  --text-brand: var(--brand-300);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .35), 0 16px 32px -24px rgba(0, 0, 0, .7);
+  --shadow-dropdown: 0 8px 16px -4px rgba(0, 0, 0, .5), 0 24px 48px -12px rgba(0, 0, 0, .65);
+  --shadow-modal: 0 24px 64px -16px rgba(0, 0, 0, .8);
+  --ring: rgba(99, 201, 192, .35);
+
+  --navy: #E4E7EC;
+  --brand-dark: #E4E7EC;
+  --text: var(--text-body);
+  --muted: var(--text-muted);
+  --shadow: var(--shadow-card);
+}

@@ -13,6 +13,6 @@ Untuk setiap integrasi, isi: 1) dokumentasi resmi, 2) syarat akses API, 3) auten
 | Supabase, Vercel, penyimpanan file, antrean tugas | Belum diriset (biaya dan batas paket) |
 
 ## Catatan untuk iCal yang sudah berjalan
-- **Sudah diverifikasi (lokal):** parser VEVENT, line folding CRLF/LF, escape teks, DTEND eksklusif, VTIMEZONE/TZID, generator .ics, deteksi tanggal berkonflik, penyimpanan dan alur sinkronisasi dengan `fetch` tiruan.
-- **Belum diverifikasi:** pengambilan langsung dari server OTA sungguhan (perlu akun dan listing aktif), serta perilaku CORS tiap OTA. Karena itu disediakan jalur impor manual dan proxy Edge Function.
+- **Sudah diverifikasi (lokal):** parser VEVENT, line folding CRLF/LF, escape teks, DTEND eksklusif, VTIMEZONE/TZID, generator .ics, deteksi tanggal berkonflik, serta penyimpanan dan alur sinkronisasi dengan `fetch` tiruan.
+- **Belum diverifikasi:** pengambilan langsung dari server OTA sungguhan (perlu akun dan listing aktif) dan perilaku CORS tiap OTA. Karena itu disediakan jalur impor manual dan proxy Edge Function.
 - **Perlu dicek sebelum diklaim ke pengguna:** apakah tiap OTA masih menerima URL `.ics` untuk impor/ekspor pada 2026, dan berapa interval polling mereka saat ini.
