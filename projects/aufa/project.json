@@ -1,0 +1,39 @@
+{
+  "slug": "aufa",
+  "anggota": {
+    "nama": "Aufa Nur Falah",
+    "nim": "12010224130027"
+  },
+  "judul": "StaySync — Channel Manager & Direct Booking Engine",
+  "fokus": "Channel Manager & Direct Booking Engine (Homestay RumahTeman)",
+  "status": "prototipe-berjalan",
+  "stack": ["html", "css", "javascript-vanilla", "es-module", "supabase"],
+  "build": "tanpa-build",
+  "entrypoint": "index.html",
+  "menjalankan": {
+    "perintah": "py -m http.server 8000",
+    "cwd": "projects/aufa",
+    "buka": "http://localhost:8000/index.html",
+    "butuh_server": true
+  },
+  "pengujian": {
+    "perintah": "node --test tests/",
+    "cwd": "projects/aufa",
+    "jumlah_uji": 44
+  },
+  "backend": {
+    "sql": ["supabase/schema.sql", "supabase/ical.sql"],
+    "edge_functions": ["supabase/functions/ical/index.ts"],
+    "konfigurasi": "js/config.js"
+  },
+  "modul_berfungsi": ["integrasi-ical"],
+  "dokumen": [
+    "docs/product-requirements.md",
+    "docs/module-architecture.md",
+    "docs/design-system.md",
+    "docs/development-roadmap.md",
+    "docs/integration-feasibility.md",
+    "docs/supabase-setup.md",
+    "docs/riset-channel-manager-ota-dan-pooled-inventory.md"
+  ]
+}

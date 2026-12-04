@@ -1,11 +1,14 @@
 # Analisis Kebutuhan SaaS Channel Manager untuk Homestay RumahTeman
-Nama & NIM:
-- Aufa Nur Falah (12010224130027)
-- Holy Candlelin
-- Hayfa Razi
-- Herviza Nafis
-  
+
+| Anggota | NIM |
+| :--- | :--- |
+| Aufa Nur Falah | 12010224130027 |
+| Holy Candlelin | 12010225140051 |
+| Hayfa Razi | 12010225140070 |
+| Herviza Nafis | 12010225140095 |
+
 Dokumen ini merangkum permasalahan operasional yang sering dialami oleh pengelola *homestay*, rekomendasi solusi berbasis *Software as a Service* (SaaS), model monetisasi yang sesuai untuk segmen UMKM/homestay, serta transformasi alur kerja dari sistem manual (*As-Is*) ke sistem terotomatisasi (*To-Be*).
+
 
 ## 1. Rumusan Masalah & Rekomendasi Solusi SaaS
 
@@ -66,8 +69,31 @@ Pada kondisi ini, pengelola bekerja secara reaktif dan melakukan banyak pekerjaa
           ▼
 [Rekapitulasi Keuangan & Hitung Komisi OTA Secara Manual di Akhir Bulan]
 ```
-          [Sistem Mengirim Pesan Otomatis (Invoice & Panduan Check-in) ke Tamu]
-                                       │
-                                       ▼
-          [Pemilik Hanya Memantau Okupansi & Performa Bisnis dari Satu Aplikasi]
+
+### B. Alur Bisnis To-Be (Setelah Memakai Sistem - Otomatis)
+
+Pada kondisi ini, pemilik cukup menetapkan aturan sekali, lalu sistem yang bekerja. Titik kritisnya adalah pemotongan stok dan pembaruan kanal lain terjadi otomatis, sehingga tidak ada jendela waktu untuk overbooking.
+
+```text
+[Tamu Memesan di OTA A  atau  Website Langsung]
+          │
+          ▼
+[Sistem Menerima Notifikasi Pesanan via API/Webhook]
+          │
+          ▼
+[Stok Pool Utama Dikurangi Otomatis] ──► (Push ARI ke OTA B, C, D dalam hitungan detik)
+          │
+          ▼
+[Data Tamu Tersimpan Otomatis + Status Pembayaran Terpisah dari Status Reservasi]
+          │
+          ▼
+[Sistem Mengirim Pesan Otomatis (Invoice & Panduan Check-in) ke Tamu]
+          │
+          ▼
+[Pemilik Hanya Memantau Okupansi & Performa Bisnis dari Satu Aplikasi]
 ```
+
+**Yang berubah dari sisi pemilik:** tidak lagi membuka aplikasi OTA satu per satu, tidak lagi mencatat manual di buku/Excel, dan tidak lagi menghitung komisi OTA dengan tangan. Tugasnya bergeser dari operator menjadi pemantau.
+
+> Catatan: versi iCal (lihat [`../projects/aufa/docs/riset-channel-manager-ota-dan-pooled-inventory.md`](../projects/aufa/docs/riset-channel-manager-ota-dan-pooled-inventory.md)) adalah **langkah antara** menuju To-Be: stok tersinkron, tetapi masih dengan jeda polling dan tanpa harga. ARI penuh baru tercapai lewat API kanal resmi.
+

@@ -2,7 +2,7 @@
 
 ## SaaS OTA Channel Manager untuk Homestay dan Penginapan Skala Kecil
 
-> **Dokumen tambahan riset -- Bagian Orang 3: Harga & Ekosistem OTA**\
+> **Dokumen tambahan riset — Bagian Herviza Nafis: Harga & Ekosistem OTA**\
 > Fokus: analisis posisi kompetitor, perbandingan fitur, kesenjangan
 > pasar, peluang diferensiasi, serta implikasi terhadap strategi harga
 > produk kelompok.

@@ -1,102 +1,85 @@
-# Workspace Proyek: Aufa
+# StaySync — Channel Manager & Direct Booking Engine
 
-## Informasi Anggota
-- **Nama:** Aufa Nur Falah
-- **NIM:** 12010224130027
-- **Fokus Fitur/Modul:** Channel Manager & Direct Booking Engine (Homestay RumahTeman)
-- **Dokumen Riset:** [Lihat di research/analisis-kebutuhan-saas-homestay.md](../../research/analisis-kebutuhan-saas-homestay.md)
+| Keterangan | Isi |
+| :--- | :--- |
+| **Anggota** | Aufa Nur Falah |
+| **NIM** | 12010224130027 |
+| **Fokus modul** | Channel Manager & Direct Booking Engine (Homestay RumahTeman) |
+| **Status** | Prototipe berjalan — 19 halaman tampilan, modul **Integrasi iCal** berfungsi penuh |
+| **Stack** | HTML/CSS/JS vanilla + Supabase, ES module, **tanpa build step** |
 
----
-
-## Panduan Memulai (Getting Started)
-
-Prototipe ini HTML/CSS/JS tanpa build step. Sidebar dan topbar dibangun oleh `js/layout.js`, dan modul iCal memakai ES module, jadi halaman harus dibuka lewat server lokal (bukan `file://`).
-
-1. Jalankan server dari folder ini:
-   - `python -m http.server 8000` (Windows: `py -m http.server 8000`), atau
-   - `npx serve .` bila Node tersedia.
-2. Buka `http://localhost:8000/index.html`. Untuk mencoba integrasi iCal tanpa akun OTA, buka `pages/ical-sync.html` lalu klik **Isi contoh** pada bagian impor manual.
-3. Opsional, hubungkan Supabase:
-   - Jalankan `supabase/schema.sql`, lalu `supabase/ical.sql`, di Supabase SQL Editor.
-   - Isi `js/config.js` (Project URL dan kunci publishable). Berkas ini memakai `export const`, jangan menulis URL mentah tanpa `export`.
-   - Bila feed OTA diblokir CORS, deploy `supabase/functions/ical` lalu isi `ICAL_PROXY_URL` di `js/config.js`.
-4. Uji tanpa browser:
-   - `node --test tests/` — 44 pemeriksaan parser, generator, penyimpanan, dan sinkronisasi.
-   - `node tools/check-ids.cjs` — memastikan semua id yang dipakai JS ada di markup.
-   - `node tools/integrate-ical-pages.cjs` — memasang ulang komponen iCal di halaman (idempoten).
+Prototipe channel manager untuk homestay kecil: satu dasbor untuk kalender, reservasi, kamar, saluran OTA, inbox, keuangan, dan langganan. Modul yang sudah berfungsi nyata (bukan sekadar tampilan) adalah **Integrasi iCal** — menarik dan membagikan kalender OTA tanpa menunggu akses API mitra resmi.
 
 ---
 
-## Modul Integrasi iCal
+## Cara Menjalankan
 
-Memberi jalur integrasi OTA yang **bisa dipakai sekarang**, tanpa menunggu persetujuan API mitra resmi. Batasnya jujur: hanya status tanggal.
+Halaman memakai ES module, jadi harus lewat server lokal (bukan `file://`):
 
-**Halaman:** [`pages/ical-sync.html`](pages/ical-sync.html) — menu *Integrasi iCal* di sidebar (`js/layout.js`).
+```bash
+cd projects/aufa
+py -m http.server 8000        # Windows
+# atau: python3 -m http.server 8000
+```
+
+Lalu buka <http://localhost:8000/index.html>. Untuk mencoba iCal tanpa akun OTA: buka `pages/ical-sync.html` → klik **Isi contoh** → **Impor**.
+
+**Supabase (opsional):** jalankan `supabase/schema.sql` lalu `supabase/ical.sql` di SQL Editor, kemudian isi `js/config.js` dengan `export const SUPABASE_URL` dan `SUPABASE_ANON_KEY`. Rincian: [docs/supabase-setup.md](docs/supabase-setup.md).
+
+**Uji tanpa browser:**
+
+```bash
+node --test tests/            # 44 pemeriksaan parser, generator, penyimpanan, sinkronisasi
+node tools/check-ids.cjs      # memastikan id yang dipakai JS ada di markup
+```
+
+---
+
+## Peta Folder
+
+| Path | Isi |
+| :--- | :--- |
+| `index.html`, `login.html` | Dashboard dan halaman masuk |
+| `pages/` | 19 halaman modul (reservasi, kalender, kamar, saluran OTA, iCal, inbox, CRM, payment, finance, laporan, pengaturan, dll.) |
+| `css/` | Token (`variables.css`), shell (`layout.css`), komponen, dan CSS per modul |
+| `js/` | `layout.js` (sidebar/topbar), `rooms.js`, `ical.js`, `ical-store.js`, `ical-sync.js`, `ical-widgets.js`, Supabase client |
+| `supabase/` | `schema.sql`, `ical.sql`, `functions/ical/` (Edge Function proxy + feed publik) |
+| `tests/`, `tools/` | Uji otomatis dan skrip pemeriksa/pemasang komponen |
+| `docs/` | Dokumen produk, arsitektur, desain, dan riset (lihat di bawah) |
+
+---
+
+## Dokumen
+
+| Dokumen | Isi |
+| :--- | :--- |
+| [docs/product-requirements.md](docs/product-requirements.md) | Posisi produk, pengguna, prinsip, daftar modul |
+| [docs/module-architecture.md](docs/module-architecture.md) | Arsitektur frontend/backend, adapter kanal, akses peran |
+| [docs/design-system.md](docs/design-system.md) | Token, komponen, aturan tema gelap/terang |
+| [docs/development-roadmap.md](docs/development-roadmap.md) | Peta jalan dan status tiap modul |
+| [docs/integration-feasibility.md](docs/integration-feasibility.md) | Status kelayakan tiap integrasi (jujur soal yang belum diriset) |
+| [docs/supabase-setup.md](docs/supabase-setup.md) | Langkah menghubungkan Supabase + Edge Function iCal |
+| [docs/riset-channel-manager-ota-dan-pooled-inventory.md](docs/riset-channel-manager-ota-dan-pooled-inventory.md) | Riset teknis: ARI, iCal vs API, pooled inventory |
+
+Riset kelompok ada di [`docs/analisis-kebutuhan-saas-homestay.md`](../../docs/analisis-kebutuhan-saas-homestay.md).
+
+---
+
+## Modul Integrasi iCal (ringkas)
 
 | Arah | Yang terjadi | Berkas |
 | :--- | :--- | :--- |
-| **Import** | Tarik feed `.ics` dari Airbnb/Booking.com/Agoda, ubah setiap VEVENT menjadi blokir tanggal per tipe kamar. | `js/ical.js`, `js/ical-store.js` |
-| **Import manual** | Tempel isi `.ics` bila tautan diblokir CORS. | `pages/ical-sync.html` |
-| **Export** | Susun feed `.ics` dari blokir aktif, lalu salin/unduh untuk ditempel ke kolom kalender eksternal OTA. | `buildExportIcs()` |
-| **Proxy** | Edge Function menarik feed dari sisi server dan mengembalikannya dengan header CORS. | `supabase/functions/ical/index.ts` |
+| **Import** | Tarik feed `.ics` OTA → blokir tanggal per tipe kamar | `js/ical.js`, `js/ical-store.js` |
+| **Import manual** | Tempel isi `.ics` bila tautan diblokir CORS | `pages/ical-sync.html` |
+| **Export** | Susun `.ics` dari blokir aktif untuk ditempel ke OTA | `buildExportIcs()` |
+| **Proxy** | Edge Function menarik feed dari server + header CORS | `supabase/functions/ical/index.ts` |
 
-**Aturan tanggal:** sesuai RFC 5545, `DTEND` bersifat **eksklusif**. Pemesanan 4–6 Des memblokir malam 4 dan 5 Des (2 malam), sehingga check-out dan check-in pada hari yang sama bukan konflik.
+`DTEND` bersifat **eksklusif** (4–6 Des = 2 malam), dan tanggal yang diblokir lebih dari satu kanal ditandai sebagai kemungkinan overbooking.
 
-**Deteksi overbooking:** `findConflicts()` menandai tanggal yang diblokir lebih dari satu kanal; halaman menampilkan panel peringatan.
-
-**Batas yang perlu diketahui:**
-- iCal tidak membawa harga, jumlah stok, atau data tamu; hanya status tanggal.
-- Pembaruan mengikuti jadwal polling OTA (umumnya 15 menit sampai beberapa jam).
-- iCal **mengurangi** tetapi belum menghilangkan risiko double booking; API kanal resmi tetap diperlukan untuk ARI penuh.
-- Blokir per tipe kamar, bukan per nomor kamar, karena feed OTA umumnya per listing.
-
-**Berkas:** `js/ical.js` (parser/generator RFC 5545 murni), `js/ical-store.js` (model feed, adapter penyimpanan, sync, ekspor, ringkasan), `js/ical-sync.js` (controller), `js/ical-widgets.js` (widget Dashboard/Saluran OTA/Kalender), `css/ical.css`, `supabase/ical.sql`, `supabase/functions/ical/index.ts`, `tests/ical.test.mjs`, `tests/ical-store.test.mjs`.
-
-# Riset Teknis: Channel Manager, Integrasi OTA, dan Pooled Inventory
-
-Dokumen ini merangkum konsep dasar sistem distribusi perhotelan/properti (*Channel Manager*), metode integrasinya, serta strategi pengelolaan inventaris untuk mencegah *overbooking*.
+**Batas yang jujur:** iCal hanya membawa status tanggal (tanpa harga/stok/data tamu), pembaruannya mengikuti polling OTA (15 menit–beberapa jam), dan pengambilan langsung dari server OTA sungguhan belum diuji (butuh akun/listing aktif).
 
 ---
 
-## 1. Cara Kerja Sinkronisasi Channel Manager (ARI)
+## Aturan Kerja
 
-**ARI** adalah singkatan dari **Availability** (Ketersediaan), **Rates** (Tarif/Harga), dan **Inventory** (Jumlah Kamar/Unit). Channel Manager bertindak sebagai jembatan dua arah (*two-way sync*) antara sistem internal properti (PMS - *Property Management System*) dan berbagai kanal distribusi online (OTA seperti Traveloka, Tiket.com, Booking.com, Airbnb).
-
-### Alur Kerja Sinkronisasi:
-1. **Push Update (PMS $\rightarrow$ Channel Manager $\rightarrow$ OTA):**
-   * Staf properti mengubah harga (*Rates*), aturan menginap (*Restrictions* seperti *Min Stay*), atau menutup kamar (*Stop Sell*) di PMS.
-   * Channel Manager menangkap perubahan ini dan langsung mendistribusikannya (*push*) ke seluruh OTA yang terhubung secara *real-time*.
-2. **Pull/Webhook Reservation (OTA $\rightarrow$ Channel Manager $\rightarrow$ PMS):**
-   * Tamu melakukan pemesanan di salah satu OTA (misalnya Airbnb).
-   * OTA mengirimkan notifikasi pesanan (*reservation payload*) ke Channel Manager.
-   * Channel Manager meneruskan data pesanan tersebut ke PMS, yang kemudian mengurangi stok kamar yang tersedia.
-3. **Recalculation & Broadcast:**
-   * Setelah stok berkurang di PMS, Channel Manager otomatis memicu kembali langkah pertama (*Push Update*) untuk memperbarui sisa ketersediaan kamar ke semua OTA lainnya agar data tetap sinkron.
-
----
-
-## 2. Perbedaan Integrasi: iCal vs. API Aggregator
-
-Dalam menghubungkan kalender properti ke OTA, terdapat dua metode utama yang memiliki perbedaan mendasar dalam kecepatan dan kelengkapan data.
-
-| Aspek Perbandingan | Integrasi iCal (Internet Calendaring) | API Aggregator (XML / JSON REST API) |
-| :--- | :--- | :--- |
-| **Mekanisme Kerja** | Berbasis *polling* (menarik file `.ics` secara berkala oleh sistem OTA). | Berbasis *event-driven / real-time* (pertukaran data langsung antar server). |
-| **Kecepatan Sinkronisasi** | **Lambat** (umumnya memakan waktu 15 menit hingga beberapa jam tergantung jadwal *refresh* OTA). | **Instan / Real-time** (hitungan detik setelah perubahan terjadi). |
-| **Data yang Dikirim** | **Sangat Terbatas:** Hanya status tanggal (*Blocked* atau *Available*) dan catatan teks dasar. | **Sangat Lengkap (Full ARI):** Harga dinamis, jumlah stok kamar, detail tamu, promo, pajak, dan aturan *check-in/out*. |
-| **Risiko Double Booking** | **Tinggi**, karena adanya jeda waktu (*latency*) saat pembaruan kalender. | **Sangat Rendah**, karena pemotongan stok terjadi seketika. |
-| **Skala Penggunaan** | Cocok untuk properti kecil (1–3 unit villa/homestay) dengan trafik rendah. | Wajib untuk hotel, apartemen, atau manajemen properti dengan banyak unit dan kanal. |
-
----
-
-## 3. Konsep *Pooled Inventory* untuk Mencegah *Double Booking*
-
-**Pooled Inventory** (Inventaris Terpusat) adalah metode pengelolaan di mana seluruh kanal distribusi (OTA, *Website* langsung, *Walk-in*) mengambil stok dari **satu kolam (sumber) inventaris yang sama**, bukan membagi-bagi alokasi kamar secara terpisah ke masing-masing OTA.
-
-### Mengapa Tidak Menggunakan *Allocated Inventory*?
-Pada sistem lama (*Allocated Inventory*), jika hotel memiliki 10 kamar, manajer membagi: 4 untuk Booking.com, 3 untuk Traveloka, dan 3 untuk Agoda. Kelemahannya: jika Booking.com penuh, kamar di Agoda tidak bisa terjual oleh Booking.com, dan risiko *human error* saat memindahkan alokasi sangat tinggi.
-
-### Cara *Pooled Inventory* Mencegah *Double Booking*:
-1. **Single Source of Truth:** Jika properti memiliki 5 unit *Deluxe Room*, maka angka `5` ditampilkan secara bersamaan di semua OTA (Traveloka = 5, Agoda = 5, Airbnb = 5).
-2. **Pemotongan Otomatis Global:** Ketika 1 kamar terjual di Agoda, sistem langsung mengurangi *pool* utama menjadi `4`. Dalam hitungan detik, Channel Manager memperbarui tampilan stok di Traveloka dan Airbnb menjadi `4`.
-3. **Auto Stop-Sell pada Unit Terakhir:** Ketika sisa kamar tinggal `1` dan terjual di salah satu kanal, Channel Manager secara otomatis mengirimkan perintah tutup penjualan (*Stop Sell* / stok `0`) ke seluruh kanal lain secara bersamaan, sehingga menutup celah terjadinya pemesanan ganda (*double booking*).
+Baca [AGENTS.md](AGENTS.md) sebelum mengubah kode. Ringkasnya: hanya ubah file di dalam folder ini, taruh dokumen baru di `docs/`, jangan commit kredensial, dan perbarui README bila menambah fitur.

@@ -2,7 +2,7 @@
 
 ## SaaS OTA Channel Manager untuk Homestay
 
-**Bagian:** Orang 3 -- Riset Harga & Ekosistem OTA\
+**Bagian:** Riset Harga & Ekosistem OTA — Herviza Nafis\
 **Tanggal akses sumber:** 26 November 2026\
 **Ruang lingkup:** Model harga kompetitor, komisi OTA, simulasi
 Auto-Markup, dan rekomendasi harga produk.
