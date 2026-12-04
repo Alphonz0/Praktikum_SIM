@@ -1,0 +1,26 @@
+{
+  "slug": "herviza",
+  "anggota": {
+    "nama": "Herviza Nafis",
+    "nim": "12010225140095"
+  },
+  "judul": "Riset Harga & Ekosistem OTA",
+  "fokus": "Riset harga, ekosistem OTA, analisis kompetitor lanjutan",
+  "status": "riset",
+  "stack": ["markdown"],
+  "build": "tidak-berlaku",
+  "entrypoint": null,
+  "menjalankan": {
+    "perintah": null,
+    "cwd": "projects/herviza",
+    "buka": "docs/riset-harga-dan-ekosistem-ota.md",
+    "butuh_server": false
+  },
+  "pengujian": null,
+  "backend": null,
+  "modul_berfungsi": [],
+  "dokumen": [
+    "docs/riset-harga-dan-ekosistem-ota.md",
+    "docs/analisis-kompetitor-lanjutan.md"
+  ]
+}
