@@ -11,8 +11,15 @@
      ------------------------------------------------------------------------ */
   var THEME_KEY = 'staysync.theme';
   var SIDEBAR_KEY = 'staysync.sidebar-collapsed';
+  var DEMO_KEY = 'staysync.auth.demo.v1';
   var root = document.documentElement;
+  var scriptEl = document.currentScript;
+  var isLoginPage = /\/login\.html$/i.test(window.location.pathname);
   var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  if (!isLoginPage) {
+    root.setAttribute('data-auth-pending', '1');
+  }
 
   function read(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -194,8 +201,8 @@
       '<div class="sidebar__foot">' +
         '<div class="plan-card">' +
           '<div class="plan-card__top">' +
-            '<a class="avatar avatar--sm avatar--brand" href="' + base + 'pages/subscription.html" aria-label="Kelola Paket Starter">PJ</a>' +
-            '<span class="plan-card__meta"><strong>Pak Joko</strong><small>Paket Starter</small></span>' +
+            '<a class="avatar avatar--sm avatar--brand" href="' + base + 'pages/subscription.html" aria-label="Kelola Paket Starter" data-auth-avatar>PJ</a>' +
+            '<span class="plan-card__meta"><strong data-auth-name>Pak Joko</strong><small data-auth-plan>Paket Starter</small></span>' +
           '</div>' +
           '<a class="btn btn--soft btn--sm" href="' + base + 'pages/subscription.html">Kelola Paket</a>' +
         '</div>' +
@@ -227,7 +234,7 @@
       '<div class="topbar__right">' +
         '<a class="property-pill" href="' + base + 'pages/settings.html" aria-label="Properti aktif: Villa Asri Ungaran. Ubah di Pengaturan">' +
           '<span class="status status--ok" aria-hidden="true"></span>' +
-          '<strong>Villa Asri Ungaran</strong>' + icon('chevron-down') +
+          '<strong data-auth-property>Villa Asri Ungaran</strong>' + icon('chevron-down') +
         '</a>' +
         '<button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Aktifkan mode gelap" title="Mode gelap">' +
           '<span class="theme-icon theme-icon--sun">' + icon('sun') + '</span>' +
@@ -245,28 +252,167 @@
         '</div>' +
         '<span class="topbar__divider" aria-hidden="true"></span>' +
         '<div class="menu" data-menu>' +
-          '<button class="account" type="button" data-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="Menu akun Pak Joko">' +
-            '<span class="avatar avatar--sm avatar--brand" aria-hidden="true">PJ</span>' +
-            '<span class="account__meta"><strong>Pak Joko</strong><small>Pemilik</small></span>' +
+          '<button class="account" type="button" data-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="Menu akun" data-auth-account-btn>' +
+            '<span class="avatar avatar--sm avatar--brand" aria-hidden="true" data-auth-avatar>PJ</span>' +
+            '<span class="account__meta"><strong data-auth-name>Pak Joko</strong><small data-auth-role>Pemilik</small></span>' +
             icon('chevron-down', 'account__chevron') +
           '</button>' +
           '<div class="menu__panel" role="menu" aria-label="Akun">' +
-            '<div class="menu__label"><span>Pak Joko</span><span class="badge badge--success">Starter</span></div>' +
+            '<div class="menu__label"><span data-auth-name>Pak Joko</span><span class="badge badge--success" data-auth-badge>Aktif</span></div>' +
+            '<div class="menu__sub" data-auth-email hidden></div>' +
             '<div class="menu__sep"></div>' +
             '<a class="menu__item" role="menuitem" href="' + base + 'pages/settings.html">' + icon('user') + 'Profil</a>' +
             '<a class="menu__item" role="menuitem" href="' + base + 'pages/settings.html">' + icon('settings') + 'Pengaturan</a>' +
             '<a class="menu__item" role="menuitem" href="' + base + 'pages/subscription.html">' + icon('crown') + 'Kelola Paket</a>' +
             '<div class="menu__sep"></div>' +
-            '<a class="menu__item menu__item--danger" role="menuitem" href="' + base + 'login.html">' + icon('logout') + 'Keluar</a>' +
+            '<button class="menu__item menu__item--danger" type="button" role="menuitem" data-auth-logout>' + icon('logout') + 'Keluar</button>' +
           '</div>' +
         '</div>' +
       '</div>';
+  }
+
+  function setupTheme() {
+    applyTheme(root.getAttribute('data-theme') || theme);
+
+    var themeToggle = document.querySelector('[data-theme-toggle]');
+    if (themeToggle) {
+      themeToggle.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        write(THEME_KEY, next);
+        applyTheme(next);
+      });
+    }
+
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onSystemTheme = function (event) {
+        if (!read(THEME_KEY)) {
+          theme = event.matches ? 'dark' : 'light';
+          applyTheme(theme);
+        }
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onSystemTheme);
+      else if (mq.addListener) mq.addListener(onSystemTheme);
+    }
+  }
+
+  function readDemoFallback() {
+    try {
+      var raw = read(DEMO_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && parsed.mode === 'demo' && parsed.user ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function applySessionUser(session) {
+    if (!session || !session.user) return;
+    var u = session.user;
+    var isDemo = session.mode === 'demo';
+    document.querySelectorAll('[data-auth-name]').forEach(function (el) {
+      el.textContent = u.name || 'Pengguna';
+    });
+    document.querySelectorAll('[data-auth-avatar]').forEach(function (el) {
+      el.textContent = u.initials || 'SS';
+    });
+    document.querySelectorAll('[data-auth-role]').forEach(function (el) {
+      el.textContent = u.role || 'Pemilik';
+    });
+    document.querySelectorAll('[data-auth-property]').forEach(function (el) {
+      el.textContent = u.propertyName || 'Villa Asri Ungaran';
+    });
+    document.querySelectorAll('[data-auth-plan]').forEach(function (el) {
+      el.textContent = isDemo ? 'Mode Demo · Starter' : 'Paket Starter';
+    });
+    document.querySelectorAll('[data-auth-email]').forEach(function (el) {
+      el.textContent = u.email || '';
+      el.hidden = !u.email;
+    });
+    document.querySelectorAll('[data-auth-badge]').forEach(function (el) {
+      el.textContent = isDemo ? 'Mode Demo' : 'Aktif';
+      el.className = 'badge ' + (isDemo ? 'badge--warning' : 'badge--success');
+    });
+    var accBtn = document.querySelector('[data-auth-account-btn]');
+    if (accBtn) {
+      accBtn.setAttribute('aria-label', 'Menu akun ' + (u.name || 'Pengguna'));
+    }
+  }
+
+  function buildLoginRedirect(base, reason) {
+    var target = (inPagesFolder() ? 'pages/' : '') + currentFile() + (window.location.search || '');
+    return base + 'login.html?reason=' + encodeURIComponent(reason) + '&next=' + encodeURIComponent(target);
+  }
+
+  function setupAuth(base) {
+    var authUrl = (scriptEl && scriptEl.src)
+      ? new URL('auth.js', scriptEl.src).href
+      : base + 'js/auth.js';
+
+    function reveal(session) {
+      applySessionUser(session);
+      root.removeAttribute('data-auth-pending');
+    }
+
+    function wireLogout(signOutFn) {
+      document.querySelectorAll('[data-auth-logout]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btn.disabled = true;
+          Promise.resolve(signOutFn()).finally(function () {
+            window.location.replace(base + 'login.html?reason=logged-out');
+          });
+        });
+      });
+    }
+
+    import(authUrl).then(function (auth) {
+      auth.getActiveSession().then(function (session) {
+        if (!session.authenticated) {
+          window.location.replace(buildLoginRedirect(base, 'auth-required'));
+          return;
+        }
+        reveal(session);
+        wireLogout(auth.signOut);
+        auth.subscribeAuthChange(function (event) {
+          if (event === 'SIGNED_OUT') {
+            auth.getActiveSession().then(function (latest) {
+              if (!latest.authenticated) {
+                window.location.replace(buildLoginRedirect(base, 'logged-out'));
+              }
+            });
+          }
+        });
+      }).catch(function () {
+        var demo = readDemoFallback();
+        if (!demo) {
+          window.location.replace(buildLoginRedirect(base, 'auth-required'));
+          return;
+        }
+        reveal(demo);
+        wireLogout(function () {
+          try { window.localStorage.removeItem(DEMO_KEY); } catch (e) { /* abaikan */ }
+        });
+      });
+    }).catch(function () {
+      var demo = readDemoFallback();
+      if (!demo) {
+        window.location.replace(buildLoginRedirect(base, 'auth-required'));
+        return;
+      }
+      reveal(demo);
+      wireLogout(function () {
+        try { window.localStorage.removeItem(DEMO_KEY); } catch (e) { /* abaikan */ }
+      });
+    });
   }
 
   /* ------------------------------------------------------------------------
      Inisialisasi
      ------------------------------------------------------------------------ */
   function init() {
+    setupTheme();
+
     var app = document.querySelector('.app');
     if (!app) return;
 
@@ -282,34 +428,23 @@
       topbarMount.innerHTML = buildTopbar(base);
     }
 
+    setupAuth(base);
+
     /* Ikon inline untuk konten halaman: <span data-icon="nama"></span> */
     document.querySelectorAll('[data-icon]').forEach(function (el) {
       el.innerHTML = icon(el.getAttribute('data-icon'));
     });
 
-    /* Tema */
+    /* Terapkan ulang status tombol tema setelah topbar terpasang */
     applyTheme(root.getAttribute('data-theme') || theme);
 
-    var themeToggle = document.querySelector('[data-theme-toggle]');
-    if (themeToggle) {
-      themeToggle.addEventListener('click', function () {
+    var topbarThemeToggle = app.querySelector('[data-theme-toggle]');
+    if (topbarThemeToggle) {
+      topbarThemeToggle.addEventListener('click', function () {
         var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         write(THEME_KEY, next);
         applyTheme(next);
       });
-    }
-
-    /* Ikuti perubahan sistem bila pengguna belum memilih */
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var onSystemTheme = function (event) {
-        if (!read(THEME_KEY)) {
-          theme = event.matches ? 'dark' : 'light';
-          applyTheme(theme);
-        }
-      };
-      if (mq.addEventListener) mq.addEventListener('change', onSystemTheme);
-      else if (mq.addListener) mq.addListener(onSystemTheme);
     }
 
     /* Drawer mobile */
