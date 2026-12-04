@@ -100,7 +100,8 @@
         { label: 'Reservasi', file: 'reservations.html', icon: 'clipboard' },
         { label: 'Kalender', file: 'calendar.html', icon: 'calendar' },
         { label: 'Kelola Kamar', file: 'rooms.html', icon: 'bed' },
-        { label: 'Saluran OTA', file: 'channels.html', icon: 'globe' }
+        { label: 'Saluran OTA', file: 'channels.html', icon: 'globe' },
+        { label: 'Integrasi iCal', file: 'ical-sync.html', icon: 'link' }
       ]
     },
     {

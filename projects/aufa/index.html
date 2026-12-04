@@ -12,7 +12,8 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/dashboard.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/ical.css">
+<link rel="stylesheet" href="css/responsive.css">
   <script src="js/layout.js" defer></script>
 </head>
 <body>
@@ -649,12 +650,23 @@
                 </ol>
               </section>
 
-            </aside>
+              <section class="card stack">
+                <div class="card__head">
+                  <h2>Sinkronisasi iCal</h2>
+                  <span class="chip">OTA</span>
+                </div>
+                <div id="dash-ical"></div>
+              </section>
+</aside>
           </div>
 
         </div>
       </main>
     </div>
   </div>
+<script type="module">
+import { mountDashboardIcal } from './js/ical-widgets.js';
+mountDashboardIcal('dash-ical');
+</script>
 </body>
 </html>

@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="../css/layout.css">
 <link rel="stylesheet" href="../css/components.css">
 <link rel="stylesheet" href="../css/dashboard.css">
+<link rel="stylesheet" href="../css/ical.css">
 <link rel="stylesheet" href="../css/responsive.css">
 <script src="../js/layout.js" defer></script>
 </head><body><a class="skip-link" href="#konten">Lewati ke konten</a>
@@ -15,4 +16,13 @@
 <div class="app__body"><header class="topbar" data-layout-topbar></header>
 <main class="main" id="konten"><div class="container">
 <div class="page-header"><div><h1>Saluran OTA</h1><p>Integrasi belum aktif pada versi prototipe ini.</p></div></div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"><article class="card stack"><div class="card__head"><h2>Booking.com</h2><span class="badge badge--neutral">Belum Terhubung</span></div><p class="text-muted">Sinkronisasi terakhir: belum pernah</p><p class="text-muted">Setelah akses API resmi disetujui, stok dan harga bisa disinkronkan.</p><button class="btn" type="button" disabled>Hubungkan</button></article><article class="card stack"><div class="card__head"><h2>Agoda</h2><span class="badge badge--warning">Menunggu Akses API</span></div><p class="text-muted">Sinkronisasi terakhir: belum pernah</p><p class="text-muted">Setelah akses API resmi disetujui, stok dan harga bisa disinkronkan.</p><button class="btn" type="button" disabled>Hubungkan</button></article><article class="card stack"><div class="card__head"><h2>Traveloka</h2><span class="badge badge--neutral">Belum Terhubung</span></div><p class="text-muted">Sinkronisasi terakhir: belum pernah</p><p class="text-muted">Setelah akses API resmi disetujui, stok dan harga bisa disinkronkan.</p><button class="btn" type="button" disabled>Hubungkan</button></article><article class="card stack"><div class="card__head"><h2>Airbnb</h2><span class="badge badge--neutral">Belum Terhubung</span></div><p class="text-muted">Sinkronisasi terakhir: belum pernah</p><p class="text-muted">Setelah akses API resmi disetujui, stok dan harga bisa disinkronkan.</p><button class="btn" type="button" disabled>Hubungkan</button></article></div>
-</div></main></div></div></body></html>
+<section class="card stack">
+<div class="card__head"><h2>Sinkronisasi iCal</h2><span class="chip">AKTIF</span></div>
+<p class="text-muted">iCal tersedia lebih dulu daripada API resmi: kalender OTA bisa ditarik dan dibagikan tanpa menunggu persetujuan mitra. Ringkasan feed yang sudah terhubung ditampilkan di bawah.</p>
+<div id="ical-summary"></div>
+<div class="actions" style="justify-content:flex-start"><a class="btn btn--primary" href="ical-sync.html">Kelola Integrasi iCal</a></div>
+</section></div></main></div></div><script type="module">
+import { mountChannelSummary } from '../js/ical-widgets.js';
+mountChannelSummary('ical-summary');
+</script>
+</body></html>

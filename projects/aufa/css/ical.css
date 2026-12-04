@@ -1,0 +1,55 @@
+/* ==========================================================================
+   StaySync — gaya modul Integrasi iCal
+   Semua warna memakai token semantik di variables.css agar otomatis
+   mengikuti tema gelap/terang (data-theme="dark").
+   ========================================================================== */
+
+.ical-summary{display:grid;gap:var(--s3);grid-template-columns:repeat(2,1fr)}
+@media(min-width:768px){.ical-summary{grid-template-columns:repeat(4,1fr)}}
+
+.ical-feed{display:grid;gap:var(--s3)}
+.ical-feed__head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);justify-content:space-between}
+.ical-feed__meta{display:grid;gap:2px;font-size:.8rem;color:var(--text-muted);min-width:0}
+.ical-feed__url{font-family:var(--font-mono);font-size:.72rem;color:var(--text-faint);overflow-wrap:anywhere}
+.ical-feed__actions{display:flex;flex-wrap:wrap;gap:var(--s2)}
+
+/* Status sinkronisasi: titik + teks, tidak bergantung warna saja */
+.ical-status{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:600;color:var(--text-muted)}
+.ical-status::before{content:"";width:8px;height:8px;border-radius:var(--r-full);background:var(--text-faint);flex:0 0 auto}
+.ical-status--ok{color:var(--success-700)}
+.ical-status--ok::before{background:var(--success-500)}
+.ical-status--error{color:var(--error-700)}
+.ical-status--error::before{background:var(--error-500)}
+.ical-status--never{color:var(--text-muted)}
+.ical-status--never::before{background:var(--text-faint)}
+
+/* Pratinjau blokir hasil sinkronisasi */
+.ical-blocks{max-height:280px;overflow:auto;display:grid;gap:var(--s2);margin-top:var(--s2)}
+.ical-block{display:flex;justify-content:space-between;gap:var(--s2);align-items:center;padding:var(--s2) var(--s3);border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg-surface-2);font-size:.82rem}
+.ical-block strong{font-weight:600;color:var(--text-strong)}
+.ical-block span{color:var(--text-muted);font-size:.76rem}
+
+/* Editor tempel manual */
+.ical-paste textarea{min-height:160px;padding:var(--s3);font-family:var(--font-mono);font-size:.78rem;line-height:1.5}
+.ical-paste__row{display:grid;gap:var(--s3)}
+@media(min-width:768px){.ical-paste__row{grid-template-columns:1fr 1fr}}
+
+/* Peringatan konflik (turunan .notice) */
+.ical-conflict{border-left-color:var(--error-500);background:var(--bg-surface)}
+@supports (background:color-mix(in srgb, red 8%, white)){
+  .ical-conflict{background:color-mix(in srgb, var(--error-500) 8%, var(--bg-surface))}
+}
+.ical-conflict ul{display:grid;gap:var(--s1);margin-top:var(--s2);font-size:.82rem;color:var(--text-body)}
+
+/* Kotak ekspor */
+.ical-export{display:grid;gap:var(--s3)}
+.ical-export textarea{min-height:120px;padding:var(--s3);font-family:var(--font-mono);font-size:.74rem}
+
+/* Tabel log */
+.ical-log td{white-space:normal}
+.ical-log .time{font-variant-numeric:tabular-nums;color:var(--text-muted);font-size:.78rem}
+
+/* Petunjuk langkah bernomor */
+.ical-steps{display:grid;gap:var(--s2);font-size:.85rem;counter-reset:langkah;color:var(--text-body)}
+.ical-steps li{display:grid;grid-template-columns:22px 1fr;gap:var(--s2);align-items:start}
+.ical-steps li::before{counter-increment:langkah;content:counter(langkah);width:22px;height:22px;border-radius:var(--r-full);background:var(--brand-500);color:var(--text-inverse);font-size:.72rem;font-weight:700;display:grid;place-items:center;flex:0 0 auto}
