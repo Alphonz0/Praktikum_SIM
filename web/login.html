@@ -1,4 +1,184 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Masuk | StaySync</title>
-<link rel="stylesheet" href="css/reset.css"><link rel="stylesheet" href="css/variables.css"><link rel="stylesheet" href="css/typography.css"><link rel="stylesheet" href="css/layout.css"><link rel="stylesheet" href="css/components.css"><script src="js/layout.js" defer></script></head>
-<body><main style="min-height:100vh;display:grid;place-items:center;padding:16px"><form class="card stack" id="login-form" style="width:min(380px,100%)"><h1>Masuk ke StaySync</h1><div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" required autocomplete="username"></div><div class="field"><label for="password">Kata sandi</label><input class="input" id="password" name="password" type="password" required autocomplete="current-password"></div><button class="btn btn--primary" type="submit">Masuk</button><p id="msg" role="status" class="text-muted"></p></form></main><script type="module" src="js/login.js"></script></body></html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Masuk | StaySync</title>
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/typography.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <script src="js/layout.js" defer></script>
+</head>
+<body class="auth-page">
+  <header class="auth-topbar">
+    <a class="brand" href="login.html" aria-label="StaySync">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 11a8 8 0 0 0-13.7-5.3L3 9"/><path d="M4 13a8 8 0 0 0 13.7 5.3L21 15"/>
+          <path d="M3 4v5h5"/><path d="M21 20v-5h-5"/>
+        </svg>
+      </span>
+      <span class="brand__text"><strong>StaySync</strong><small>Channel Manager</small></span>
+    </a>
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Aktifkan mode gelap" title="Mode gelap">
+      <span class="theme-icon theme-icon--sun">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+        </svg>
+      </span>
+      <span class="theme-icon theme-icon--moon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>
+        </svg>
+      </span>
+    </button>
+  </header>
+
+  <main class="auth-shell">
+    <div class="auth-layout">
+      <section class="auth-intro" aria-label="Tentang StaySync">
+        <span class="badge badge--brand auth-intro__badge">Homestay Channel Manager</span>
+        <h1>Kelola reservasi, kamar, dan sinkronisasi OTA dalam satu portal.</h1>
+        <p>Masuk dengan akun StaySync Anda untuk mengakses dashboard operasional, kalender ketersediaan, dan integrasi iCal.</p>
+        <ul class="auth-highlights">
+          <li>
+            <span class="auth-highlights__dot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </span>
+            <span>Autentikasi aman berbasis Supabase Auth dengan sesi terproteksi di seluruh halaman modul.</span>
+          </li>
+          <li>
+            <span class="auth-highlights__dot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </span>
+            <span>Daftar akun pemilik baru atau pulihkan kata sandi melalui email kapan saja.</span>
+          </li>
+          <li>
+            <span class="auth-highlights__dot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </span>
+            <span>Tersedia Mode Demo lokal jika ingin meninjau antarmuka tanpa membuat akun terlebih dahulu.</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card auth-card" aria-label="Formulir autentikasi">
+        <div class="auth-card__head">
+          <h2 id="auth-heading">Masuk ke StaySync</h2>
+          <p id="auth-subtitle">Gunakan email dan kata sandi akun Anda.</p>
+        </div>
+
+        <div class="auth-tabs" id="auth-tabs" role="tablist" aria-label="Pilih mode autentikasi">
+          <button class="auth-tab" id="tab-login" type="button" role="tab" aria-selected="true" aria-controls="panel-login">Masuk</button>
+          <button class="auth-tab" id="tab-register" type="button" role="tab" aria-selected="false" aria-controls="panel-register">Daftar</button>
+        </div>
+
+        <p class="notice" id="auth-config-note" hidden>Konfigurasi Supabase belum diisi di <code>js/config.js</code>. Anda tetap dapat masuk lewat Mode Demo.</p>
+        <div class="auth-alert" id="auth-msg" role="status" aria-live="polite" hidden></div>
+
+        <!-- Form Masuk -->
+        <form class="auth-form" id="login-form" novalidate>
+          <div id="panel-login" class="stack" role="tabpanel" aria-labelledby="tab-login">
+            <div class="field">
+              <label for="login-email">Email</label>
+              <input class="input" id="login-email" name="email" type="email" placeholder="nama@homestay.id" required autocomplete="email">
+            </div>
+            <div class="field">
+              <div class="auth-row">
+                <label for="login-password">Kata sandi</label>
+                <button class="auth-link" id="btn-forgot" type="button">Lupa kata sandi?</button>
+              </div>
+              <div class="auth-pw-wrap">
+                <input class="input" id="login-password" name="password" type="password" placeholder="Masukkan kata sandi" required autocomplete="current-password">
+                <button class="auth-pw-toggle" type="button" data-toggle-pw="login-password" aria-label="Tampilkan kata sandi" aria-pressed="false"></button>
+              </div>
+            </div>
+            <button class="btn btn--primary btn--block" id="login-submit" type="submit">Masuk</button>
+          </div>
+        </form>
+
+        <!-- Form Daftar -->
+        <form class="auth-form" id="register-form" novalidate hidden>
+          <div id="panel-register" class="stack" role="tabpanel" aria-labelledby="tab-register">
+            <div class="field">
+              <label for="reg-name">Nama lengkap</label>
+              <input class="input" id="reg-name" name="name" type="text" placeholder="Contoh: Pak Joko" maxlength="80" required autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="reg-property">Nama properti</label>
+              <input class="input" id="reg-property" name="propertyName" type="text" placeholder="Villa Asri Ungaran" maxlength="120" autocomplete="organization">
+            </div>
+            <div class="field">
+              <label for="reg-email">Email</label>
+              <input class="input" id="reg-email" name="email" type="email" placeholder="nama@homestay.id" required autocomplete="email">
+            </div>
+            <div class="field">
+              <label for="reg-password">Kata sandi</label>
+              <div class="auth-pw-wrap">
+                <input class="input" id="reg-password" name="password" type="password" placeholder="Minimal 6 karakter" minlength="6" required autocomplete="new-password">
+                <button class="auth-pw-toggle" type="button" data-toggle-pw="reg-password" aria-label="Tampilkan kata sandi" aria-pressed="false"></button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="reg-confirm">Konfirmasi kata sandi</label>
+              <div class="auth-pw-wrap">
+                <input class="input" id="reg-confirm" name="confirmPassword" type="password" placeholder="Ulangi kata sandi" minlength="6" required autocomplete="new-password">
+                <button class="auth-pw-toggle" type="button" data-toggle-pw="reg-confirm" aria-label="Tampilkan kata sandi" aria-pressed="false"></button>
+              </div>
+            </div>
+            <button class="btn btn--primary btn--block" id="reg-submit" type="submit">Buat Akun</button>
+          </div>
+        </form>
+
+        <!-- Form Lupa Kata Sandi -->
+        <form class="auth-form" id="forgot-form" novalidate hidden>
+          <div id="panel-forgot" class="stack">
+            <div class="field">
+              <label for="forgot-email">Email terdaftar</label>
+              <input class="input" id="forgot-email" name="email" type="email" placeholder="nama@homestay.id" required autocomplete="email">
+              <span class="hint">Kami akan mengirimkan tautan pemulihan kata sandi ke email ini.</span>
+            </div>
+            <button class="btn btn--primary btn--block" id="forgot-submit" type="submit">Kirim Tautan Reset</button>
+            <button class="btn btn--ghost btn--block" id="btn-back-login" type="button">Kembali ke Masuk</button>
+          </div>
+        </form>
+
+        <!-- Form Atur Ulang Kata Sandi (Recovery) -->
+        <form class="auth-form" id="recovery-form" novalidate hidden>
+          <div id="panel-recovery" class="stack">
+            <div class="field">
+              <label for="rec-password">Kata sandi baru</label>
+              <div class="auth-pw-wrap">
+                <input class="input" id="rec-password" name="password" type="password" placeholder="Minimal 6 karakter" minlength="6" required autocomplete="new-password">
+                <button class="auth-pw-toggle" type="button" data-toggle-pw="rec-password" aria-label="Tampilkan kata sandi" aria-pressed="false"></button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="rec-confirm">Konfirmasi kata sandi baru</label>
+              <div class="auth-pw-wrap">
+                <input class="input" id="rec-confirm" name="confirmPassword" type="password" placeholder="Ulangi kata sandi baru" minlength="6" required autocomplete="new-password">
+                <button class="auth-pw-toggle" type="button" data-toggle-pw="rec-confirm" aria-label="Tampilkan kata sandi" aria-pressed="false"></button>
+              </div>
+            </div>
+            <button class="btn btn--primary btn--block" id="rec-submit" type="submit">Simpan Kata Sandi Baru</button>
+          </div>
+        </form>
+
+        <div class="auth-divider" aria-hidden="true"><span>atau</span></div>
+
+        <div class="auth-demo">
+          <button class="btn btn--soft btn--block" id="btn-demo" type="button">Masuk Mode Demo (Lokal)</button>
+          <p class="auth-demo__hint">Untuk uji coba antarmuka tanpa akun Supabase; sesi demo hanya berlaku di browser ini.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="auth-foot">StaySync · Channel Manager &amp; Direct Booking Engine</footer>
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>

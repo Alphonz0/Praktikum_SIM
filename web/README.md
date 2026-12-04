@@ -45,11 +45,11 @@ Keduanya berjalan tanpa dependensi eksternal (memakai test runner bawaan Node).
 | Path | Isi |
 | :--- | :--- |
 | `index.html` | Dashboard |
-| `login.html` | Halaman masuk |
+| `login.html` | Halaman masuk, daftar, lupa/pulihkan kata sandi, dan Mode Demo |
 | `pages/` | 19 halaman modul: reservasi, kalender, kamar, saluran OTA, integrasi iCal, inbox, CRM, guest experience, payment, direct booking, housekeeping, tim, marketing, AI, insights, finance, laporan, pengaturan, langganan |
-| `css/` | `variables.css` (token + tema gelap), `layout.css` (shell), `components.css`, dan CSS per modul |
-| `js/` | `layout.js` (sidebar/topbar), `rooms.js`, `ical.js`, `ical-store.js`, `ical-sync.js`, `ical-widgets.js`, Supabase client |
-| `tests/` | Uji modul iCal (`node --test`) |
+| `css/` | `variables.css` (token + tema gelap), `layout.css` (shell), `components.css`, `auth.css`, dan CSS per modul |
+| `js/` | `layout.js` (sidebar/topbar + guard autentikasi), `auth.js`, `login.js`, `rooms.js`, `ical.js`, `ical-store.js`, `ical-sync.js`, `ical-widgets.js`, Supabase client |
+| `tests/` | Uji modul iCal dan autentikasi (`node --test`) |
 | `tools/` | Pemeriksa id markup dan pemasang komponen iCal |
 
 ---
