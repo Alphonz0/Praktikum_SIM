@@ -9,11 +9,13 @@
 
 | Status | Modul |
 |---|---|
-| Dirancang penuh + app shell (`js/layout.js`) | Dashboard, Reservasi, Kalender, Kamar |
-| **Berfungsi (JavaScript nyata)** | **Integrasi iCal** |
-| Dirancang sebagian | Saluran OTA, Inbox, CRM, Payment, Direct Booking, Finance, Housekeeping, Tim, Marketing, AI, Insights, Langganan, Guest Experience, Laporan, Pengaturan |
-| Menunggu JavaScript | semua filter, form, dan tombol lain |
-| Menunggu backend | semua data |
+| **Berfungsi (JavaScript nyata)** | **Integrasi iCal**, **Dashboard data-driven** (KPI/grafik/kalender dari `js/store.js`), **Reservasi** (CRUD + filter + urutan), **Kalender** (matriks dihitung + aturan manual), **Kelola Kamar**, **Saluran OTA**, **pencarian global ⌘K** |
+| Dirancang sebagian | Inbox, CRM, Payment, Direct Booking, Finance, Housekeeping, Tim, Marketing, AI, Insights, Langganan, Guest Experience, Laporan, Pengaturan |
+| Menunggu JavaScript | sebagian form/tombol di halaman "dirancang sebagian" |
+| Menunggu backend | sinkronisasi Supabase penuh (skema tersedia di `supabase/app.sql`, aktif setelah pengguna masuk) |
 | Bergantung akses API eksternal | OTA (ARI penuh), pesan, pembayaran, media sosial |
+
+**Fase 2c (selesai):** pembersihan Dashboard & interaktivitas lintas modul — widget duplikat dipangkas (donut kanal + timeline reservasi), sidebar dirapikan jadi 4 kelompok logis, tabel tidak lagi terpotong di tablet, modal form dua kolom, loading/empty state, pencarian global `⌘K`, filter Status (+ opsi *Menunggu*) dan Urutkan fungsional, rentang grafik 6/12 bulan/Tahun ini, seluruh tanggal hardcoded menjadi dinamis, serta satu sumber data (`js/store.js`) yang membuat CRUD di halaman mana pun langsung memperbarui Dashboard.
+
 
 **Berikutnya setelah iCal:** simpan `ical_feeds` ke Supabase (adapter sudah disiapkan di `js/ical-store.js`), penjadwalan sinkronisasi berkala lewat cron Edge Function, lalu pemetaan blokir ke nomor kamar agar stok per unit ikut terpotong.
