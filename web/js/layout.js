@@ -94,46 +94,41 @@
      ------------------------------------------------------------------------ */
   var NAV = [
     {
-      title: 'Menu Utama',
+      title: 'Operasional Harian',
       items: [
         { label: 'Dashboard', file: 'index.html', icon: 'grid' },
         { label: 'Reservasi', file: 'reservations.html', icon: 'clipboard' },
         { label: 'Kalender', file: 'calendar.html', icon: 'calendar' },
         { label: 'Kelola Kamar', file: 'rooms.html', icon: 'bed' },
-        { label: 'Saluran OTA', file: 'channels.html', icon: 'globe' },
-        { label: 'Integrasi iCal', file: 'ical-sync.html', icon: 'link' }
+        { label: 'Housekeeping', file: 'housekeeping.html', icon: 'sparkles' }
       ]
     },
     {
-      title: 'Komunikasi',
+      title: 'Distribusi & Penjualan',
+      items: [
+        { label: 'Saluran OTA', file: 'channels.html', icon: 'globe' },
+        { label: 'Integrasi iCal', file: 'ical-sync.html', icon: 'link' },
+        { label: 'Direct Booking', file: 'direct-booking.html', icon: 'link' },
+        { label: 'Marketing', file: 'marketing.html', icon: 'megaphone' }
+      ]
+    },
+    {
+      title: 'Tamu & Keuangan',
       items: [
         { label: 'Unified Inbox', file: 'inbox.html', icon: 'message' },
         { label: 'Guest CRM', file: 'guest-crm.html', icon: 'users' },
-        { label: 'Guest Experience', file: 'guest-experience.html', icon: 'smile' }
-      ]
-    },
-    {
-      title: 'Operasional Bisnis',
-      items: [
+        { label: 'Guest Experience', file: 'guest-experience.html', icon: 'smile' },
         { label: 'Payment Center', file: 'payments.html', icon: 'credit-card' },
-        { label: 'Direct Booking', file: 'direct-booking.html', icon: 'link' },
-        { label: 'Housekeeping', file: 'housekeeping.html', icon: 'sparkles' },
-        { label: 'Team Management', file: 'team.html', icon: 'user-plus' }
-      ]
-    },
-    {
-      title: 'Pertumbuhan',
-      items: [
-        { label: 'Marketing', file: 'marketing.html', icon: 'megaphone' },
-        { label: 'AI Assistant', file: 'ai-assistant.html', icon: 'cpu' },
-        { label: 'Business Insights', file: 'insights.html', icon: 'bar-chart' }
-      ]
-    },
-    {
-      title: 'Manajemen',
-      items: [
         { label: 'Finance', file: 'finance.html', icon: 'wallet' },
-        { label: 'Laporan', file: 'reports.html', icon: 'file-text' },
+        { label: 'Laporan', file: 'reports.html', icon: 'file-text' }
+      ]
+    },
+    {
+      title: 'Sistem',
+      items: [
+        { label: 'Team Management', file: 'team.html', icon: 'user-plus' },
+        { label: 'AI Assistant', file: 'ai-assistant.html', icon: 'cpu' },
+        { label: 'Business Insights', file: 'insights.html', icon: 'bar-chart' },
         { label: 'Pengaturan', file: 'settings.html', icon: 'settings' },
         { label: 'Subscription', file: 'subscription.html', icon: 'crown' }
       ]
@@ -264,6 +259,184 @@
   }
 
   /* ------------------------------------------------------------------------
+     Pencarian global (⌘K / Ctrl+K) — halaman + data CRUD dari penyimpanan
+     ------------------------------------------------------------------------ */
+  var baseRoot = '';
+  var cmdkOverlay = null;
+  var cmdkInput = null;
+  var cmdkList = null;
+  var cmdkItems = [];
+  var cmdkActive = -1;
+
+  function cmdkCollect(base) {
+    var hasil = [];
+    NAV.forEach(function (group) {
+      group.items.forEach(function (item) {
+        hasil.push({
+          group: 'Halaman',
+          label: item.label,
+          sub: group.title,
+          href: base + (item.file === 'index.html' ? 'index.html' : 'pages/' + item.file)
+        });
+      });
+    });
+    function baca(key, peta) {
+      try {
+        var raw = window.localStorage.getItem(key);
+        if (!raw) return;
+        var data = JSON.parse(raw);
+        if (Array.isArray(data)) data.forEach(peta);
+      } catch (e) { /* penyimpanan tidak tersedia */ }
+    }
+    baca('staysync.reservations.v1', function (r) {
+      hasil.push({ group: 'Reservasi', label: String(r.guest || ''), sub: r.roomType + ' \u00b7 ' + r.checkIn, href: base + 'pages/reservations.html' });
+    });
+    baca('staysync.rooms.v1', function (r) {
+      hasil.push({ group: 'Kamar', label: 'Kamar ' + r.number, sub: r.type, href: base + 'pages/rooms.html' });
+    });
+    baca('staysync.channels.v1', function (r) {
+      hasil.push({ group: 'Saluran OTA', label: r.name, sub: r.status, href: base + 'pages/channels.html' });
+    });
+    return hasil;
+  }
+
+  function cmdkRender(query) {
+    if (!cmdkList) return;
+    var q = (query || '').trim().toLowerCase();
+    var semua = cmdkCollect(baseRoot);
+    cmdkItems = semua.filter(function (x) {
+      if (!q) return x.group === 'Halaman';
+      return (x.label + ' ' + x.sub).toLowerCase().indexOf(q) > -1;
+    }).slice(0, 12);
+    cmdkActive = cmdkItems.length ? 0 : -1;
+
+    cmdkList.textContent = '';
+    var grupTerakhir = null;
+    cmdkItems.forEach(function (x, i) {
+      if (x.group !== grupTerakhir) {
+        grupTerakhir = x.group;
+        var head = document.createElement('div');
+        head.className = 'cmdk__group';
+        head.textContent = x.group;
+        cmdkList.appendChild(head);
+      }
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cmdk__item' + (i === cmdkActive ? ' is-active' : '');
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', i === cmdkActive ? 'true' : 'false');
+      var strong = document.createElement('strong');
+      strong.textContent = x.label;
+      var span = document.createElement('span');
+      span.textContent = x.sub;
+      btn.appendChild(strong);
+      btn.appendChild(span);
+      btn.addEventListener('click', function () {
+        window.location.href = x.href;
+      });
+      cmdkList.appendChild(btn);
+    });
+
+    if (!cmdkItems.length) {
+      var kosong = document.createElement('div');
+      kosong.className = 'cmdk__empty';
+      kosong.textContent = 'Tidak ada hasil untuk "' + q + '".';
+      cmdkList.appendChild(kosong);
+    }
+  }
+
+  function cmdkOpen() {
+    if (!cmdkOverlay) return;
+    cmdkOverlay.hidden = false;
+    if (cmdkInput) {
+      cmdkInput.value = '';
+      cmdkRender('');
+      cmdkInput.focus();
+    }
+  }
+
+  function cmdkClose() {
+    if (!cmdkOverlay) return;
+    cmdkOverlay.hidden = true;
+  }
+
+  function setupCmdk(base) {
+    cmdkOverlay = document.createElement('div');
+    cmdkOverlay.className = 'cmdk';
+    cmdkOverlay.hidden = true;
+    var panel = document.createElement('div');
+    panel.className = 'cmdk__panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', 'Pencarian global');
+
+    var bar = document.createElement('div');
+    bar.className = 'cmdk__bar';
+    var iconWrap = document.createElement('span');
+    iconWrap.className = 'cmdk__icon';
+    iconWrap.innerHTML = icon('search');
+    cmdkInput = document.createElement('input');
+    cmdkInput.type = 'search';
+    cmdkInput.className = 'cmdk__input';
+    cmdkInput.placeholder = 'Cari halaman, reservasi, tamu, atau kamar\u2026';
+    cmdkInput.setAttribute('aria-label', 'Kata kunci pencarian');
+    cmdkInput.autocomplete = 'off';
+    var esc = document.createElement('kbd');
+    esc.textContent = 'Esc';
+    bar.appendChild(iconWrap);
+    bar.appendChild(cmdkInput);
+    bar.appendChild(esc);
+
+    cmdkList = document.createElement('div');
+    cmdkList.className = 'cmdk__list';
+    cmdkList.setAttribute('role', 'listbox');
+    cmdkList.setAttribute('aria-label', 'Hasil pencarian');
+
+    var foot = document.createElement('div');
+    foot.className = 'cmdk__foot';
+    foot.innerHTML = '<span>\u2191\u2193 berpindah</span><span>Enter membuka</span><span>Esc menutup</span>';
+
+    panel.appendChild(bar);
+    panel.appendChild(cmdkList);
+    panel.appendChild(foot);
+    cmdkOverlay.appendChild(panel);
+    document.body.appendChild(cmdkOverlay);
+
+    cmdkOverlay.addEventListener('click', function (e) {
+      if (e.target === cmdkOverlay) cmdkClose();
+    });
+    cmdkInput.addEventListener('input', function () { cmdkRender(cmdkInput.value); });
+
+    /* Klik/menyentuh kolom pencarian topbar membuka overlay */
+    var searchInput = document.querySelector('.search input');
+    if (searchInput) {
+      searchInput.addEventListener('focus', cmdkOpen);
+      searchInput.addEventListener('click', cmdkOpen);
+    }
+  }
+
+  function cmdkKeydown(event) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (!cmdkItems.length) return;
+      cmdkActive = event.key === 'ArrowDown'
+        ? (cmdkActive + 1) % cmdkItems.length
+        : (cmdkActive - 1 + cmdkItems.length) % cmdkItems.length;
+      cmdkList.querySelectorAll('.cmdk__item').forEach(function (b, i) {
+        b.classList.toggle('is-active', i === cmdkActive);
+        b.setAttribute('aria-selected', i === cmdkActive ? 'true' : 'false');
+        if (i === cmdkActive) b.scrollIntoView({ block: 'nearest' });
+      });
+      return;
+    }
+    if (event.key === 'Enter' && cmdkActive >= 0 && cmdkItems[cmdkActive]) {
+      window.location.href = cmdkItems[cmdkActive].href;
+      return;
+    }
+    if (event.key === 'Escape') cmdkClose();
+  }
+
+  /* ------------------------------------------------------------------------
      Inisialisasi
      ------------------------------------------------------------------------ */
   function init() {
@@ -271,6 +444,7 @@
     if (!app) return;
 
     var base = inPagesFolder() ? '../' : '';
+    baseRoot = base;
     var active = currentFile();
     var sidebarMount = app.querySelector('[data-layout-sidebar]');
     var topbarMount = app.querySelector('[data-layout-topbar]');
@@ -422,6 +596,15 @@
         event.stopPropagation();
         return;
       }
+      var panelItem = event.target.closest('.menu__panel .menu__item');
+      if (panelItem) {
+        /* Panel bisa berupa portal di <body> — cari menu pemiliknya. */
+        document.querySelectorAll('.menu.is-open').forEach(function (menu) {
+          var panel = menu._panel;
+          if (panel && panel.contains(panelItem)) closeMenu(menu);
+        });
+        return;
+      }
       if (event.target.closest('.menu__panel')) return;
       closeMenus(null);
     });
@@ -435,17 +618,20 @@
         if (drawerOpen()) setDrawer(false);
       }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        var input = document.querySelector('.search input');
-        if (input) {
-          event.preventDefault();
-          input.focus();
-          input.select();
-        }
+        event.preventDefault();
+        if (cmdkOverlay && !cmdkOverlay.hidden) cmdkClose();
+        else cmdkOpen();
       }
     });
 
     window.addEventListener('resize', function () {
       if (window.innerWidth >= 1024 && drawerOpen()) setDrawer(false);
+    });
+
+    /* Pencarian global (⌘K) */
+    setupCmdk(base);
+    document.addEventListener('keydown', function (event) {
+      if (cmdkOverlay && !cmdkOverlay.hidden) cmdkKeydown(event);
     });
   }
 
