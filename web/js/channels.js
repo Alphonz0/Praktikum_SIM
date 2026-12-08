@@ -1,18 +1,11 @@
 (function () {
   'use strict';
   var C = window.StaySyncCrud;
+  var S = window.StaySyncStore;
   var $ = C.$;
 
-  var KEY = 'staysync.channels.v1';
   var STATUSES = ['Terhubung', 'Menunggu Akses API', 'Belum Terhubung'];
   var BADGE = { 'Terhubung': 'success', 'Menunggu Akses API': 'warning', 'Belum Terhubung': 'neutral' };
-
-  var SEED = [
-    { id: 'ch1', name: 'Booking.com', status: 'Terhubung', commission: 15, lastSync: 'Hari ini, 09:30', note: 'Sinkronisasi stok & tarif aktif (simulasi).' },
-    { id: 'ch2', name: 'Agoda', status: 'Menunggu Akses API', commission: 15, lastSync: 'Belum pernah', note: 'Menunggu persetujuan mitra API resmi.' },
-    { id: 'ch3', name: 'Traveloka', status: 'Belum Terhubung', commission: 17, lastSync: 'Belum pernah', note: 'Siap dihubungkan via iCal atau API.' },
-    { id: 'ch4', name: 'Airbnb', status: 'Terhubung', commission: 14, lastSync: 'Hari ini, 08:45', note: 'Terhubung melalui feed iCal.' }
-  ];
 
   function renderCards(list) {
     var grid = $('channel-cards');
@@ -41,8 +34,8 @@
   }
 
   var ctrl = C.createTableCrud({
-    key: KEY,
-    seed: SEED,
+    key: S.CHAN_KEY,
+    seed: S.seedChannels(),
     idPrefix: 'ch',
     tbodyId: 'ch-rows',
     emptyId: 'ch-empty',

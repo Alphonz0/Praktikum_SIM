@@ -309,6 +309,39 @@
 .dash-left { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .dash-aside { display: grid; gap: 16px; }
 
+/* Grafik tunggal selebar penuh (donut duplikat sudah dipangkas) */
+.chart-card--full { width: 100%; }
+
+/* --------------------------------------------------------------------------
+   Skeleton loading dashboard
+   -------------------------------------------------------------------------- */
+.dash-skeleton { display: grid; gap: 16px; }
+.dash-skeleton__row {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dash-skeleton__card,
+.dash-skeleton__block {
+  display: block;
+  height: 96px;
+  border-radius: var(--r-2xl);
+  background: linear-gradient(100deg, var(--bg-subtle) 40%, var(--bg-hover) 50%, var(--bg-subtle) 60%);
+  background-size: 200% 100%;
+  animation: dash-skeleton 1.4s ease-in-out infinite;
+}
+.dash-skeleton__block { height: 220px; }
+@media (min-width: 1280px) {
+  .dash-skeleton__row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@keyframes dash-skeleton {
+  0% { background-position: 120% 0; }
+  100% { background-position: -80% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-skeleton__card, .dash-skeleton__block { animation: none; }
+}
+
 /* --------------------------------------------------------------------------
    Kalender ketersediaan 7 hari
    -------------------------------------------------------------------------- */
@@ -498,7 +531,8 @@
 }
 
 @media (min-width: 1024px) {
-  .dash-charts { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+  /* Grafik kanal kini tunggal (donut duplikat dipangkas) → selebar penuh */
+  .dash-charts { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (min-width: 1280px) {

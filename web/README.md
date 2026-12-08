@@ -40,6 +40,21 @@ Keduanya berjalan tanpa dependensi eksternal (memakai test runner bawaan Node).
 
 ---
 
+## Data & Sinkronisasi (store bersama)
+
+Sejak versi ini, Dashboard, Reservasi, Kalender, Kamar, dan Saluran OTA memakai **satu sumber data** di [`js/store.js`](js/store.js):
+
+| Mekanisme | Cara kerja |
+| :--- | :--- |
+| Mode lokal (default) | Data di `localStorage` dengan tanggal contoh yang **dinamis** (relatif terhadap hari ini). |
+| CRUD lintas halaman | Setiap tambah/ubah/hapus memicu peristiwa `staysync:changed` — Dashboard langsung menghitung ulang KPI, grafik, dan kalender tanpa reload. Antar-tab ikut sinkron lewat peristiwa `storage`. |
+| Supabase (opsional) | Bila pengguna masuk via `login.html` dan tabel [`../supabase/app.sql`](../supabase/app.sql) sudah dijalankan, reservasi ditarik/dorong otomatis. Status sumber data ditampilkan jujur sebagai badge "Data: Supabase" atau "Data: lokal (browser)" di Dashboard. |
+
+Kamar contoh yang konsisten: 101–103 Standard, 201–202 Deluxe, 301 Family Suite.
+
+
+---
+
 ## Peta Folder
 
 | Path | Isi |

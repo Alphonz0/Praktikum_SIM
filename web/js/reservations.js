@@ -1,13 +1,8 @@
 (function () {
   'use strict';
   var C = window.StaySyncCrud;
+  var S = window.StaySyncStore;
   var $ = C.$;
-
-  var KEY = 'staysync.reservations.v1';
-  var TYPES = ['Standard', 'Deluxe', 'Family Suite'];
-  var SOURCES = ['Booking.com', 'Agoda', 'Traveloka', 'Airbnb', 'Langsung'];
-  var PAY_STATUS = ['Lunas', 'DP 50%', 'Belum bayar'];
-  var RES_STATUS = ['Dikonfirmasi', 'Check-in hari ini', 'Check-out hari ini', 'Menunggu', 'Dibatalkan'];
 
   var PAY_BADGE = { 'Lunas': 'success', 'DP 50%': 'warning', 'Belum bayar': 'danger' };
   var ST_BADGE = {
@@ -18,19 +13,12 @@
     'Dibatalkan': 'danger'
   };
 
-  var SEED = [
-    { id: 'res1', guest: 'Budi Santoso', roomType: 'Deluxe', checkIn: '2026-11-23', checkOut: '2026-11-25', source: 'Booking.com', payment: 'Lunas', status: 'Check-in hari ini', total: 1100000 },
-    { id: 'res2', guest: 'Siti Rahmawati', roomType: 'Standard', checkIn: '2026-11-24', checkOut: '2026-11-26', source: 'Agoda', payment: 'DP 50%', status: 'Dikonfirmasi', total: 700000 },
-    { id: 'res3', guest: 'Andi Pratama', roomType: 'Family Suite', checkIn: '2026-11-22', checkOut: '2026-11-23', source: 'Langsung', payment: 'Lunas', status: 'Check-out hari ini', total: 850000 },
-    { id: 'res4', guest: 'Maya Putri', roomType: 'Deluxe', checkIn: '2026-11-27', checkOut: '2026-11-30', source: 'Traveloka', payment: 'Belum bayar', status: 'Menunggu', total: 1650000 }
-  ];
-
-  C.fillSelect($('st'), ['Semua status'].concat(RES_STATUS));
-  C.fillSelect($('sr'), ['Semua sumber'].concat(SOURCES));
+  C.fillSelect($('st'), ['Semua status'].concat(S.RES_STATUS));
+  C.fillSelect($('sr'), ['Semua sumber'].concat(S.SOURCES));
 
   var ctrl = C.createTableCrud({
-    key: KEY,
-    seed: SEED,
+    key: S.RES_KEY,
+    seed: S.seedReservations(),
     idPrefix: 'res',
     tbodyId: 'res-rows',
     emptyId: 'res-empty',
@@ -43,12 +31,12 @@
     delTitle: 'Hapus Reservasi',
     fields: [
       { id: 'f-guest', key: 'guest', label: 'Nama tamu', type: 'text', maxlength: 60, placeholder: 'Nama lengkap tamu' },
-      { id: 'f-room', key: 'roomType', label: 'Tipe kamar', type: 'select', options: TYPES },
-      { id: 'f-checkin', key: 'checkIn', label: 'Tanggal check-in', type: 'date', defaultValue: '2026-11-23' },
-      { id: 'f-checkout', key: 'checkOut', label: 'Tanggal check-out', type: 'date', defaultValue: '2026-11-25' },
-      { id: 'f-source', key: 'source', label: 'Sumber pemesanan', type: 'select', options: SOURCES },
-      { id: 'f-payment', key: 'payment', label: 'Status pembayaran', type: 'select', options: PAY_STATUS },
-      { id: 'f-status', key: 'status', label: 'Status reservasi', type: 'select', options: RES_STATUS },
+      { id: 'f-room', key: 'roomType', label: 'Tipe kamar', type: 'select', options: S.TYPES },
+      { id: 'f-checkin', key: 'checkIn', label: 'Tanggal check-in', type: 'date', defaultValue: S.todayISO() },
+      { id: 'f-checkout', key: 'checkOut', label: 'Tanggal check-out', type: 'date', defaultValue: S.addDays(S.todayISO(), 2) },
+      { id: 'f-source', key: 'source', label: 'Sumber pemesanan', type: 'select', options: S.SOURCES },
+      { id: 'f-payment', key: 'payment', label: 'Status pembayaran', type: 'select', options: S.PAY_STATUS },
+      { id: 'f-status', key: 'status', label: 'Status reservasi', type: 'select', options: S.RES_STATUS },
       { id: 'f-total', key: 'total', label: 'Total tagihan (Rp)', type: 'number', min: 0, step: 10000, defaultValue: 550000 }
     ],
     validate: function (v) {

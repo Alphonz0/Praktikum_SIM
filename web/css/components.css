@@ -504,3 +504,27 @@ dialog::backdrop { background: rgba(16, 24, 40, .55); }
 /* Kolom aksi sempit agar kolom lain lega */
 .table .cell-actions { width: 52px; text-align: right; padding-left: 4px; padding-right: 12px; }
 .table .cell-actions .menu { display: flex; justify-content: flex-end; }
+
+/* ------------------------------------------------------------------
+   Modal form — lebar + grid dua kolom di layar lebar
+   ------------------------------------------------------------------ */
+.modal--form { width: min(620px, calc(100vw - 32px)); }
+.modal--form .form-grid {
+  display: grid;
+  gap: 12px 14px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .modal--form .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Item menu yang sedang terpilih (filter/urutan/rentang) */
+.menu__item.is-selected {
+  background: var(--bg-active);
+  color: var(--text-brand);
+  font-weight: 600;
+}
+
+/* Panah naik/turun pada badge pertumbuhan diatur JS */
+.growth--up .growth__down { display: none; }
+.growth--down .growth__up { display: none; }

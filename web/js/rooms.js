@@ -1,15 +1,14 @@
 (function () {
   'use strict';
-  var KEY = 'staysync.rooms.v1';
-  var TYPES = ['Standard', 'Deluxe', 'Family Suite'];
-  var STATUSES = ['Tersedia', 'Terisi', 'Diblokir'];
+  var S = window.StaySyncStore;
+  var KEY = S.ROOM_KEY;
+  var TYPES = S.TYPES;
+  var STATUSES = S.ROOM_STATUS;
   var BADGE = { Tersedia: 'success', Terisi: 'danger', Diblokir: 'neutral' };
-  var SEED = [
-    { id: 's1', number: '101', type: 'Standard', capacity: 2, price: 350000, status: 'Tersedia' },
-    { id: 's2', number: '102', type: 'Standard', capacity: 2, price: 350000, status: 'Terisi' },
-    { id: 's3', number: '201', type: 'Deluxe', capacity: 3, price: 550000, status: 'Diblokir' },
-    { id: 's4', number: '301', type: 'Family Suite', capacity: 5, price: 850000, status: 'Tersedia' }
-  ];
+  /* Seed kamar kini BERSAMA dengan dashboard — 101–103 Standard,
+     201–202 Deluxe, 301 Family Suite (sebelumnya 4 kamar yang tidak
+     cocok dengan tampilan dashboard). */
+  var SEED = S.seedRooms();
   var rooms = load();
   var editingId = null;
   var deletingId = null;
@@ -28,7 +27,12 @@
     return copy(SEED);
   }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(rooms)); return true; }
+    try {
+      localStorage.setItem(KEY, JSON.stringify(rooms));
+      /* Beri tahu halaman lain (dashboard) bahwa data kamar berubah. */
+      window.dispatchEvent(new CustomEvent('staysync:changed', { detail: { key: KEY } }));
+      return true;
+    }
     catch (e) { say('Data tidak bisa disimpan di browser ini.'); return false; }
   }
   function say(t) { msg.textContent = t; }
