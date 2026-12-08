@@ -153,7 +153,7 @@
     var dlg = $(opts.dialogId || 'crud-dialog');
     if (dlg) { return dlg; }
 
-    dlg = el('dialog', 'modal');
+    dlg = el('dialog', 'modal modal--form');
     dlg.id = opts.dialogId || 'crud-dialog';
     dlg.setAttribute('aria-labelledby', opts.titleId || 'crud-dlg-title');
 
@@ -165,6 +165,8 @@
     h2.id = opts.titleId || 'crud-dlg-title';
     form.appendChild(h2);
 
+    /* Field dibungkus .form-grid: dua kolom di layar lebar. */
+    var grid = el('div', 'form-grid');
     (opts.fields || []).forEach(function (f) {
       var wrap = el('div', 'field');
       var label = el('label', '', f.label);
@@ -190,8 +192,9 @@
       input.id = f.id;
       input.name = f.name || f.id;
       wrap.appendChild(input);
-      form.appendChild(wrap);
+      grid.appendChild(wrap);
     });
+    form.appendChild(grid);
 
     var err = el('p', 'err');
     err.id = opts.errorId || 'crud-form-error';
@@ -268,7 +271,16 @@
     }
 
     function persist() {
-      return save(cfg.key, items, say);
+      var ok = save(cfg.key, items, say);
+      /* Beri tahu halaman lain (mis. dashboard) bahwa data telah berubah. */
+      try {
+        window.dispatchEvent(new CustomEvent('staysync:changed', { detail: { key: cfg.key } }));
+      } catch (e) { /* CustomEvent tidak didukung */ }
+      /* Dorong ke Supabase bila tersambung (opsional, fire-and-forget). */
+      if (ok && window.StaySyncStore && cfg.key === window.StaySyncStore.RES_KEY) {
+        window.StaySyncStore.pushRemote(items);
+      }
+      return ok;
     }
 
     function find(id) {
@@ -348,7 +360,11 @@
           say(cfg.onEditMsg ? cfg.onEditMsg(existing) : 'Data diperbarui.');
         }
       } else {
-        var created = Object.assign({ id: uid(cfg.idPrefix || 'item') }, res.ok);
+        var created = Object.assign(
+          { id: uid(cfg.idPrefix || 'item') },
+          res.ok,
+          { createdAt: new Date().toISOString() }
+        );
         items.unshift(created);
         say(cfg.onAddMsg ? cfg.onAddMsg(created) : 'Data ditambahkan.');
       }
@@ -424,6 +440,14 @@
     }
 
     renderAll();
+
+    /* Perubahan dari halaman lain (mis. Reservasi) memuat ulang data
+       dari penyimpanan agar tampilan tetap sinkron. */
+    window.addEventListener('staysync:changed', function (ev) {
+      if (!ev || !ev.detail || ev.detail.key !== cfg.key) return;
+      items = load(cfg.key, cfg.seed);
+      renderAll();
+    });
 
     return {
       render: renderAll,

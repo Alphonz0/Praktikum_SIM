@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/ical.css">
-<link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/responsive.css">
   <script src="js/layout.js" defer></script>
 </head>
 <body>
@@ -38,15 +38,25 @@
             <div class="page-head__actions">
               <span class="page-head__date">
                 <span data-icon="calendar"></span>
-                Senin, 23 November 2026
+                <span id="dash-date">Memuat tanggal…</span>
               </span>
+              <span class="badge badge--dot badge--neutral" id="data-mode" title="Sumber data aktif">Data: lokal (browser)</span>
               <button class="btn btn--primary" type="button" id="btn-dash-add">
                 <span data-icon="plus"></span> Reservasi Baru
               </button>
             </div>
           </div>
 
-          <!-- Baris KPI -->
+          <!-- Skeleton loading — disembunyikan oleh dashboard.js setelah data siap -->
+          <div id="dash-skeleton" class="dash-skeleton" aria-hidden="true">
+            <div class="dash-skeleton__row">
+              <i class="dash-skeleton__card"></i><i class="dash-skeleton__card"></i>
+              <i class="dash-skeleton__card"></i><i class="dash-skeleton__card"></i>
+            </div>
+            <i class="dash-skeleton__block"></i>
+          </div>
+
+          <!-- Baris KPI — nilai dihitung dari data aktual -->
           <section class="kpi-grid" aria-label="Ringkasan kinerja bulan ini">
 
             <article class="card kpi">
@@ -54,21 +64,15 @@
                 <span class="kpi__icon" aria-hidden="true" data-icon="clipboard"></span>
                 <span class="kpi__label">Total Reservasi</span>
               </div>
-              <span class="kpi__value">128</span>
+              <span class="kpi__value"><span id="kpi-res-value">0</span></span>
               <div class="kpi__foot">
-                <span class="growth growth--up"><span data-icon="arrow-up"></span>12,5%</span>
+                <span class="growth growth--up" id="kpi-res-growth">
+                  <span class="growth__up" data-icon="arrow-up"></span>
+                  <span class="growth__down" data-icon="arrow-down"></span>
+                  <span class="growth__pct">0%</span>
+                </span>
                 <span class="kpi__note">vs bulan lalu</span>
               </div>
-              <svg class="spark spark--brand" viewBox="0 0 104 54" preserveAspectRatio="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="spk1" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="currentColor" stop-opacity=".18"/>
-                    <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
-                  </linearGradient>
-                </defs>
-                <path d="M0,32 L17,28 L34,30 L51,22 L68,24 L85,16 L104,10 L104,54 L0,54 Z" fill="url(#spk1)"/>
-                <polyline class="spark__line" points="0,32 17,28 34,30 51,22 68,24 85,16 104,10"/>
-              </svg>
             </article>
 
             <article class="card kpi">
@@ -76,21 +80,15 @@
                 <span class="kpi__icon kpi__icon--blue" aria-hidden="true" data-icon="percent"></span>
                 <span class="kpi__label">Tingkat Hunian</span>
               </div>
-              <span class="kpi__value">76<span class="kpi__value-mark">%</span></span>
+              <span class="kpi__value"><span id="kpi-occ-value">0</span><span class="kpi__value-mark">%</span></span>
               <div class="kpi__foot">
-                <span class="growth growth--up"><span data-icon="arrow-up"></span>4,2%</span>
+                <span class="growth growth--up" id="kpi-occ-growth">
+                  <span class="growth__up" data-icon="arrow-up"></span>
+                  <span class="growth__down" data-icon="arrow-down"></span>
+                  <span class="growth__pct">0%</span>
+                </span>
                 <span class="kpi__note">vs bulan lalu</span>
               </div>
-              <svg class="spark spark--blue" viewBox="0 0 104 54" preserveAspectRatio="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="spk2" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="currentColor" stop-opacity=".18"/>
-                    <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
-                  </linearGradient>
-                </defs>
-                <path d="M0,30 L17,24 L34,26 L51,18 L68,20 L85,14 L104,12 L104,54 L0,54 Z" fill="url(#spk2)"/>
-                <polyline class="spark__line" points="0,30 17,24 34,26 51,18 68,20 85,14 104,12"/>
-              </svg>
             </article>
 
             <article class="card kpi">
@@ -98,21 +96,15 @@
                 <span class="kpi__icon kpi__icon--amber" aria-hidden="true" data-icon="wallet"></span>
                 <span class="kpi__label">Pendapatan Bulan Ini</span>
               </div>
-              <span class="kpi__value">Rp18.500.000</span>
+              <span class="kpi__value"><span id="kpi-rev-value">Rp0</span></span>
               <div class="kpi__foot">
-                <span class="growth growth--up"><span data-icon="arrow-up"></span>8,1%</span>
+                <span class="growth growth--up" id="kpi-rev-growth">
+                  <span class="growth__up" data-icon="arrow-up"></span>
+                  <span class="growth__down" data-icon="arrow-down"></span>
+                  <span class="growth__pct">0%</span>
+                </span>
                 <span class="kpi__note">vs bulan lalu</span>
               </div>
-              <svg class="spark spark--amber" viewBox="0 0 104 54" preserveAspectRatio="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="spk3" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="currentColor" stop-opacity=".18"/>
-                    <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
-                  </linearGradient>
-                </defs>
-                <path d="M0,34 L17,30 L34,33 L51,25 L68,19 L85,15 L104,8 L104,54 L0,54 Z" fill="url(#spk3)"/>
-                <polyline class="spark__line" points="0,34 17,30 34,33 51,25 68,19 85,15 104,8"/>
-              </svg>
             </article>
 
             <article class="card kpi">
@@ -120,43 +112,38 @@
                 <span class="kpi__icon kpi__icon--indigo" aria-hidden="true" data-icon="bed"></span>
                 <span class="kpi__label">Kamar Tersedia</span>
               </div>
-              <span class="kpi__value">12<small>dari 30 kamar</small></span>
+              <span class="kpi__value"><span id="kpi-rooms-value">0</span><small id="kpi-rooms-sub">dari 0 kamar</small></span>
               <div class="kpi__foot">
-                <span class="growth growth--down"><span data-icon="arrow-down"></span>3,4%</span>
+                <span class="growth growth--up" id="kpi-rooms-growth">
+                  <span class="growth__up" data-icon="arrow-up"></span>
+                  <span class="growth__down" data-icon="arrow-down"></span>
+                  <span class="growth__pct">0%</span>
+                </span>
                 <span class="kpi__note">vs kemarin</span>
               </div>
-              <svg class="spark spark--rose" viewBox="0 0 104 54" preserveAspectRatio="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="spk4" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="currentColor" stop-opacity=".18"/>
-                    <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
-                  </linearGradient>
-                </defs>
-                <path d="M0,18 L17,22 L34,20 L51,26 L68,24 L85,30 L104,34 L104,54 L0,54 Z" fill="url(#spk4)"/>
-                <polyline class="spark__line" points="0,18 17,22 34,20 51,26 68,24 85,30 104,34"/>
-              </svg>
             </article>
 
           </section>
 
-          <!-- Chart -->
+
+          <!-- Chart — satu grafik kanal, rentang 6/12 bulan atau tahun ini -->
           <div class="dash-charts">
 
-            <section class="card chart-card" aria-labelledby="chart-kanal">
+            <section class="card chart-card chart-card--full" aria-labelledby="chart-kanal">
               <div class="card__head">
                 <div>
                   <h2 id="chart-kanal">Pemesanan per Kanal</h2>
-                  <p>Jumlah reservasi enam bulan terakhir</p>
+                  <p id="dash-chart-sub">Jumlah reservasi 6 bulan terakhir</p>
                 </div>
                 <div class="card__action">
                   <div class="menu">
                     <button class="btn btn--sm" type="button" data-menu-trigger aria-haspopup="true" aria-expanded="false">
-                      6 bulan terakhir <span data-icon="chevron-down"></span>
+                      <span id="chart-range-label">6 bulan terakhir</span> <span data-icon="chevron-down"></span>
                     </button>
-                    <div class="menu__panel" role="menu">
-                      <button class="menu__item" type="button" role="menuitem">6 bulan terakhir</button>
-                      <button class="menu__item" type="button" role="menuitem">12 bulan terakhir</button>
-                      <button class="menu__item" type="button" role="menuitem">Tahun ini</button>
+                    <div class="menu__panel" role="menu" aria-label="Pilih rentang waktu">
+                      <button class="menu__item" type="button" role="menuitem" data-range="6">6 bulan terakhir</button>
+                      <button class="menu__item" type="button" role="menuitem" data-range="12">12 bulan terakhir</button>
+                      <button class="menu__item" type="button" role="menuitem" data-range="year">Tahun ini</button>
                     </div>
                   </div>
                 </div>
@@ -170,9 +157,9 @@
                 <span class="legend__item"><i class="legend__dot legend__dot--airbnb"></i>Airbnb</span>
               </div>
 
-              <div class="bars" role="img"
-                   aria-label="Grafik batang bertumpuk pemesanan per kanal Juni sampai November 2026: 84, 96, 112, 104, 118, dan 128 reservasi.">
-                <div class="bars__axis" aria-hidden="true">
+              <div class="bars" id="dash-chart" role="img"
+                   aria-label="Grafik batang bertumpuk pemesanan per kanal">
+                <div class="bars__axis" id="dash-chart-axis" aria-hidden="true">
                   <span style="--p:100">160</span>
                   <span style="--p:75">120</span>
                   <span style="--p:50">80</span>
@@ -183,148 +170,19 @@
                   <div class="bars__grid" aria-hidden="true">
                     <i style="--p:25"></i><i style="--p:50"></i><i style="--p:75"></i><i style="--p:100"></i>
                   </div>
-                  <div class="bars__cols">
-                    <div class="bars__col" data-tip="Juni · 84 booking">
-                      <div class="bars__stack">
-                        <span class="bars__seg" style="--v:18.75;--c:var(--chart-booking)"></span>
-                        <span class="bars__seg" style="--v:13.75;--c:var(--chart-agoda)"></span>
-                        <span class="bars__seg" style="--v:10;--c:var(--chart-traveloka)"></span>
-                        <span class="bars__seg" style="--v:8.75;--c:var(--chart-direct)"></span>
-                        <span class="bars__seg" style="--v:1.25;--c:var(--chart-airbnb)"></span>
-                      </div>
-                      <span class="bars__tip">84</span>
-                    </div>
-                    <div class="bars__col" data-tip="Juli · 96 booking">
-                      <div class="bars__stack">
-                        <span class="bars__seg" style="--v:21.25;--c:var(--chart-booking)"></span>
-                        <span class="bars__seg" style="--v:15;--c:var(--chart-agoda)"></span>
-                        <span class="bars__seg" style="--v:11.25;--c:var(--chart-traveloka)"></span>
-                        <span class="bars__seg" style="--v:10.625;--c:var(--chart-direct)"></span>
-                        <span class="bars__seg" style="--v:1.875;--c:var(--chart-airbnb)"></span>
-                      </div>
-                      <span class="bars__tip">96</span>
-                    </div>
-                    <div class="bars__col" data-tip="Agustus · 112 booking">
-                      <div class="bars__stack">
-                        <span class="bars__seg" style="--v:25;--c:var(--chart-booking)"></span>
-                        <span class="bars__seg" style="--v:17.5;--c:var(--chart-agoda)"></span>
-                        <span class="bars__seg" style="--v:13.125;--c:var(--chart-traveloka)"></span>
-                        <span class="bars__seg" style="--v:12.5;--c:var(--chart-direct)"></span>
-                        <span class="bars__seg" style="--v:1.875;--c:var(--chart-airbnb)"></span>
-                      </div>
-                      <span class="bars__tip">112</span>
-                    </div>
-                    <div class="bars__col" data-tip="September · 104 booking">
-                      <div class="bars__stack">
-                        <span class="bars__seg" style="--v:23.75;--c:var(--chart-booking)"></span>
-                        <span class="bars__seg" style="--v:15.625;--c:var(--chart-agoda)"></span>
-                        <span class="bars__seg" style="--v:12.5;--c:var(--chart-traveloka)"></span>
-                        <span class="bars__seg" style="--v:11.875;--c:var(--chart-direct)"></span>
-                        <span class="bars__seg" style="--v:1.25;--c:var(--chart-airbnb)"></span>
-                      </div>
-                      <span class="bars__tip">104</span>
-                    </div>
-                    <div class="bars__col" data-tip="Oktober · 118 booking">
-                      <div class="bars__stack">
-                        <span class="bars__seg" style="--v:27.5;--c:var(--chart-booking)"></span>
-                        <span class="bars__seg" style="--v:18.125;--c:var(--chart-agoda)"></span>
-                        <span class="bars__seg" style="--v:13.75;--c:var(--chart-traveloka)"></span>
-                        <span class="bars__seg" style="--v:13.125;--c:var(--chart-direct)"></span>
-                        <span class="bars__seg" style="--v:1.25;--c:var(--chart-airbnb)"></span>
-                      </div>
-                      <span class="bars__tip">118</span>
-                    </div>
-                    <div class="bars__col" data-tip="November · 128 booking">
-                      <div class="bars__stack">
-                        <span class="bars__seg" style="--v:30.625;--c:var(--chart-booking)"></span>
-                        <span class="bars__seg" style="--v:19.375;--c:var(--chart-agoda)"></span>
-                        <span class="bars__seg" style="--v:14.375;--c:var(--chart-traveloka)"></span>
-                        <span class="bars__seg" style="--v:13.75;--c:var(--chart-direct)"></span>
-                        <span class="bars__seg" style="--v:1.875;--c:var(--chart-airbnb)"></span>
-                      </div>
-                      <span class="bars__tip">128</span>
-                    </div>
-                  </div>
+                  <div class="bars__cols" id="dash-chart-cols"></div>
                 </div>
               </div>
-              <div class="bars__labels" aria-hidden="true">
-                <span>Jun</span><span>Jul</span><span>Agu</span><span>Sep</span><span>Okt</span><span>Nov</span>
-              </div>
+              <div class="bars__labels" id="dash-chart-labels" aria-hidden="true"></div>
 
               <div class="chart-foot">
-                <span>Rata-rata 107 booking/bulan</span>
-                <span class="badge badge--success badge--dot">Tren naik</span>
-              </div>
-            </section>
-
-            <section class="card donut-card" aria-labelledby="chart-sumber">
-              <div class="card__head">
-                <div>
-                  <h2 id="chart-sumber">Distribusi Sumber Pemesanan</h2>
-                  <p>November 2026 · 128 reservasi</p>
-                </div>
-              </div>
-
-              <div class="donut">
-                <svg viewBox="0 0 180 180" role="img"
-                     aria-label="Donut: Booking.com 38 persen, Agoda 24 persen, Traveloka 18 persen, Langsung 17 persen, Airbnb 3 persen.">
-                  <circle class="donut__track" cx="90" cy="90" r="68"></circle>
-                  <circle class="donut__seg" cx="90" cy="90" r="68" stroke="var(--chart-booking)"
-                          stroke-dasharray="158.4 268.9" stroke-dashoffset="0"></circle>
-                  <circle class="donut__seg" cx="90" cy="90" r="68" stroke="var(--chart-agoda)"
-                          stroke-dasharray="98.5 328.8" stroke-dashoffset="-162.4"></circle>
-                  <circle class="donut__seg" cx="90" cy="90" r="68" stroke="var(--chart-traveloka)"
-                          stroke-dasharray="72.9 354.4" stroke-dashoffset="-264.9"></circle>
-                  <circle class="donut__seg" cx="90" cy="90" r="68" stroke="var(--chart-direct)"
-                          stroke-dasharray="68.6 358.7" stroke-dashoffset="-341.8"></circle>
-                  <circle class="donut__seg" cx="90" cy="90" r="68" stroke="var(--chart-airbnb)"
-                          stroke-dasharray="8.8 418.5" stroke-dashoffset="-414.4"></circle>
-                </svg>
-                <div class="donut__center">
-                  <strong>128</strong>
-                  <span>reservasi</span>
-                </div>
-              </div>
-
-              <div class="donut-legend">
-                <div class="donut-legend__row">
-                  <i class="legend__dot legend__dot--booking"></i>
-                  <span class="donut-legend__name">Booking.com</span>
-                  <span class="donut-legend__value">49</span>
-                  <span class="donut-legend__pct">38%</span>
-                </div>
-                <div class="donut-legend__row">
-                  <i class="legend__dot legend__dot--agoda"></i>
-                  <span class="donut-legend__name">Agoda</span>
-                  <span class="donut-legend__value">31</span>
-                  <span class="donut-legend__pct">24%</span>
-                </div>
-                <div class="donut-legend__row">
-                  <i class="legend__dot legend__dot--traveloka"></i>
-                  <span class="donut-legend__name">Traveloka</span>
-                  <span class="donut-legend__value">23</span>
-                  <span class="donut-legend__pct">18%</span>
-                </div>
-                <div class="donut-legend__row">
-                  <i class="legend__dot legend__dot--direct"></i>
-                  <span class="donut-legend__name">Langsung</span>
-                  <span class="donut-legend__value">22</span>
-                  <span class="donut-legend__pct">17%</span>
-                </div>
-                <div class="donut-legend__row">
-                  <i class="legend__dot legend__dot--airbnb"></i>
-                  <span class="donut-legend__name">Airbnb</span>
-                  <span class="donut-legend__value">3</span>
-                  <span class="donut-legend__pct">3%</span>
-                </div>
-              </div>
-
-              <div class="chart-foot">
-                <span>Dihitung dari reservasi terkonfirmasi</span>
+                <span id="dash-chart-avg">Rata-rata 0 reservasi/bulan</span>
+                <span class="badge badge--success badge--dot" id="dash-chart-trend">Tren naik</span>
               </div>
             </section>
 
           </div>
+
 
           <!-- Tabel + kartu samping -->
           <div class="dash-body">
@@ -334,28 +192,30 @@
               <div class="table-toolbar">
                 <div class="table-toolbar__left">
                   <h2 id="tabel-terbaru">Reservasi Terbaru</h2>
-                  <span class="badge badge--brand" id="dash-res-count">4 total</span>
+                  <span class="badge badge--brand" id="dash-res-count">0 total</span>
                 </div>
                 <div class="table-toolbar__right">
                   <div class="menu">
                     <button class="btn btn--sm" type="button" data-menu-trigger aria-haspopup="true" aria-expanded="false">
-                      <span data-icon="filter"></span> Status
+                      <span id="dash-filter-label">Status</span> <span data-icon="chevron-down"></span>
                     </button>
-                    <div class="menu__panel menu__panel--left" role="menu">
-                      <button class="menu__item" type="button" role="menuitem">Semua status</button>
-                      <button class="menu__item" type="button" role="menuitem">Check-in hari ini</button>
-                      <button class="menu__item" type="button" role="menuitem">Dikonfirmasi</button>
-                      <button class="menu__item" type="button" role="menuitem">Belum bayar</button>
+                    <div class="menu__panel menu__panel--left" role="menu" aria-label="Filter status">
+                      <button class="menu__item" type="button" role="menuitem" data-filter="Semua status">Semua status</button>
+                      <button class="menu__item" type="button" role="menuitem" data-filter="Check-in hari ini">Check-in hari ini</button>
+                      <button class="menu__item" type="button" role="menuitem" data-filter="Dikonfirmasi">Dikonfirmasi</button>
+                      <button class="menu__item" type="button" role="menuitem" data-filter="Menunggu">Menunggu</button>
+                      <button class="menu__item" type="button" role="menuitem" data-filter="Belum bayar">Belum bayar</button>
+                      <button class="menu__item" type="button" role="menuitem" data-filter="Dibatalkan">Dibatalkan</button>
                     </div>
                   </div>
                   <div class="menu">
                     <button class="btn btn--sm" type="button" data-menu-trigger aria-haspopup="true" aria-expanded="false">
-                      <span data-icon="sort"></span> Urutkan
+                      <span id="dash-sort-label">Urutkan</span> <span data-icon="chevron-down"></span>
                     </button>
-                    <div class="menu__panel" role="menu">
-                      <button class="menu__item" type="button" role="menuitem">Terbaru</button>
-                      <button class="menu__item" type="button" role="menuitem">Tanggal check-in</button>
-                      <button class="menu__item" type="button" role="menuitem">Nama tamu</button>
+                    <div class="menu__panel" role="menu" aria-label="Urutkan daftar">
+                      <button class="menu__item" type="button" role="menuitem" data-sort="Terbaru">Terbaru</button>
+                      <button class="menu__item" type="button" role="menuitem" data-sort="Tanggal check-in">Tanggal check-in</button>
+                      <button class="menu__item" type="button" role="menuitem" data-sort="Nama tamu">Nama tamu</button>
                     </div>
                   </div>
                   <a class="btn btn--sm btn--ghost" href="pages/reservations.html">Lihat semua</a>
@@ -363,7 +223,7 @@
               </div>
 
               <p class="text-muted" id="dash-res-msg" role="status" aria-live="polite" style="padding:0 16px"></p>
-              <div class="table-wrap">
+              <div class="table-wrap" id="dash-res-wrap">
                 <table class="table">
                   <thead>
                     <tr>
@@ -377,64 +237,23 @@
                   <tbody id="dash-res-rows"></tbody>
                 </table>
               </div>
+              <div class="empty" id="dash-res-empty" hidden style="margin:16px">
+                <p>Belum ada reservasi yang cocok.</p>
+                <p>Klik &ldquo;Reservasi Baru&rdquo; untuk menambahkan.</p>
+              </div>
             </section>
 
-              <!-- Ketersediaan -->
+              <!-- Ketersediaan — dihitung dari reservasi + kamar + iCal -->
               <section class="card card--tight" aria-labelledby="ketersediaan">
                 <div class="card__head">
                   <div>
                     <h2 id="ketersediaan">Ketersediaan 7 Hari</h2>
-                    <p>23–29 November 2026</p>
+                    <p id="dash-avail-range">Memuat…</p>
                   </div>
                   <a class="btn btn--sm btn--ghost" href="pages/calendar.html">Kalender</a>
                 </div>
 
-                <div class="cal" role="table" aria-label="Ketersediaan kamar tujuh hari ke depan">
-                  <div class="cal__h" role="columnheader" aria-hidden="true"></div>
-                  <div class="cal__h cal__h--today" role="columnheader"><strong>23</strong><span>Sen</span></div>
-                  <div class="cal__h" role="columnheader"><strong>24</strong><span>Sel</span></div>
-                  <div class="cal__h" role="columnheader"><strong>25</strong><span>Rab</span></div>
-                  <div class="cal__h" role="columnheader"><strong>26</strong><span>Kam</span></div>
-                  <div class="cal__h" role="columnheader"><strong>27</strong><span>Jum</span></div>
-                  <div class="cal__h" role="columnheader"><strong>28</strong><span>Sab</span></div>
-                  <div class="cal__h" role="columnheader"><strong>29</strong><span>Min</span></div>
-
-                  <div class="cal__room" role="rowheader">201</div>
-                  <div class="cal__c cal__c--full" role="cell" aria-label="201 Deluxe, 23 November, penuh">Penuh</div>
-                  <div class="cal__c cal__c--full" role="cell" aria-label="201 Deluxe, 24 November, penuh">Penuh</div>
-                  <div class="cal__c cal__c--part" role="cell" aria-label="201 Deluxe, 25 November, sebagian">Sisa 1</div>
-                  <div class="cal__c cal__c--free" role="cell" aria-label="201 Deluxe, 26 November, tersedia">Kosong</div>
-                  <div class="cal__c cal__c--free" role="cell" aria-label="201 Deluxe, 27 November, tersedia">Kosong</div>
-                  <div class="cal__c cal__c--full" role="cell" aria-label="201 Deluxe, 28 November, penuh">Penuh</div>
-                  <div class="cal__c cal__c--full" role="cell" aria-label="201 Deluxe, 29 November, penuh">Penuh</div>
-
-                  <div class="cal__room" role="rowheader">202</div>
-                  <div class="cal__c cal__c--free" role="cell" aria-label="202 Deluxe, 23 November, tersedia">Kosong</div>
-                  <div class="cal__c cal__c--full" role="cell" aria-label="202 Deluxe, 24 November, penuh">Penuh</div>
-                  <div class="cal__c cal__c--full" role="cell" aria-label="202 Deluxe, 25 November, penuh">Penuh</div>
-                  <div class="cal__c cal__c--full" role="cell" aria-label="202 Deluxe, 26 November, penuh">Penuh</div>
-                  <div class="cal__c cal__c--free" role="cell" aria-label="202 Deluxe, 27 November, tersedia">Kosong</div>
-                  <div class="cal__c cal__c--free" role="cell" aria-label="202 Deluxe, 28 November, tersedia">Kosong</div>
-                  <div class="cal__c cal__c--part" role="cell" aria-label="202 Deluxe, 29 November, sebagian">Sisa 1</div>
-
-                  <div class="cal__room" role="rowheader">103</div>
-                  <div class="cal__c cal__c--part" role="cell" aria-label="103 Standard, 23 November, sebagian">Sisa 2</div>
-                  <div class="cal__c cal__c--free" role="cell" aria-label="103 Standard, 24 November, tersedia">Kosong</div>
-                  <div class="cal__c cal__c--full" role="cell" aria-label="103 Standard, 25 November, penuh">Penuh</div>
-                  <div class="cal__c cal__c--full" role="cell" aria-label="103 Standard, 26 November, penuh">Penuh</div>
-                  <div class="cal__c cal__c--part" role="cell" aria-label="103 Standard, 27 November, sebagian">Sisa 1</div>
-                  <div class="cal__c cal__c--free" role="cell" aria-label="103 Standard, 28 November, tersedia">Kosong</div>
-                  <div class="cal__c cal__c--free" role="cell" aria-label="103 Standard, 29 November, tersedia">Kosong</div>
-
-                  <div class="cal__room" role="rowheader">301</div>
-                  <div class="cal__c cal__c--full" role="cell" aria-label="301 Family Suite, 23 November, penuh">Penuh</div>
-                  <div class="cal__c cal__c--full" role="cell" aria-label="301 Family Suite, 24 November, penuh">Penuh</div>
-                  <div class="cal__c cal__c--block" role="cell" aria-label="301 Family Suite, 25 November, diblokir">Blok</div>
-                  <div class="cal__c cal__c--block" role="cell" aria-label="301 Family Suite, 26 November, diblokir">Blok</div>
-                  <div class="cal__c cal__c--free" role="cell" aria-label="301 Family Suite, 27 November, tersedia">Kosong</div>
-                  <div class="cal__c cal__c--part" role="cell" aria-label="301 Family Suite, 28 November, sebagian">Sisa 1</div>
-                  <div class="cal__c cal__c--full" role="cell" aria-label="301 Family Suite, 29 November, penuh">Penuh</div>
-                </div>
+                <div class="cal" id="dash-cal" role="table" aria-label="Ketersediaan kamar tujuh hari ke depan"></div>
 
                 <div class="cal-legend" aria-hidden="true">
                   <span><i style="background:var(--success-500)"></i>Tersedia</span>
@@ -447,101 +266,17 @@
 
             <aside class="dash-aside" aria-label="Panel operasional">
 
-
-              <!-- Status saluran OTA -->
+              <!-- Status saluran OTA — dari data saluran aktual -->
               <section class="card card--tight" aria-labelledby="status-ota">
                 <div class="card__head">
                   <div>
                     <h2 id="status-ota">Status Saluran OTA</h2>
-                    <p>Sinkron terakhir 2 menit lalu</p>
+                    <p>Kelola di halaman Saluran OTA</p>
                   </div>
                   <a class="btn btn--sm btn--ghost" href="pages/channels.html">Kelola</a>
                 </div>
 
-                <ul class="ota-list">
-                  <li class="ota">
-                    <div class="ota__top">
-                      <span class="ota__dot ota__dot--ok" aria-hidden="true"></span>
-                      <span class="ota__name">Booking.com</span>
-                      <span class="ota__state">Tersinkron</span>
-                    </div>
-                    <div class="ota__bar">
-                      <span class="progress progress--xs progress--success"><span style="width:100%"></span></span>
-                      <span class="ota__pct">100%</span>
-                    </div>
-                  </li>
-                  <li class="ota">
-                    <div class="ota__top">
-                      <span class="ota__dot ota__dot--wait" aria-hidden="true"></span>
-                      <span class="ota__name">Agoda</span>
-                      <span class="ota__state">Menunggu akses API</span>
-                    </div>
-                    <div class="ota__bar">
-                      <span class="progress progress--xs progress--warning"><span style="width:60%"></span></span>
-                      <span class="ota__pct">60%</span>
-                    </div>
-                  </li>
-                  <li class="ota">
-                    <div class="ota__top">
-                      <span class="ota__dot" aria-hidden="true"></span>
-                      <span class="ota__name">Traveloka</span>
-                      <span class="ota__state">Belum terhubung</span>
-                    </div>
-                    <div class="ota__bar">
-                      <span class="progress progress--xs progress--muted"><span style="width:0%"></span></span>
-                      <span class="ota__pct">0%</span>
-                    </div>
-                  </li>
-                  <li class="ota">
-                    <div class="ota__top">
-                      <span class="ota__dot ota__dot--wait" aria-hidden="true"></span>
-                      <span class="ota__name">Airbnb</span>
-                      <span class="ota__state">Uji coba iCal</span>
-                    </div>
-                    <div class="ota__bar">
-                      <span class="progress progress--xs progress--warning"><span style="width:25%"></span></span>
-                      <span class="ota__pct">25%</span>
-                    </div>
-                  </li>
-                </ul>
-              </section>
-
-              <!-- Reservasi mendatang -->
-              <section class="card card--tight" aria-labelledby="mendatang">
-                <div class="card__head">
-                  <div>
-                    <h2 id="mendatang">Reservasi Mendatang</h2>
-                    <p>3 tamu berikutnya</p>
-                  </div>
-                  <a class="btn btn--sm btn--ghost" href="pages/reservations.html">Semua</a>
-                </div>
-
-                <ol class="tl">
-                  <li class="tl__item">
-                    <span class="tl__date tl__date--soon" aria-hidden="true"><strong>27</strong><span>Nov</span></span>
-                    <span class="tl__body">
-                      <strong>Maya Putri</strong>
-                      <span>Deluxe 202 · 3 malam</span>
-                    </span>
-                    <span class="tl__tag">Traveloka</span>
-                  </li>
-                  <li class="tl__item">
-                    <span class="tl__date" aria-hidden="true"><strong>28</strong><span>Nov</span></span>
-                    <span class="tl__body">
-                      <strong>Rudi Hartono</strong>
-                      <span>Standard 103 · 2 malam</span>
-                    </span>
-                    <span class="tl__tag">Langsung</span>
-                  </li>
-                  <li class="tl__item">
-                    <span class="tl__date" aria-hidden="true"><strong>01</strong><span>Des</span></span>
-                    <span class="tl__body">
-                      <strong>Keluarga Wijaya</strong>
-                      <span>Family Suite 301 · 4 malam</span>
-                    </span>
-                    <span class="tl__tag">Booking.com</span>
-                  </li>
-                </ol>
+                <ul class="ota-list" id="dash-ota-list"></ul>
               </section>
 
               <section class="card stack">
@@ -559,6 +294,7 @@
     </div>
   </div>
 <script src="js/crud-kit.js"></script>
+<script src="js/store.js"></script>
 <script src="js/dashboard.js"></script>
 <script type="module">
 import { mountDashboardIcal } from './js/ical-widgets.js';
@@ -566,3 +302,4 @@ mountDashboardIcal('dash-ical');
 </script>
 </body>
 </html>
+

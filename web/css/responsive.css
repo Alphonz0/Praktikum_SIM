@@ -1,5 +1,15 @@
 /* Responsif — mobile-first. Titik uji: 375 / 768 / 1024 / 1440. */
 
+/* Tablet (640–1023px): tabel tidak lagi terpotong — kolom melipat
+   dan teks boleh menyusun ke bawah, jadi semua kolom terlihat tanpa
+   scroll horizontal yang sembunyi. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .table { min-width: 0; }
+  .table th, .table td { white-space: normal; }
+  .table .cell-actions { min-width: 52px; }
+  .table .row-actions { flex-wrap: wrap; justify-content: flex-start; }
+}
+
 /* Utility grid */
 @media (min-width: 768px) {
   .grid--3, .grid--4, .grid--6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
