@@ -15,7 +15,10 @@
 | Menunggu backend | sinkronisasi Supabase penuh (skema tersedia di `supabase/app.sql`, aktif setelah pengguna masuk) |
 | Bergantung akses API eksternal | OTA (ARI penuh), pesan, pembayaran, media sosial |
 
-**Fase 2c (selesai):** pembersihan Dashboard & interaktivitas lintas modul — widget duplikat dipangkas (donut kanal + timeline reservasi), sidebar dirapikan jadi 4 kelompok logis, tabel tidak lagi terpotong di tablet, modal form dua kolom, loading/empty state, pencarian global `⌘K`, filter Status (+ opsi *Menunggu*) dan Urutkan fungsional, rentang grafik 6/12 bulan/Tahun ini, seluruh tanggal hardcoded menjadi dinamis, serta satu sumber data (`js/store.js`) yang membuat CRUD di halaman mana pun langsung memperbarui Dashboard.
+**Fase 2c (selesai):** pembersihan Dashboard & interaktivitas lintas modul — widget duplikat dipangkas, sidebar dirapikan jadi 4 kelompok, tabel tablet, modal dua kolom, loading/empty state, pencarian `⌘K`, filter/status/urutan/rentang grafik fungsional, tanggal dinamis, dan store bersama.
+
+
+**Fase 2d (selesai):** penguatan Orang 3 & 4 — sinkronisasi Supabase untuk **empat tabel** (reservasi, kamar + tipe kamar, aturan kalender, saluran OTA) dengan *realtime*, status sumber data yang jujur (mode lokal / skema belum ada / Supabase aktif) disertai tombol "Sinkronkan sekarang", panel **Konflik Data** (reservasi vs iCal vs status kamar) dengan tombol "Samakan status kamar", iCal memicu pembaruan Dashboard tanpa reload, serta **53 uji interaktif** otomatis di 375/768/1024/1440px yang semuanya lulus.
 
 
 **Berikutnya setelah iCal:** simpan `ical_feeds` ke Supabase (adapter sudah disiapkan di `js/ical-store.js`), penjadwalan sinkronisasi berkala lewat cron Edge Function, lalu pemetaan blokir ke nomor kamar agar stok per unit ikut terpotong.

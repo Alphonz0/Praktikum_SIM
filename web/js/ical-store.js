@@ -83,7 +83,16 @@ function readJson(key, fallback) {
 }
 
 function writeJson(key, value) {
-  return adapter.set(key, JSON.stringify(value));
+  var hasil = adapter.set(key, JSON.stringify(value));
+  /* Beri tahu Dashboard & Kalender bahwa blokir iCal berubah, supaya
+     matriks ketersediaan dihitung ulang tanpa reload halaman.
+     Guard menjaga modul ini tetap bisa diuji di Node (tanpa window). */
+  try {
+    if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('staysync:changed', { detail: { key: key, source: 'ical' } }));
+    }
+  } catch (e) { /* abaikan di luar browser */ }
+  return hasil;
 }
 
 /* ------------------------------------------------------------------ *

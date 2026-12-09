@@ -321,15 +321,112 @@
   }
 
   /* ------------------------------------------------------------------ *
+   * Pemetaan tabel Supabase <-> model aplikasi.
+   * 404 = tabel belum dibuat (app.sql belum dijalankan); 401 = RLS butuh login.
+   * ------------------------------------------------------------------ */
+  function dbStatusToApp(s) {
+    if (s === 'available') return 'Tersedia';
+    if (s === 'occupied') return 'Terisi';
+    return 'Diblokir'; /* maintenance, dirty, cleaning, inspected */
+  }
+  function appStatusToDb(s) {
+    if (s === 'Terisi') return 'occupied';
+    if (s === 'Tersedia') return 'available';
+    return 'maintenance';
+  }
+
+  var DB = {
+    reservations: {
+      key: RES_KEY,
+      table: 'reservations',
+      fromDb: mapRow,
+      toDb: mapApp
+    },
+    availability_rules: {
+      key: RULE_KEY,
+      table: 'availability_rules',
+      fromDb: function (r) {
+        return {
+          id: String(r.id), roomType: r.room_type || TYPES[0],
+          day: String(r.day || '').slice(0, 10), state: r.state || 'Tersedia',
+          available: Number(r.available) || 0, capacity: Number(r.capacity) || 1,
+          note: r.note || ''
+        };
+      },
+      toDb: function (r) {
+        return {
+          id: r.id, room_type: r.roomType, day: r.day, state: r.state,
+          available: Number(r.available) || 0, capacity: Number(r.capacity) || 1,
+          note: r.note || ''
+        };
+      }
+    },
+    channels: {
+      key: CHAN_KEY,
+      table: 'channels',
+      fromDb: function (r) {
+        return {
+          id: String(r.id), name: r.name || '', status: r.status || 'Belum Terhubung',
+          commission: Number(r.commission) || 0, lastSync: r.last_sync || 'Belum pernah',
+          note: r.note || ''
+        };
+      },
+      toDb: function (r) {
+        return {
+          id: r.id, name: r.name, status: r.status, commission: Number(r.commission) || 0,
+          last_sync: r.lastSync || 'Belum pernah', note: r.note || ''
+        };
+      }
+    },
+    rooms: {
+      key: ROOM_KEY,
+      table: 'rooms',
+      join: 'room_types(name, price_idr, capacity)',
+      fromDb: function (r) {
+        var t = r.room_types || {};
+        if (Array.isArray(t)) t = t[0] || {};
+        if (!t.name) return null;
+        return {
+          id: String(r.id), number: r.number, type: t.name,
+          capacity: Number(t.capacity) || 1, price: Number(t.price_idr) || 0,
+          status: dbStatusToApp(r.status)
+        };
+      },
+      toDb: function (r, ctx) {
+        var typeId = ctx && ctx.roomTypeIds ? ctx.roomTypeIds[r.type] : null;
+        if (!typeId) return null; /* tipe belum ada di DB — jangan menulis data rusak */
+        return {
+          id: /^[0-9a-f-]{36}$/i.test(String(r.id)) ? r.id : undefined,
+          number: String(r.number), room_type_id: typeId, status: appStatusToDb(r.status)
+        };
+      }
+    }
+  };
+
+  /* ------------------------------------------------------------------ *
    * Sinkronisasi opsional ke Supabase (butuh pengguna masuk).
-   * Tanpa sesi, aplikasi tetap jalan penuh dalam mode lokal — status
-   * mode ditampilkan jujur di antarmuka.
    * ------------------------------------------------------------------ */
   var mode = 'local';
+  var modeText = 'Data: lokal (browser)';
+  var modeDetail = 'Data tersimpan di browser perangkat ini.';
   var remote = null;
   var remoteStarted = false;
+  var realtimeStarted = false;
+  var roomTypeIds = {};
 
   function getMode() { return mode; }
+  function getStatus() { return { mode: mode, text: modeText, detail: modeDetail }; }
+
+  function setMode(next, text, detail) {
+    mode = next;
+    if (text) modeText = text;
+    if (detail) modeDetail = detail;
+    try {
+      global.dispatchEvent(new CustomEvent('staysync:mode', {
+        detail: { mode: mode, text: modeText, detail: modeDetail }
+      }));
+    } catch (e) { /* CustomEvent tidak didukung */ }
+  }
 
   function mapRow(r) {
     if (!r) return null;
@@ -349,33 +446,190 @@
     };
   }
 
-  function initRemote() {
-    if (remoteStarted) return;
-    remoteStarted = true;
+  /** Tarik satu tabel dari Supabase ke localStorage (model aplikasi). */
+  async function syncOne(name) {
+    var cfg = DB[name];
+    if (!remote || !cfg || mode !== 'supabase') return { ok: false, error: 'Belum tersambung.' };
     try {
-      import('./supabase-client.js').then(function (mod) {
-        if (!mod.configured || !mod.supabase) return;
-        remote = mod.supabase;
-        remote.auth.getSession().then(function (r) {
-          var session = r && r.data && r.data.session;
-          if (!session) return; /* tanpa sesi → tetap mode lokal */
-          mode = 'supabase';
-          global.dispatchEvent(new CustomEvent('staysync:mode', { detail: { mode: mode } }));
-          remote.from('reservations').select('*').then(function (q) {
-            if (q.error || !Array.isArray(q.data) || q.data.length === 0) return;
-            save(RES_KEY, q.data.map(mapRow).filter(Boolean));
-          });
+      var select = cfg.join ? '*, ' + cfg.join : '*';
+      var q = await remote.from(cfg.table).select(select);
+      if (q.error) {
+        var msg = String(q.error.message || '').toLowerCase();
+        if (q.error.code === 'PGRST205' || /relation|does not exist|404/.test(msg)) {
+          setMode('local', 'Data: lokal (skema belum ada)',
+            'Tabel Supabase belum tersedia. Jalankan supabase/app.sql di SQL Editor, lalu klik Sinkronkan.');
+        }
+        return { ok: false, error: q.error.message };
+      }
+      var rows = Array.isArray(q.data) ? q.data : [];
+
+      /* Cache id tipe kamar untuk penulisan balik ke tabel rooms. */
+      if (name === 'rooms') {
+        rows.forEach(function (r) {
+          var t = Array.isArray(r.room_types) ? r.room_types[0] : r.room_types;
+          if (t && t.name && t.id) roomTypeIds[t.name] = t.id;
         });
-      }).catch(function () { /* modul supabase tidak tersedia di halaman ini */ });
-    } catch (e) { /* dynamic import tidak didukung */ }
+      }
+
+      var mapped = rows.map(cfg.fromDb).filter(Boolean);
+      save(cfg.key, mapped);
+      return { ok: true, count: mapped.length };
+    } catch (e) {
+      return { ok: false, error: e && e.message ? e.message : String(e) };
+    }
   }
 
-  /** Dorong perubahan reservasi ke Supabase (fire-and-forget). */
-  function pushRemote(items) {
+  /** Tarik semua tabel yang dipakai dashboard. */
+  async function syncNow() {
+    if (!remote || mode !== 'supabase') {
+      setMode('local', 'Data: lokal (browser)', 'Masuk lewat login.html untuk mengaktifkan Supabase.');
+      return { ok: false, error: 'Belum tersambung.' };
+    }
+    var hasil = {};
+    var nama = Object.keys(DB);
+    for (var i = 0; i < nama.length; i += 1) {
+      hasil[nama[i]] = await syncOne(nama[i]);
+    }
+    var gagal = nama.filter(function (n) { return !hasil[n].ok; });
+    if (gagal.length) {
+      setMode('local', 'Data: lokal (sebagian)',
+        'Gagal membaca: ' + gagal.join(', ') + '. Periksa SQL Editor / RLS Supabase.');
+    } else {
+      setMode('supabase', 'Data: Supabase',
+        'Tersambung · ' + nama.length + ' tabel aktual · pembaruan realtime aktif.');
+    }
+    return { ok: !gagal.length, hasil: hasil };
+  }
+
+  /** Dorong perubahan lokal ke tabel Supabase yang bersesuaian. */
+  function pushRemote(key, items) {
     if (!remote || mode !== 'supabase' || !Array.isArray(items)) return;
+    var nama = Object.keys(DB).filter(function (n) { return DB[n].key === key; })[0];
+    if (!nama) return;
     try {
-      remote.from('reservations').upsert(items.map(mapApp), { onConflict: 'id' }).then(function () {}, function () {});
-    } catch (e) { /* abaikan */ }
+      var baris = items.map(function (r) { return DB[nama].toDb(r, { roomTypeIds: roomTypeIds }); }).filter(Boolean);
+      if (!baris.length) return;
+      remote.from(DB[nama].table).upsert(baris, { onConflict: 'id' }).then(function () {}, function () {});
+    } catch (e) { /* jangan sampai mengganggu interaksi pengguna */ }
+  }
+
+  /** Dengarkan perubahan database agar klien lain langsung ter-update. */
+  function startRealtime() {
+    if (realtimeStarted || !remote) return;
+    realtimeStarted = true;
+    try {
+      var ch = remote.channel('staysync-app');
+      Object.keys(DB).forEach(function (nama) {
+        ch.on('postgres_changes', { event: '*', schema: 'public', table: DB[nama].table }, function () {
+          syncOne(nama);
+        });
+      });
+      ch.subscribe();
+    } catch (e) { /* realtime opsional */ }
+  }
+
+  /** Coba sambung: hanya aktif bila sudah login DAN tabel tersedia. */
+  async function initRemote() {
+    if (remoteStarted) return getStatus();
+    remoteStarted = true;
+    try {
+      var mod = await import('./supabase-client.js');
+      if (!mod.configured || !mod.supabase) return getStatus();
+      remote = mod.supabase;
+      var sesi = await remote.auth.getSession();
+      if (!sesi || !sesi.data || !sesi.data.session) return getStatus();
+
+      /* Cek keberadaan tabel utama dulu supaya status tidak berbohong. */
+      var cek = await remote.from('reservations').select('id').limit(1);
+      if (cek.error) {
+        setMode('local', 'Data: lokal (skema belum ada)',
+          'Masuk berhasil, tetapi tabel aplikasi belum ada. Jalankan supabase/app.sql di SQL Editor.');
+        return getStatus();
+      }
+      setMode('supabase', 'Data: Supabase', 'Memuat tabel aktual…');
+      var hasil = await syncNow();
+      if (hasil.ok) startRealtime();
+
+      remote.auth.onAuthStateChange(function (event) {
+        if (event === 'SIGNED_OUT') {
+          setMode('local', 'Data: lokal (browser)', 'Sesi berakhir — data kembali ke browser ini.');
+        }
+      });
+      return getStatus();
+    } catch (e) {
+      setMode('local', 'Data: lokal (browser)',
+        'Supabase tidak dapat dihubungi: ' + (e && e.message ? e.message : 'jaringan'));
+      return getStatus();
+    }
+  }
+
+  /**
+   * Temukan data yang saling bertentangan:
+   *  1. reservasi tamu vs blokir iCal pada tipe & tanggal sama (overbooking),
+   *  2. status kamar vs reservasi aktif hari ini.
+   */
+  function findDataConflicts(res, rooms, blocksByType) {
+    var out = [];
+    var seen = new Set();
+    var t = todayISO();
+    var aktif = activeRes(res);
+    var byTypeDate = {};
+
+    aktif.forEach(function (r) {
+      if (!r.checkIn || !r.checkOut) return;
+      eachNight(r.checkIn, r.checkOut).forEach(function (d) {
+        var k = r.roomType + '|' + d;
+        byTypeDate[k] = (byTypeDate[k] || 0) + 1;
+      });
+    });
+
+    TYPES.forEach(function (type) {
+      ((blocksByType || {})[type] || []).forEach(function (b) {
+        eachNight(b.start, b.end).forEach(function (d) {
+          if (!byTypeDate[type + '|' + d]) return;
+          var k = 'ikal|' + type + '|' + d;
+          if (seen.has(k)) return;
+          seen.add(k);
+          out.push({
+            kind: 'ikal', type: type, date: d,
+            text: type + ' ' + d + ': ada reservasi sekaligus blokir iCal ("' + (b.source || 'OTA') + '").'
+          });
+        });
+      });
+    });
+
+    (rooms || []).forEach(function (room) {
+      var booked = aktif.some(function (r) {
+        return r.roomType === room.type && t >= r.checkIn && t < r.checkOut;
+      });
+      if (room.status === 'Terisi' && !booked) {
+        out.push({
+          kind: 'kamar', type: room.type, date: t,
+          text: 'Kamar ' + room.number + ' ditandai Terisi, tetapi tidak ada reservasi aktif hari ini.'
+        });
+      }
+      if (room.status === 'Tersedia' && booked) {
+        out.push({
+          kind: 'kamar', type: room.type, date: t,
+          text: 'Ada reservasi aktif ' + room.type + ', tetapi kamar ' + room.number + ' ditandai Tersedia.'
+        });
+      }
+    });
+    return out;
+  }
+
+  /** Samakan status kamar dengan reservasi aktif hari ini. */
+  function reconcileRoomStatuses(res, rooms) {
+    var t = todayISO();
+    var aktif = activeRes(res);
+    return (rooms || []).map(function (room) {
+      var booked = aktif.some(function (r) {
+        return r.roomType === room.type && t >= r.checkIn && t < r.checkOut;
+      });
+      if (booked && room.status !== 'Terisi') return Object.assign({}, room, { status: 'Terisi' });
+      if (!booked && room.status === 'Terisi') return Object.assign({}, room, { status: 'Tersedia' });
+      return room;
+    });
   }
 
   initRemote();
@@ -389,6 +643,8 @@
     seedReservations: seedReservations, seedRooms: seedRooms, seedRules: seedRules, seedChannels: seedChannels,
     load: load, save: save, subscribe: subscribe,
     kpiSummary: kpiSummary, monthlyChannelSeries: monthlyChannelSeries, availabilityMatrix: availabilityMatrix,
-    getMode: getMode, initRemote: initRemote, pushRemote: pushRemote
+    findDataConflicts: findDataConflicts, reconcileRoomStatuses: reconcileRoomStatuses,
+    getMode: getMode, getStatus: getStatus, initRemote: initRemote,
+    syncNow: syncNow, syncOne: syncOne, pushRemote: pushRemote
   };
 })(window);

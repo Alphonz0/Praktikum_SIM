@@ -277,8 +277,8 @@
         window.dispatchEvent(new CustomEvent('staysync:changed', { detail: { key: cfg.key } }));
       } catch (e) { /* CustomEvent tidak didukung */ }
       /* Dorong ke Supabase bila tersambung (opsional, fire-and-forget). */
-      if (ok && window.StaySyncStore && cfg.key === window.StaySyncStore.RES_KEY) {
-        window.StaySyncStore.pushRemote(items);
+      if (ok && window.StaySyncStore) {
+        window.StaySyncStore.pushRemote(cfg.key, items);
       }
       return ok;
     }

@@ -330,20 +330,86 @@
   });
 
   /* ------------------------------------------------------------------ *
-   * Indikator mode data (jujur: lokal vs Supabase)
+   * Indikator mode data (jujur: lokal vs Supabase vs skema belum ada)
    * ------------------------------------------------------------------ */
-  function renderMode() {
+  function renderMode(detail) {
+    var st = (detail && detail.text) ? detail : S.getStatus();
+    var isRemote = st.mode === 'supabase';
     var el = $('data-mode');
-    if (!el) return;
-    var isRemote = S.getMode() === 'supabase';
-    el.className = 'badge badge--dot ' + (isRemote ? 'badge--success' : 'badge--neutral');
-    el.textContent = isRemote ? 'Data: Supabase' : 'Data: lokal (browser)';
+    if (el) {
+      el.className = 'badge badge--dot ' + (isRemote ? 'badge--success' : (st.mode === 'local' && /belum ada|sebagian/.test(st.text) ? 'badge--warning' : 'badge--neutral'));
+      el.textContent = st.text;
+      el.title = st.detail;
+    }
+    var el2 = $('data-mode-2');
+    if (el2) {
+      el2.className = 'badge ' + (isRemote ? 'badge--success' : 'badge--neutral');
+      el2.textContent = isRemote ? 'Supabase' : 'Lokal';
+    }
+    var d = $('sync-detail'); if (d) d.textContent = st.detail;
+    var h = $('sync-hint');
+    if (h) {
+      h.textContent = isRemote
+        ? 'Perubahan di perangkat lain muncul otomatis lewat realtime.'
+        : 'Database aktif setelah supabase/app.sql dijalankan dan Anda masuk lewat login.html.';
+    }
   }
 
   function refreshDerived(res) {
     refreshKpis(res);
     renderChart(res);
     renderAvailability(res);
+    renderConflicts(res);
+  }
+
+  /* Tampilkan data yang saling bertentangan dan tombol penyelarasan. */
+  function renderConflicts(res) {
+    var card = $('konflik-card');
+    if (!card) return;
+    var rooms = S.load(S.ROOM_KEY, S.seedRooms());
+    var daftar = S.findDataConflicts(res, rooms, icalBlocks);
+    card.hidden = daftar.length === 0;
+
+    var jumlah = $('konflik-jumlah');
+    if (jumlah) jumlah.textContent = daftar.length + ' ditemukan';
+    var list = $('konflik-list');
+    if (list) {
+      list.textContent = '';
+      daftar.slice(0, 5).forEach(function (c) {
+        var li = document.createElement('li');
+        li.appendChild(C.el('span', 'badge badge--warning', c.kind === 'ikal' ? 'iCal' : 'Kamar'));
+        li.appendChild(C.el('span', null, c.text));
+        list.appendChild(li);
+      });
+      if (daftar.length > 5) {
+        list.appendChild(C.el('li', 'text-muted', 'Masih ada ' + (daftar.length - 5) + ' konflik lainnya.'));
+      }
+    }
+
+    var btn = $('btn-samakan');
+    if (btn) {
+      btn.onclick = function () {
+        var roomsSekarang = S.load(S.ROOM_KEY, S.seedRooms());
+        var diselaraskan = S.reconcileRoomStatuses(res, roomsSekarang);
+        S.save(S.ROOM_KEY, diselaraskan);
+        S.pushRemote(S.ROOM_KEY, diselaraskan);
+        var msg = $('dash-res-msg');
+        if (msg) msg.textContent = 'Status kamar sudah diselaraskan dengan reservasi aktif.';
+      };
+    }
+  }
+
+  /* Blokir iCal dimuat ulang setelah feed/impor berubah, lalu widget
+     dan kalender digambar ulang tanpa reload halaman. */
+  function refreshIcal(res) {
+    import('./ical-store.js').then(function (m) {
+      icalBlocks = m.blocksByRoomType();
+      renderAvailability(res);
+      renderConflicts(res);
+      return import('./ical-widgets.js');
+    }).then(function (w) {
+      if (w && typeof w.mountDashboardIcal === 'function') w.mountDashboardIcal('dash-ical');
+    }).catch(function () { /* modul tidak tersedia */ });
   }
 
   /* ------------------------------------------------------------------ *
@@ -397,20 +463,57 @@
    * Pembaruan otomatis dari CRUD halaman lain + mode data
    * ------------------------------------------------------------------ */
   S.subscribe(function (detail) {
-    refreshDerived(ctrl.getItems());
+    var res = ctrl.getItems();
+    refreshDerived(res);
     if (detail && detail.key === S.CHAN_KEY) renderOta();
+    if (detail && detail.source === 'ical') refreshIcal(res);
   });
-  window.addEventListener('staysync:mode', renderMode);
+  window.addEventListener('staysync:mode', function (ev) { renderMode(ev.detail); });
 
-  /* Blokir iCal (modul ES) — ditarik sekali lalu kalender menggabungkannya. */
+  /* Blokir iCal (modul ES) — digabung ke kalender & deteksi konflik. */
   import('./ical-store.js').then(function (m) {
     icalBlocks = m.blocksByRoomType();
-    renderAvailability(ctrl.getItems());
+    refreshDerived(ctrl.getItems());
+    return import('./ical-widgets.js');
+  }).then(function (w) {
+    if (w && typeof w.mountDashboardIcal === 'function') w.mountDashboardIcal('dash-ical');
   }).catch(function () { /* halaman tanpa dukungan modul */ });
+
+  /* Tombol sinkron manual ke Supabase (atau penjelasan bila belum aktif). */
+  var syncBtn = $('btn-sync-now');
+  if (syncBtn) {
+    syncBtn.addEventListener('click', async function () {
+      syncBtn.disabled = true;
+      syncBtn.textContent = 'Menyambung…';
+      var hasil = await S.syncNow();
+      syncBtn.disabled = false;
+      syncBtn.textContent = 'Sinkronkan sekarang';
+      var out = $('sync-result');
+      if (out) {
+        out.textContent = hasil.ok
+          ? 'Sinkronisasi berhasil — data tabel aktual sudah dimuat.'
+          : 'Belum tersambung. Jalankan supabase/app.sql, lalu masuk via login.html.';
+      }
+      refreshDerived(ctrl.getItems());
+    });
+  }
 
   /* ------------------------------------------------------------------ *
    * Tanggal dinamis + status awal
    * ------------------------------------------------------------------ */
+  var sampleBtn = $('dash-load-sample');
+  if (sampleBtn) {
+    sampleBtn.addEventListener('click', function () {
+      S.save(S.RES_KEY, S.seedReservations());
+      if (!S.load(S.ROOM_KEY, S.seedRooms()).length) S.save(S.ROOM_KEY, S.seedRooms());
+      if (!S.load(S.RULE_KEY, S.seedRules()).length) S.save(S.RULE_KEY, S.seedRules());
+      if (!S.load(S.CHAN_KEY, S.seedChannels()).length) S.save(S.CHAN_KEY, S.seedChannels());
+      ctrl.render();
+      var msg = $('dash-res-msg');
+      if (msg) msg.textContent = 'Data contoh dimuat. Perubahan langsung terlihat di KPI dan kalender.';
+    });
+  }
+
   renderDates();
   renderOta();
   renderMode();
