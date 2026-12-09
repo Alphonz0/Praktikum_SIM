@@ -239,7 +239,8 @@
               </div>
               <div class="empty" id="dash-res-empty" hidden style="margin:16px">
                 <p>Belum ada reservasi yang cocok.</p>
-                <p>Klik &ldquo;Reservasi Baru&rdquo; untuk menambahkan.</p>
+                <p>Klik &ldquo;Reservasi Baru&rdquo; untuk menambahkan, atau muat data contoh untuk mulai mencoba.</p>
+                <button class="btn btn--sm btn--soft" type="button" id="dash-load-sample">Muat data contoh</button>
               </div>
             </section>
 
@@ -277,6 +278,33 @@
                 </div>
 
                 <ul class="ota-list" id="dash-ota-list"></ul>
+              </section>
+
+              <section class="card card--tight" aria-labelledby="sumber-data">
+                <div class="card__head">
+                  <h2 id="sumber-data">Sumber Data</h2>
+                  <span class="badge badge--neutral" id="data-mode-2">Lokal</span>
+                </div>
+                <p class="text-muted" id="sync-detail">Data tersimpan di browser perangkat ini.</p>
+                <p class="text-muted" id="sync-hint"></p>
+                <p class="err" id="sync-result" role="status" aria-live="polite"></p>
+                <div class="actions" style="justify-content:flex-start">
+                  <button class="btn btn--sm" type="button" id="btn-sync-now">Sinkronkan sekarang</button>
+                </div>
+              </section>
+
+              <section class="card card--tight" id="konflik-card" aria-labelledby="konflik-judul" hidden>
+                <div class="card__head">
+                  <div>
+                    <h2 id="konflik-judul">Konflik Data</h2>
+                    <p>Reservasi, kamar, dan iCal saling bertentangan.</p>
+                  </div>
+                  <span class="badge badge--warning" id="konflik-jumlah">0</span>
+                </div>
+                <ul class="list" id="konflik-list"></ul>
+                <div class="actions" style="justify-content:flex-start">
+                  <button class="btn btn--sm" type="button" id="btn-samakan">Samakan status kamar</button>
+                </div>
               </section>
 
               <section class="card stack">

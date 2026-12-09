@@ -34,6 +34,15 @@ Buka <http://localhost:8000/index.html>. Untuk mencoba modul iCal tanpa akun OTA
 cd web
 node --test tests/          # 44 pemeriksaan: parser iCal, generator, penyimpanan, sinkronisasi
 node tools/check-ids.cjs    # memastikan id yang dipakai JS ada di markup
+
+Uji interaktif (butuh server lokal di :8000 dan Microsoft Edge):
+
+```bash
+node tools/smoke.cjs        # 53 uji: 6 halaman x 4 lebar layar + alur klik
+```
+
+Skrip ini memakai Chrome DevTools Protocol lewat WebSocket bawaan Node (tanpa `npm install`).
+
 ```
 
 Keduanya berjalan tanpa dependensi eksternal (memakai test runner bawaan Node).
