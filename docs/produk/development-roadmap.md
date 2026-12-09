@@ -17,6 +17,8 @@
 
 **Fase 2c (selesai):** pembersihan Dashboard & interaktivitas lintas modul — widget duplikat dipangkas, sidebar dirapikan jadi 4 kelompok, tabel tablet, modal dua kolom, loading/empty state, pencarian `⌘K`, filter/status/urutan/rentang grafik fungsional, tanggal dinamis, dan store bersama.
 
+**Fase 2e (selesai):** identitas properti dan pemilik dapat diubah di **Pengaturan → Profil Properti** dan tersimpan di `staysync.settings.v1`. Nama properti/pemilik langsung muncul di sidebar, topbar, menu akun, avatar inisial, judul halaman, dan subtitle Dashboard tanpa reload (event `staysync:changed`), serta persisten Antar halaman. Uji interaktif diperluas menjadi 67 pemeriksaan.
+
 
 **Fase 2d (selesai):** penguatan Orang 3 & 4 — sinkronisasi Supabase untuk **empat tabel** (reservasi, kamar + tipe kamar, aturan kalender, saluran OTA) dengan *realtime*, status sumber data yang jujur (mode lokal / skema belum ada / Supabase aktif) disertai tombol "Sinkronkan sekarang", panel **Konflik Data** (reservasi vs iCal vs status kamar) dengan tombol "Samakan status kamar", iCal memicu pembaruan Dashboard tanpa reload, serta **53 uji interaktif** otomatis di 375/768/1024/1440px yang semuanya lulus.
 

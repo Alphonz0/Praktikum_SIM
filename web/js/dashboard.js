@@ -38,7 +38,15 @@
     if (span) span.textContent = pct(value);
   }
 
+  function renderProfile() {
+    var el = $('dash-subtitle');
+    if (!el || !S.loadProfile) return;
+    var p = S.loadProfile();
+    el.textContent = 'Ringkasan operasional ' + p.name + ' untuk ' + p.owner + ' hari ini.';
+  }
+
   function renderDates() {
+    renderProfile();
     var t = new Date();
     var elDate = $('dash-date');
     if (elDate) {
@@ -466,6 +474,7 @@
     var res = ctrl.getItems();
     refreshDerived(res);
     if (detail && detail.key === S.CHAN_KEY) renderOta();
+    if (detail && detail.key === S.PROFILE_KEY) renderProfile();
     if (detail && detail.source === 'ical') refreshIcal(res);
   });
   window.addEventListener('staysync:mode', function (ev) { renderMode(ev.detail); });

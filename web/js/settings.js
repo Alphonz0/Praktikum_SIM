@@ -1,13 +1,15 @@
 (function () {
   'use strict';
   var C = window.StaySyncCrud;
+  var S = window.StaySyncStore;
   var $ = C.$;
 
-  var SET_KEY = 'staysync.settings.v1';
+  var SET_KEY = S.PROFILE_KEY;
   var FAC_KEY = 'staysync.facilities.v1';
 
   var SEED_SET = {
     name: 'Villa Asri Ungaran',
+    owner: 'Pak Joko',
     business: 'CV Asri Wisata',
     whatsapp: '0812-0000-0000',
     email: 'halo@villaasri.example',
@@ -25,7 +27,9 @@
 
   function loadSettings() {
     var s = C.loadObject(SET_KEY, SEED_SET);
-    $('p1').value = s.name;
+    var p = S.loadProfile();
+    $('set-owner').value = s.owner || p.owner;
+    $('p1').value = s.name || p.name;
     $('p2').value = s.business;
     $('p3').value = s.whatsapp;
     $('p4').value = s.email;
@@ -37,13 +41,20 @@
 
   $('btn-save-settings').addEventListener('click', function () {
     var name = $('p1').value.trim();
+    var owner = $('set-owner').value.trim();
     if (!name) {
       $('set-msg').textContent = 'Nama properti wajib diisi.';
       $('p1').focus();
       return;
     }
+    if (!owner) {
+      $('set-msg').textContent = 'Nama pemilik wajib diisi.';
+      $('set-owner').focus();
+      return;
+    }
     var next = {
       name: name,
+      owner: owner,
       business: $('p2').value.trim(),
       whatsapp: $('p3').value.trim(),
       email: $('p4').value.trim(),
@@ -52,8 +63,8 @@
       notifNew: $('n1').checked,
       notifCheckin: $('n2').checked
     };
-    C.save(SET_KEY, next);
-    $('set-msg').textContent = 'Pengaturan properti "' + name + '" berhasil disimpan.';
+    S.saveProfile(next);
+    $('set-msg').textContent = 'Profil "' + name + '" / ' + owner + ' tersimpan — tampilan di Dashboard, sidebar, dan topbar sudah diperbarui.';
   });
 
   C.createTableCrud({
@@ -90,8 +101,9 @@
   });
 
   $('btn-reset').addEventListener('click', function () {
-    C.save(SET_KEY, SEED_SET);
+    S.saveProfile(SEED_SET);
     loadSettings();
+    $('set-msg').textContent = 'Profil kembali ke nilai awal.';
   });
 
   loadSettings();

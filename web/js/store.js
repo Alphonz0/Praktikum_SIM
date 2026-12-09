@@ -13,6 +13,7 @@
   var ROOM_KEY = 'staysync.rooms.v1';
   var RULE_KEY = 'staysync.calendar-blocks.v1';
   var CHAN_KEY = 'staysync.channels.v1';
+  var PROFILE_KEY = 'staysync.settings.v1';
 
   var TYPES = ['Standard', 'Deluxe', 'Family Suite'];
   var SOURCES = ['Booking.com', 'Agoda', 'Traveloka', 'Airbnb', 'Langsung'];
@@ -95,6 +96,30 @@
       { id: 'ch3', name: 'Traveloka', status: 'Belum Terhubung', commission: 17, lastSync: 'Belum pernah', note: 'Siap dihubungkan via iCal atau API.' },
       { id: 'ch4', name: 'Airbnb', status: 'Terhubung', commission: 14, lastSync: 'Hari ini, 08:45', note: 'Terhubung melalui feed iCal.' }
     ];
+  }
+
+  /** Identitas properti & pemilik — dipakai shell, dashboard, dan halaman lain. */
+  function loadProfile() {
+    var seed = { name: 'Villa Asri Ungaran', owner: 'Pak Joko' };
+    try {
+      var raw = global.localStorage.getItem(PROFILE_KEY);
+      var p = raw ? JSON.parse(raw) : null;
+      if (!p || typeof p !== 'object' || Array.isArray(p)) return seed;
+      var name = String(p.name || p.propertyName || '').trim();
+      var owner = String(p.owner || p.ownerName || '').trim();
+      return {
+        name: name.slice(0, 120) || seed.name,
+        owner: owner.slice(0, 80) || seed.owner
+      };
+    } catch (e) { return seed; }
+  }
+
+  function saveProfile(profile) {
+    var p = loadProfile();
+    if (profile && typeof profile.name === 'string' && profile.name.trim()) p.name = profile.name.trim().slice(0, 120);
+    if (profile && typeof profile.owner === 'string' && profile.owner.trim()) p.owner = profile.owner.trim().slice(0, 80);
+    save(PROFILE_KEY, Object.assign(p, profile || {}));
+    return loadProfile();
   }
 
   /* ------------------------------------------------------------------ *
@@ -638,6 +663,7 @@
     RES_KEY: RES_KEY, ROOM_KEY: ROOM_KEY, RULE_KEY: RULE_KEY, CHAN_KEY: CHAN_KEY,
     TYPES: TYPES, SOURCES: SOURCES, PAY_STATUS: PAY_STATUS, RES_STATUS: RES_STATUS,
     ROOM_STATUS: ROOM_STATUS, MONTH_SHORT: MONTH_SHORT, DAY_SHORT: DAY_SHORT, CHART_VAR: CHART_VAR,
+    PROFILE_KEY: PROFILE_KEY, loadProfile: loadProfile, saveProfile: saveProfile,
     todayISO: todayISO, addDays: addDays, diffDays: diffDays, eachNight: eachNight,
     rupiah: rupiah, nowIso: nowIso,
     seedReservations: seedReservations, seedRooms: seedRooms, seedRules: seedRules, seedChannels: seedChannels,
