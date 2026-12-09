@@ -11,6 +11,8 @@ Panduan agen AI untuk repositori ini. Satu aplikasi, satu set aturan.
 
 Aturan khusus folder aplikasi ada di [`web/AGENTS.md`](web/AGENTS.md).
 
+**Sebelum memulai pekerjaan apa pun, baca [`docs/status-pengerjaan.md`](docs/status-pengerjaan.md)** — berisi inventaris fitur yang sudah selesai, yang belum, dan cara verifikasi. Ini mencegah pengulangan kerja oleh agen AI berikutnya.
+
 ---
 
 ## 1. Aturan Global

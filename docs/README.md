@@ -9,6 +9,7 @@ Semua dokumen proyek. Tidak ada folder per orang — pengelompokan berdasarkan *
 | [analisis-kebutuhan-saas-homestay.md](analisis-kebutuhan-saas-homestay.md) | Rumusan masalah pengelola homestay, rekomendasi solusi SaaS, model monetisasi, alur As-Is vs To-Be |
 | [kontribusi.md](kontribusi.md) | Siapa mengerjakan bagian apa |
 | [struktur.md](struktur.md) | Konvensi penempatan & penamaan berkas |
+| [status-pengerjaan.md](status-pengerjaan.md) | **Baca dulu:** status terkini, apa yang sudah/belum dikerjakan, sumber kebenaran, dan cara verifikasi (handoff untuk agen AI) |
 
 ## Riset (`docs/riset/`)
 
