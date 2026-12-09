@@ -103,6 +103,8 @@ Pemetaan dokumen per anggota: [`docs/kontribusi.md`](docs/kontribusi.md).
 ## 📚 Dokumen
 
 - Indeks lengkap: [`docs/README.md`](docs/README.md)
+- **Status terkini & handoff untuk agen AI:** [`docs/status-pengerjaan.md`](docs/status-pengerjaan.md)
+- Panduan keamanan/autentikasi: [`docs/produk/authentication.md`](docs/produk/authentication.md)
 - Rumusan masalah, monetisasi, alur As-Is vs To-Be: [`docs/analisis-kebutuhan-saas-homestay.md`](docs/analisis-kebutuhan-saas-homestay.md)
 - Kebutuhan produk: [`docs/produk/product-requirements.md`](docs/produk/product-requirements.md)
 - Riset teknis ARI / iCal / pooled inventory: [`docs/riset/riset-channel-manager-ota-dan-pooled-inventory.md`](docs/riset/riset-channel-manager-ota-dan-pooled-inventory.md)
