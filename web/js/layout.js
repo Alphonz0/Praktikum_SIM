@@ -220,6 +220,7 @@
         '</form>' +
       '</div>' +
       '<div class="topbar__right">' +
+        '<span class="badge badge--warning" id="auth-mode-badge" hidden>Mode demo</span>' +
         '<a class="property-pill" href="' + base + 'pages/settings.html" aria-label="Properti aktif: Villa Asri Ungaran. Ubah di Pengaturan">' +
           '<span class="status status--ok" aria-hidden="true"></span>' +
           '<strong>Villa Asri Ungaran</strong>' + icon('chevron-down') +
@@ -242,7 +243,7 @@
         '<div class="menu" data-menu>' +
           '<button class="account" type="button" data-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="Menu akun Pak Joko">' +
             '<span class="avatar avatar--sm avatar--brand" aria-hidden="true">PJ</span>' +
-            '<span class="account__meta"><strong>Pak Joko</strong><small>Pemilik</small></span>' +
+            '<span class="account__meta"><strong>Pak Joko</strong><small id="account-email">Pemilik</small></span>' +
             icon('chevron-down', 'account__chevron') +
           '</button>' +
           '<div class="menu__panel" role="menu" aria-label="Akun">' +
@@ -252,7 +253,7 @@
             '<a class="menu__item" role="menuitem" href="' + base + 'pages/settings.html">' + icon('settings') + 'Pengaturan</a>' +
             '<a class="menu__item" role="menuitem" href="' + base + 'pages/subscription.html">' + icon('crown') + 'Kelola Paket</a>' +
             '<div class="menu__sep"></div>' +
-            '<a class="menu__item menu__item--danger" role="menuitem" href="' + base + 'login.html">' + icon('logout') + 'Keluar</a>' +
+            '<a class="menu__item menu__item--danger" role="menuitem" href="' + base + 'login.html" data-logout>' + icon('logout') + 'Keluar</a>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -483,6 +484,31 @@
     }
   }
 
+  /* Status autentikasi di shell: admin, pengguna, atau mode demo. */
+  function applyAuthState(a, state) {
+    var demo = state.mode === 'demo';
+    var badge = document.getElementById('auth-mode-badge');
+    if (badge) badge.hidden = !demo;
+
+    var emailEl = document.getElementById('account-email');
+    if (emailEl) {
+      emailEl.textContent = demo ? 'Mode demo'
+        : (state.session && state.session.user ? state.session.user.email : 'Data lokal');
+    }
+
+    var label = document.querySelector('.menu__label .badge');
+    if (label && state.session && state.session.user) {
+      var admin = typeof a.isAdmin === 'function' && a.isAdmin(state.session.user.email);
+      label.textContent = admin ? 'Admin' : 'Pengguna';
+      label.className = 'badge badge--' + (admin ? 'success' : 'neutral');
+    }
+
+    var logout = document.querySelector('[data-logout]');
+    if (logout) {
+      logout.innerHTML = icon('logout') + (demo ? ' Keluar mode demo' : ' Keluar');
+    }
+  }
+
   /* ------------------------------------------------------------------------
      Inisialisasi
      ------------------------------------------------------------------------ */
@@ -507,6 +533,33 @@
     applyProfile();
     window.addEventListener('staysync:changed', function (e) {
       if (e && e.detail && e.detail.key === PROFILE_KEY) applyProfile();
+    });
+
+    /* Autentikasi: mode demo eksplisit atau sesi Supabase, jika tidak → login. */
+    import('./auth.js').then(function (a) {
+      return a.requireAuth(base).then(function (state) {
+        if (state.mode === 'redirect') return;
+        applyAuthState(a, state);
+        var logout = document.querySelector('[data-logout]');
+        if (logout) {
+          logout.addEventListener('click', async function (ev) {
+            ev.preventDefault();
+            await a.signOut();
+            window.location.href = base + 'login.html';
+          });
+        }
+        if (typeof a.onAuthChange === 'function') {
+          a.onAuthChange(function (event) {
+            if (event === 'SIGNED_OUT') window.location.href = base + 'login.html';
+          });
+        }
+      });
+    }).catch(function () {
+      /* Modul auth gagal dimuat = jangan pernah membuka data tanpa proteksi.
+         Mode demo eksplisit tetap diizinkan (data lokal, bukan produksi). */
+      var demo = false;
+      try { demo = window.localStorage.getItem('staysync.demo') === '1'; } catch (e) { /* abaikan */ }
+      if (!demo) window.location.replace(base + 'login.html');
     });
 
     /* Ikon inline untuk konten halaman: <span data-icon="nama"></span> */

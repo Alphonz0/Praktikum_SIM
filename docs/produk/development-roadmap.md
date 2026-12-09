@@ -19,6 +19,8 @@
 
 **Fase 2e (selesai):** identitas properti dan pemilik dapat diubah di **Pengaturan → Profil Properti** dan tersimpan di `staysync.settings.v1`. Nama properti/pemilik langsung muncul di sidebar, topbar, menu akun, avatar inisial, judul halaman, dan subtitle Dashboard tanpa reload (event `staysync:changed`), serta persisten Antar halaman. Uji interaktif diperluas menjadi 67 pemeriksaan.
 
+**Fase 3 (berjalan):** autentikasi Supabase (email/password, RLS, mode demo eksplisit, logout aman, header keamanan), profil admin `aufanoorfalah@gmail.com` tanpa kata sandi di repositori, dan penyederhanaan Finance menjadi satu diagram Sankey. Panduan lengkap: `docs/produk/authentication.md`.
+
 
 **Fase 2d (selesai):** penguatan Orang 3 & 4 — sinkronisasi Supabase untuk **empat tabel** (reservasi, kamar + tipe kamar, aturan kalender, saluran OTA) dengan *realtime*, status sumber data yang jujur (mode lokal / skema belum ada / Supabase aktif) disertai tombol "Sinkronkan sekarang", panel **Konflik Data** (reservasi vs iCal vs status kamar) dengan tombol "Samakan status kamar", iCal memicu pembaruan Dashboard tanpa reload, serta **53 uji interaktif** otomatis di 375/768/1024/1440px yang semuanya lulus.
 

@@ -5,6 +5,11 @@
 export const SUPABASE_URL = 'https://puqiasyzpezccvpitgxj.supabase.co';
 export const SUPABASE_ANON_KEY = 'sb_publishable_4GM7_5CBxiY9dXLyZ5cowQ_hdWyCNQ6';
 
+// Identitas administrator (data publik, BUKAN rahasia).
+// Kata sandi TIDAK pernah disimpan di sini — hanya di Supabase Auth.
+export const ADMIN_EMAIL = 'aufanoorfalah@gmail.com';
+export const ADMIN_NAME = 'Aufa Nur Falah';
+
 // Opsional: alamat Edge Function iCal setelah di-deploy, contoh
 // 'https://<ref>.supabase.co/functions/v1/ical'. Dipakai sebagai proxy
 // agar feed .ics dari OTA bisa diambil tanpa terhalang CORS.

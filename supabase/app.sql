@@ -57,6 +57,18 @@ create table channels (
 
 create index channels_owner_idx on channels (owner_id);
 
+create table admin_profiles (
+  owner_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  display_name text not null default 'Admin' check (length(display_name) between 1 and 120),
+  email text not null default '',
+  property_name text not null default 'Villa Asri Ungaran',
+  created_at timestamptz not null default now()
+);
+
+alter table admin_profiles enable row level security;
+create policy own_admin_profile on admin_profiles for all
+  using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+
 alter table reservations enable row level security;
 alter table availability_rules enable row level security;
 alter table channels enable row level security;
