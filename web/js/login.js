@@ -1,11 +1,49 @@
-import { supabase, configured } from "./supabase-client.js";
-const msg = document.querySelector("#msg");
-if (!configured) msg.textContent = "Isi js/config.js dengan data Supabase Anda dulu.";
-document.querySelector("#login-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  if (!configured) return;
-  const f = new FormData(e.target);
-  const { error } = await supabase.auth.signInWithPassword({ email: f.get("email"), password: f.get("password") });
-  if (error) { msg.textContent = "Email atau kata sandi salah."; return; }
-  location.href = "pages/rooms.html";
+import { supabase, configured } from './supabase-client.js';
+import { signIn, getSession, enterDemo, isConfigured } from './auth.js';
+
+const msg = document.getElementById('msg');
+const form = document.getElementById('login-form');
+const btn = document.getElementById('btn-login');
+const pass = document.getElementById('password');
+const toggle = document.getElementById('toggle-password');
+
+if (!configured) {
+  msg.textContent = 'Supabase belum dikonfigurasi. Isi js/config.js terlebih dahulu.';
+  btn.disabled = true;
+}
+
+/* Pengguna yang sudah masuk tidak perlu mengulang login. */
+getSession().then((session) => {
+  if (session) window.location.replace('index.html');
 });
+
+toggle.addEventListener('click', () => {
+  const tampil = pass.type === 'password';
+  pass.type = tampil ? 'text' : 'password';
+  toggle.textContent = tampil ? 'Sembunyikan' : 'Tampilkan';
+  toggle.setAttribute('aria-pressed', tampil ? 'true' : 'false');
+  toggle.setAttribute('aria-label', tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+});
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!isConfigured()) return;
+  btn.disabled = true;
+  btn.textContent = 'Memeriksa…';
+  msg.textContent = '';
+  const hasil = await signIn(document.getElementById('email').value, pass.value);
+  btn.disabled = false;
+  btn.textContent = 'Masuk';
+  if (!hasil.ok) {
+    msg.textContent = hasil.error;
+    pass.focus();
+    return;
+  }
+  window.location.href = 'index.html';
+});
+
+document.getElementById('btn-demo').addEventListener('click', () => {
+  enterDemo();
+  window.location.href = 'index.html';
+});
+

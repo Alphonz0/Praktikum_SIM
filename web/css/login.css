@@ -1,0 +1,36 @@
+/* Halaman masuk — tampilan tenang, fokus pada satu aksi utama. */
+.login-page { background: var(--bg-page); }
+.login-wrap {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(circle at 15% 10%, var(--brand-50), transparent 42%),
+    radial-gradient(circle at 85% 90%, var(--info-50), transparent 40%);
+}
+[data-theme="dark"] .login-wrap {
+  background:
+    radial-gradient(circle at 15% 10%, rgba(21, 154, 145, .12), transparent 42%),
+    radial-gradient(circle at 85% 90%, rgba(46, 144, 250, .08), transparent 40%),
+    var(--bg-page);
+}
+.login-card { width: min(420px, 100%); padding: 26px; }
+.login-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+.login-brand__mark {
+  display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: 12px; background: var(--brand-500); color: #fff;
+}
+.login-brand span:last-child { display: grid; line-height: 1.2; }
+.login-brand strong { font-size: 1.0625rem; color: var(--text-strong); }
+.login-brand small { font-size: .625rem; letter-spacing: .06em; text-transform: uppercase; color: var(--text-faint); }
+.login-card h1 { font-size: 1.25rem; color: var(--text-strong); }
+.login-card > p.text-muted { margin: 4px 0 20px; font-size: .8125rem; }
+.login-password { display: flex; gap: 8px; }
+.login-password .input { flex: 1 1 auto; min-width: 0; }
+.login-divider { position: relative; text-align: center; margin: 18px 0 14px; color: var(--text-faint); font-size: .75rem; }
+.login-divider::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--border-soft); }
+.login-divider span { position: relative; padding: 0 12px; background: var(--bg-surface); }
+.login-note { margin-top: 10px; font-size: .6875rem; color: var(--text-muted); line-height: 1.5; }
+.login-foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-soft); font-size: .65625rem; color: var(--text-faint); line-height: 1.5; }

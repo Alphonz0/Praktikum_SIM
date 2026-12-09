@@ -38,7 +38,7 @@ node tools/check-ids.cjs    # memastikan id yang dipakai JS ada di markup
 Uji interaktif (butuh server lokal di :8000 dan Microsoft Edge):
 
 ```bash
-node tools/smoke.cjs        # 67 uji: 7 halaman x 4 lebar layar + alur klik
+node tools/smoke.cjs        # 79 uji: 8 halaman x 4 lebar layar + alur login/CRUD/Sankey
 ```
 
 Skrip ini memakai Chrome DevTools Protocol lewat WebSocket bawaan Node (tanpa `npm install`).
@@ -59,6 +59,8 @@ Sejak versi ini, Dashboard, Reservasi, Kalender, Kamar, dan Saluran OTA memakai 
 | CRUD lintas halaman | Setiap tambah/ubah/hapus memicu peristiwa `staysync:changed` — Dashboard langsung menghitung ulang KPI, grafik, dan kalender tanpa reload. Antar-tab ikut sinkron lewat peristiwa `storage`. |
 | Supabase (opsional) | Bila pengguna masuk via `login.html` dan tabel [`../supabase/app.sql`](../supabase/app.sql) sudah dijalankan, reservasi ditarik/dorong otomatis. Status sumber data ditampilkan jujur sebagai badge "Data: Supabase" atau "Data: lokal (browser)" di Dashboard. |
 | Identitas properti | Nama properti dan pemilik diatur di halaman **Pengaturan → Profil Properti**. Perubahan tersimpan dan langsung tampil di sidebar, topbar, menu akun, judul halaman, dan subtitle Dashboard tanpa reload. |
+| Autentikasi | `login.html` memakai **Supabase Auth**; kata sandi tidak pernah disimpan di kode/browser. Tombol **Mode demo** tersedia untuk mencoba tanpa akun. Lihat [`../docs/produk/authentication.md`](../docs/produk/authentication.md). |
+| Finance | Satu **diagram Sankey** (sumber → pendapatan kotor → komisi/biaya/laba); rincian tabel dapat dibuka lewat panel "Rincian". |
 
 Kamar contoh yang konsisten: 101–103 Standard, 201–202 Deluxe, 301 Family Suite.
 

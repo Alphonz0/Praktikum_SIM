@@ -20,7 +20,7 @@ const path = require('path');
 const fs = require('fs');
 
 const PORT = 9229;
-const BASE = 'http://127.0.0.1:8000';
+const BASE = process.env.SMOKE_BASE || 'http://127.0.0.1:8000';
 const EDGE = [
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
@@ -102,6 +102,10 @@ async function main() {
   await send('Page.enable');
   await send('Log.enable');
 
+  /* Penguji memakai mode demo eksplisit supaya tidak dialihkan ke login. */
+  await goto(`${BASE}/login.html`);
+  await evaluate(`localStorage.setItem('staysync.demo', '1')`);
+
   const widths = [375, 768, 1024, 1440];
   const pages = [
     ['index.html', 'Dashboard'],
@@ -110,7 +114,8 @@ async function main() {
     ['pages/rooms.html', 'Kelola Kamar'],
     ['pages/channels.html', 'Saluran OTA'],
     ['pages/ical-sync.html', 'Integrasi iCal'],
-    ['pages/settings.html', 'Pengaturan']
+    ['pages/settings.html', 'Pengaturan'],
+    ['pages/finance.html', 'Finance']
   ];
 
   for (const w of widths) {
@@ -193,6 +198,19 @@ async function main() {
   check('iCal halaman & tombol isi contoh ada', await evaluate(
     '!!document.getElementById("btn-sample") || document.body.textContent.includes("Isi contoh")'));
 
+  await goto(`${BASE}/pages/finance.html`);
+  check('finance hanya satu diagram Sankey', await evaluate(`(() => {
+    const svg = document.querySelectorAll('#sankey svg');
+    const links = document.querySelectorAll('#sankey path.sankey-link').length;
+    return svg.length === 1 && links > 0;
+  })()`));
+
+  await goto(`${BASE}/login.html`);
+  check('login admin & tombol mode demo tersedia', await evaluate(`(() => {
+    const e = document.getElementById('email');
+    return !!e && e.value === 'aufanoorfalah@gmail.com' && !!document.getElementById('btn-demo');
+  })()`));
+
   /* Profil properti & pemilik: ubah di Pengaturan, cek langsung + persisten. */
   await goto(`${BASE}/pages/settings.html`);
   await evaluate(`(() => {
@@ -220,6 +238,13 @@ async function main() {
   check('profil persisten di Dashboard', dashProf.sub.includes('Homestay Uji Coba') &&
     dashProf.sub.includes('Bu Sari') && dashProf.pill.includes('Homestay Uji Coba') &&
     dashProf.title.includes('Homestay Uji Coba'), JSON.stringify(dashProf));
+
+  await goto(`${BASE}/index.html`);
+  await evaluate(`localStorage.removeItem('staysync.demo')`);
+  await goto(`${BASE}/index.html`);
+  const afterGuard = await evaluate('location.pathname');
+  check('tidak ada sesi & bukan demo dialihkan ke login', String(afterGuard).endsWith('/login.html'),
+    `path=${afterGuard}`);
 
   check('tidak ada exception JavaScript', exceptions.length === 0, exceptions.slice(0, 3).join(' | '));
 

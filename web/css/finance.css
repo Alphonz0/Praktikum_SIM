@@ -1,0 +1,29 @@
+/* ==========================================================================
+   Finance — satu diagram Sankey, rincian bisa dibuka bila perlu.
+   ========================================================================== */
+.sankey-card { min-width: 0; }
+#sankey { width: 100%; overflow-x: auto; }
+#sankey svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.sankey-link { fill: none; opacity: .42; transition: opacity .15s ease; }
+.sankey-link:hover { opacity: .8; }
+.sankey-node { filter: drop-shadow(0 1px 2px rgba(16, 24, 40, .12)); }
+.sankey-label { font-size: 11px; font-weight: 600; fill: var(--text-body); }
+.sankey-value { font-size: 10px; fill: var(--text-faint); font-variant-numeric: tabular-nums; }
+.sankey-empty { padding: 28px 16px; text-align: center; }
+
+.fin-details { padding: 0; }
+.fin-summary {
+  cursor: pointer;
+  padding: 14px 18px;
+  font-weight: 600;
+  font-size: .9375rem;
+  color: var(--text-strong);
+  list-style: none;
+}
+.fin-summary::-webkit-details-marker { display: none; }
+.fin-summary::before { content: "+"; display: inline-block; width: 18px; color: var(--brand-600); }
+.fin-details[open] .fin-summary { border-bottom: 1px solid var(--border-soft); }
+.fin-details[open] .fin-summary::before { content: "\2212"; }
+.fin-details > div, .fin-details > h2 { margin-left: 18px; margin-right: 18px; }
+.fin-details > h2 { margin-top: 18px; }
+.fin-details > div:last-child { padding-bottom: 18px; }
