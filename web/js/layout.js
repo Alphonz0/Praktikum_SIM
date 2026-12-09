@@ -437,6 +437,53 @@
   }
 
   /* ------------------------------------------------------------------------
+     Identitas properti & pemilik — dipakai di sidebar, topbar, akun, dan judul
+     ------------------------------------------------------------------------ */
+  var PROFILE_KEY = 'staysync.settings.v1';
+  var originalTitle = document.title;
+
+  function readProfile() {
+    if (window.StaySyncStore && window.StaySyncStore.loadProfile) {
+      return window.StaySyncStore.loadProfile();
+    }
+    var seed = { name: 'Villa Asri Ungaran', owner: 'Pak Joko' };
+    try {
+      var raw = window.localStorage.getItem(PROFILE_KEY);
+      var p = raw ? JSON.parse(raw) : null;
+      if (!p || typeof p !== 'object' || Array.isArray(p)) return seed;
+      return {
+        name: String(p.name || '').trim().slice(0, 120) || seed.name,
+        owner: String(p.owner || '').trim().slice(0, 80) || seed.owner
+      };
+    } catch (e) { return seed; }
+  }
+
+  function initials(name) {
+    return String(name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2)
+      .map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || 'PJ';
+  }
+
+  function applyProfile() {
+    var p = readProfile();
+    document.querySelectorAll('.property-pill strong').forEach(function (el) { el.textContent = p.name; });
+    document.querySelectorAll('.property-pill').forEach(function (el) {
+      el.setAttribute('aria-label', 'Properti aktif: ' + p.name + '. Ubah di Pengaturan');
+    });
+    document.querySelectorAll('.plan-card__meta strong').forEach(function (el) { el.textContent = p.owner; });
+    document.querySelectorAll('.account__meta strong').forEach(function (el) { el.textContent = p.owner; });
+    document.querySelectorAll('.menu__label > span').forEach(function (el) { el.textContent = p.owner; });
+    document.querySelectorAll('button.account').forEach(function (el) {
+      el.setAttribute('aria-label', 'Menu akun ' + p.owner);
+    });
+    document.querySelectorAll('.plan-card .avatar, .account .avatar').forEach(function (el) {
+      el.textContent = initials(p.owner);
+    });
+    if (originalTitle.indexOf(' | StaySync') > -1) {
+      document.title = originalTitle.replace(' | StaySync', ' \u00b7 ' + p.name + ' | StaySync');
+    }
+  }
+
+  /* ------------------------------------------------------------------------
      Inisialisasi
      ------------------------------------------------------------------------ */
   function init() {
@@ -455,6 +502,12 @@
     if (topbarMount) {
       topbarMount.innerHTML = buildTopbar(base);
     }
+
+    /* Identitas properti/pemilik + pembaruan langsung saat Pengaturan disimpan */
+    applyProfile();
+    window.addEventListener('staysync:changed', function (e) {
+      if (e && e.detail && e.detail.key === PROFILE_KEY) applyProfile();
+    });
 
     /* Ikon inline untuk konten halaman: <span data-icon="nama"></span> */
     document.querySelectorAll('[data-icon]').forEach(function (el) {

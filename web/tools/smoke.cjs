@@ -109,7 +109,8 @@ async function main() {
     ['pages/calendar.html', 'Kalender Ketersediaan'],
     ['pages/rooms.html', 'Kelola Kamar'],
     ['pages/channels.html', 'Saluran OTA'],
-    ['pages/ical-sync.html', 'Integrasi iCal']
+    ['pages/ical-sync.html', 'Integrasi iCal'],
+    ['pages/settings.html', 'Pengaturan']
   ];
 
   for (const w of widths) {
@@ -191,6 +192,34 @@ async function main() {
   await goto(`${BASE}/pages/ical-sync.html`);
   check('iCal halaman & tombol isi contoh ada', await evaluate(
     '!!document.getElementById("btn-sample") || document.body.textContent.includes("Isi contoh")'));
+
+  /* Profil properti & pemilik: ubah di Pengaturan, cek langsung + persisten. */
+  await goto(`${BASE}/pages/settings.html`);
+  await evaluate(`(() => {
+    document.getElementById('set-owner').value = 'Bu Sari';
+    document.getElementById('p1').value = 'Homestay Uji Coba';
+    document.getElementById('btn-save-settings').click();
+  })()`);
+  const prof = await evaluate(`(() => ({
+    pill: document.querySelector('.property-pill strong').textContent,
+    owner: document.querySelector('.plan-card__meta strong').textContent,
+    account: document.querySelector('.account__meta strong').textContent,
+    title: document.title,
+    msg: document.getElementById('set-msg').textContent
+  }))()`);
+  check('pengaturan langsung memperbarui shell', prof.pill.includes('Homestay Uji Coba') &&
+    prof.owner.includes('Bu Sari') && prof.account.includes('Bu Sari') &&
+    prof.title.includes('Homestay Uji Coba'), JSON.stringify(prof));
+
+  await goto(`${BASE}/index.html`);
+  const dashProf = await evaluate(`(() => ({
+    sub: document.getElementById('dash-subtitle').textContent,
+    pill: document.querySelector('.property-pill strong').textContent,
+    title: document.title
+  }))()`);
+  check('profil persisten di Dashboard', dashProf.sub.includes('Homestay Uji Coba') &&
+    dashProf.sub.includes('Bu Sari') && dashProf.pill.includes('Homestay Uji Coba') &&
+    dashProf.title.includes('Homestay Uji Coba'), JSON.stringify(dashProf));
 
   check('tidak ada exception JavaScript', exceptions.length === 0, exceptions.slice(0, 3).join(' | '));
 
