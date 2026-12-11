@@ -61,6 +61,10 @@ Sejak versi ini, Dashboard, Reservasi, Kalender, Kamar, dan Saluran OTA memakai 
 | Identitas properti | Nama properti dan pemilik diatur di halaman **Pengaturan → Profil Properti**. Perubahan tersimpan dan langsung tampil di sidebar, topbar, menu akun, judul halaman, dan subtitle Dashboard tanpa reload. |
 | Autentikasi | `login.html` memakai **Supabase Auth**; kata sandi tidak pernah disimpan di kode/browser. Tombol **Mode demo** tersedia untuk mencoba tanpa akun. Lihat [`../docs/produk/authentication.md`](../docs/produk/authentication.md). |
 | Finance | Satu **diagram Sankey** (sumber → pendapatan kotor → komisi/biaya/laba); rincian tabel dapat dibuka lewat panel "Rincian". |
+| Marketing | Campaign management, kode promo & diskon (terhubung ke form Reservasi), segmentasi pelanggan otomatis, serta analisis efektivitas campaign. |
+| AI Assistant | Asisten operasional dengan konteks data aktual (`StaySyncAnalytics`), pembatasan peran, fallback analitik lokal, dan Edge Function `ai-assistant` (Gemini/OpenAI via server secret). |
+| Business Insights | Dashboard BI dinamis dengan filter tanggal/periode/tipe kamar, 6 KPI, grafik harian/bulanan, perbandingan periode lalu, distribusi status, dan performa kanal. |
+| Laporan | 7 jenis laporan terintegrasi (Reservasi, Pendapatan, Pembayaran, Kamar, Pelanggan, Performa Bisnis, Promosi) dengan total otomatis, ekspor Excel/CSV, dan cetak/PDF. |
 
 Kamar contoh yang konsisten: 101–103 Standard, 201–202 Deluxe, 301 Family Suite.
 

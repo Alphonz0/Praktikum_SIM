@@ -15,11 +15,79 @@
     <aside class="sidebar" data-layout-sidebar></aside>
 <div class="app__body"><header class="topbar" data-layout-topbar></header>
 <main class="main" id="konten"><div class="container">
-<div class="page-header"><div><h1>AI Assistant</h1><p>Kelola klasifikasi pesan tamu dan templat saran balasan.</p></div><button class="btn btn--primary" type="button" id="btn-add">Tambah Saran AI</button></div>
+<div class="page-header">
+  <div>
+    <h1>AI Assistant Operasional</h1>
+    <p>Asisten cerdas berbasis data aktual reservasi, kamar, pelanggan, dan pendapatan.</p>
+  </div>
+  <div class="row-actions">
+    <span class="badge badge--neutral" id="ai-role-badge">Peran: Memeriksa…</span>
+    <span class="badge badge--info" id="ai-mode-badge">Mode: Analitik Lokal</span>
+    <button class="btn btn--primary" type="button" id="btn-add">Tambah Saran AI</button>
+  </div>
+</div>
+
 <p class="text-muted" id="ai-msg" role="status" aria-live="polite"></p>
-<div class="pair"><section class="card stack"><div class="card__head"><h2>Saran balasan</h2><span class="ai-tag">Saran AI</span></div><p id="ai-reply-text"></p><p class="text-muted" id="ai-reply-meta"></p><button class="btn btn--primary" type="button" id="btn-use-reply">Gunakan saran</button></section>
-<section class="card stack"><div class="card__head"><h2>Data terverifikasi</h2><span class="ai-tag verified">Dari sistem</span></div><ul class="list"><li><span class="text-muted">Jam check-in</span>14:00</li><li><span class="text-muted">Kamar 201</span>Siap 12:00</li><li><span class="text-muted">Pembayaran</span>Lunas</li></ul></section></div>
-<div class="table-wrap" id="ai-table-wrap"><table class="table"><caption class="text-muted" style="text-align:left;padding:8px 16px">Klasifikasi pesan &amp; saran balasan</caption><thead><tr><th scope="col">Tamu</th><th scope="col">Topik</th><th scope="col">Nada</th><th scope="col">Urgensi</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead><tbody id="ai-rows"></tbody></table></div>
+
+<div class="pair">
+  <section class="card stack" aria-labelledby="ai-chat-title">
+    <div class="card__head">
+      <div>
+        <h2 id="ai-chat-title">Tanya AI Assistant</h2>
+        <p class="text-muted">Semua angka diambil langsung dari database/store aktual.</p>
+      </div>
+      <span class="ai-tag verified" id="ai-ctx-tag">Data aktual</span>
+    </div>
+
+    <div class="ai-prompts" id="ai-quick-prompts">
+      <button class="btn btn--sm" type="button" data-q="Berapa total pendapatan bulan ini?">Pendapatan bulan ini</button>
+      <button class="btn btn--sm" type="button" data-q="Berapa jumlah reservasi hari ini?">Reservasi hari ini</button>
+      <button class="btn btn--sm" type="button" data-q="Kamar mana yang masih tersedia?">Kamar tersedia</button>
+      <button class="btn btn--sm" type="button" data-q="Berapa tingkat okupansi hotel?">Tingkat okupansi</button>
+      <button class="btn btn--sm" type="button" data-q="Bagaimana performa pendapatan bulan ini dibanding bulan lalu?">Performa vs bulan lalu</button>
+      <button class="btn btn--sm" type="button" data-q="Apa rekomendasi untuk meningkatkan jumlah reservasi?">Rekomendasi reservasi</button>
+    </div>
+
+    <div class="ai-chat-log" id="ai-chat-log" aria-live="polite"></div>
+
+    <form class="ai-chat-form" id="ai-chat-form">
+      <label for="ai-chat-input" class="sr-only">Pertanyaan untuk AI Assistant</label>
+      <input class="input" id="ai-chat-input" type="text" placeholder="Tanyakan tentang pendapatan, okupansi, kamar, atau rekomendasi..." maxlength="500" autocomplete="off">
+      <button class="btn btn--primary" type="submit" id="ai-chat-send">Kirim</button>
+    </form>
+  </section>
+
+  <section class="card stack" aria-labelledby="ai-ctx-title">
+    <div class="card__head">
+      <div>
+        <h2 id="ai-ctx-title">Konteks Bisnis Aktual</h2>
+        <p class="text-muted" id="ai-ctx-updated">Memuat ringkasan…</p>
+      </div>
+      <span class="ai-tag verified">Dari sistem</span>
+    </div>
+    <ul class="list" id="ai-ctx-list"></ul>
+    <div class="card__head" style="margin-top:8px">
+      <h2>Saran balasan tamu</h2>
+      <span class="ai-tag">Saran AI</span>
+    </div>
+    <p id="ai-reply-text"></p>
+    <p class="text-muted" id="ai-reply-meta"></p>
+    <button class="btn btn--primary" type="button" id="btn-use-reply">Gunakan saran</button>
+  </section>
+</div>
+
+<div class="table-wrap" id="ai-table-wrap">
+  <table class="table">
+    <caption class="text-muted" style="text-align:left;padding:8px 16px">Klasifikasi pesan &amp; saran balasan</caption>
+    <thead><tr><th scope="col">Tamu</th><th scope="col">Topik</th><th scope="col">Nada</th><th scope="col">Urgensi</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+    <tbody id="ai-rows"></tbody>
+  </table>
+</div>
 <div class="empty" id="ai-empty" hidden><p>Belum ada saran AI.</p></div>
 <div><button class="btn" type="button" id="btn-reset">Kembalikan data contoh</button></div>
-</div></main></div></div><script src="../js/crud-kit.js"></script><script src="../js/ai-assistant.js"></script></body></html>
+</div></main></div></div>
+<script src="../js/crud-kit.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/ai-assistant.js"></script>
+</body></html>

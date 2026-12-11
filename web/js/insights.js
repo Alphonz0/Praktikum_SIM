@@ -1,106 +1,207 @@
+/* ==========================================================================
+   StaySync — Modul Business Insights
+   Menampilkan KPI, grafik harian/bulanan, perbandingan periode sebelumnya,
+   distribusi status, dan performa kanal secara dinamis dari StaySyncAnalytics.
+   ========================================================================== */
 (function () {
   'use strict';
   var C = window.StaySyncCrud;
+  var S = window.StaySyncStore;
+  var A = window.StaySyncAnalytics;
   var $ = C.$;
 
-  var KEY = 'staysync.insights.v1';
-  var SEED = [
-    { id: 'in1', month: 'Jun', property: 'Villa Asri Ungaran', occupancy: 55, adr: 420000, revpar: 231000, bookings: 82, cancelRate: 8, repeatRate: 18, revenue: 11000000 },
-    { id: 'in2', month: 'Jul', property: 'Villa Asri Ungaran', occupancy: 65, adr: 440000, revpar: 286000, bookings: 96, cancelRate: 7, repeatRate: 20, revenue: 13000000 },
-    { id: 'in3', month: 'Agu', property: 'Villa Asri Ungaran', occupancy: 78, adr: 470000, revpar: 366000, bookings: 118, cancelRate: 5, repeatRate: 22, revenue: 17000000 },
-    { id: 'in4', month: 'Sep', property: 'Villa Asri Ungaran', occupancy: 68, adr: 455000, revpar: 309000, bookings: 102, cancelRate: 6, repeatRate: 21, revenue: 14000000 },
-    { id: 'in5', month: 'Okt', property: 'Villa Asri Ungaran', occupancy: 72, adr: 475000, revpar: 342000, bookings: 114, cancelRate: 6, repeatRate: 23, revenue: 16000000 },
-    { id: 'in6', month: 'Nov', property: 'Villa Asri Ungaran', occupancy: 76, adr: 487000, revpar: 370000, bookings: 128, cancelRate: 6, repeatRate: 24, revenue: 18500000 }
-  ];
-
-  function renderChartAndKpis(list) {
-    var latest = list[list.length - 1] || { occupancy: 0, adr: 0, revpar: 0, bookings: 0, cancelRate: 0, repeatRate: 0 };
-    $('st-occ').textContent = latest.occupancy + '%';
-    $('st-adr').textContent = C.rupiah(latest.adr);
-    $('st-revpar').textContent = C.rupiah(latest.revpar);
-    $('st-book').textContent = String(latest.bookings);
-    $('st-cancel').textContent = latest.cancelRate + '%';
-    $('st-repeat').textContent = latest.repeatRate + '%';
-
-    var chart = $('insights-chart');
-    var labels = $('insights-labels');
+  function renderBarChart(chartId, labelsId, labels, values, formatter) {
+    var chart = $(chartId);
+    var lblWrap = $(labelsId);
+    if (!chart || !lblWrap) return;
     chart.textContent = '';
-    labels.textContent = '';
-    var maxRev = Math.max.apply(null, list.map(function (x) { return Number(x.revenue || 0); }).concat([1]));
-    list.slice(-6).forEach(function (x) {
+    lblWrap.textContent = '';
+    var maxV = Math.max.apply(null, values.concat([1]));
+    values.forEach(function (v, idx) {
       var col = C.el('div', 'chart__col');
-      col.style.height = Math.max(10, Math.round((Number(x.revenue || 0) / maxRev) * 100)) + '%';
-      col.title = x.month + ': ' + C.rupiah(x.revenue);
+      var pct = v > 0 ? Math.max(8, Math.round((v / maxV) * 100)) : 2;
+      col.style.height = pct + '%';
+      col.title = labels[idx] + ': ' + formatter(v);
       chart.appendChild(col);
-      labels.appendChild(C.el('span', '', x.month));
+      lblWrap.appendChild(C.el('span', '', labels[idx]));
     });
   }
 
-  var ctrl = C.createTableCrud({
-    key: KEY,
-    seed: SEED,
-    idPrefix: 'in',
-    tbodyId: 'ins-rows',
-    emptyId: 'ins-empty',
-    wrapId: 'ins-table-wrap',
-    msgId: 'ins-msg',
-    addBtnId: 'btn-add',
-    resetBtnId: 'btn-reset',
-    addTitle: 'Tambah Data Performa Bulanan',
-    editTitle: 'Ubah Data Performa Bulanan',
-    delTitle: 'Hapus Data Performa',
-    fields: [
-      { id: 'inf-month', key: 'month', label: 'Bulan', type: 'text', maxlength: 20, placeholder: 'Misal: Des' },
-      { id: 'inf-prop', key: 'property', label: 'Properti', type: 'select', options: ['Villa Asri Ungaran', 'Semua properti'] },
-      { id: 'inf-occ', key: 'occupancy', label: 'Hunian (%)', type: 'number', min: 0, max: 100, defaultValue: 75 },
-      { id: 'inf-adr', key: 'adr', label: 'ADR (Rp)', type: 'number', min: 0, step: 1000, defaultValue: 480000 },
-      { id: 'inf-revpar', key: 'revpar', label: 'RevPAR (Rp)', type: 'number', min: 0, step: 1000, defaultValue: 360000 },
-      { id: 'inf-book', key: 'bookings', label: 'Total booking', type: 'number', min: 0, defaultValue: 120 },
-      { id: 'inf-cancel', key: 'cancelRate', label: 'Pembatalan (%)', type: 'number', min: 0, max: 100, defaultValue: 5 },
-      { id: 'inf-repeat', key: 'repeatRate', label: 'Tamu kembali (%)', type: 'number', min: 0, max: 100, defaultValue: 25 },
-      { id: 'inf-rev', key: 'revenue', label: 'Pendapatan (Rp)', type: 'number', min: 0, step: 100000, defaultValue: 18000000 }
-    ],
-    validate: function (v) {
-      if (!(v.month || '').trim()) { return { e: 'Nama bulan wajib diisi.', f: 'inf-month' }; }
-      return {
-        ok: {
-          month: v.month.trim(),
-          property: v.property,
-          occupancy: Number(v.occupancy) || 0,
-          adr: Number(v.adr) || 0,
-          revpar: Number(v.revpar) || 0,
-          bookings: Number(v.bookings) || 0,
-          cancelRate: Number(v.cancelRate) || 0,
-          repeatRate: Number(v.repeatRate) || 0,
-          revenue: Number(v.revenue) || 0
-        }
-      };
-    },
-    filter: function (r) {
-      var prop = $('p').value;
-      if (prop && prop !== 'Semua properti' && r.property !== prop) { return false; }
-      return true;
-    },
-    renderRow: function (r, h) {
-      var tr = document.createElement('tr');
-      h.cell(tr, r.month);
-      h.cell(tr, r.property);
-      h.cell(tr, r.occupancy + '%');
-      h.cell(tr, h.rupiah(r.adr));
-      h.cell(tr, String(r.bookings));
-      h.cell(tr, h.rupiah(r.revenue));
-      h.actionCell(tr, r.id);
-      return tr;
-    },
-    onRender: function (all, filtered) {
-      renderChartAndKpis(filtered.length ? filtered : all);
-    },
-    deleteConfirm: function (r) {
-      return 'Hapus data performa bulan ' + r.month + '?';
-    }
-  });
+  function applyPresetDates() {
+    if (!A) return;
+    var preset = $('ins-preset').value;
+    if (preset === 'custom') return;
+    var r = A.getPresetRange(preset);
+    $('ins-start').value = r.startDate;
+    $('ins-end').value = r.endDate;
+  }
 
-  ['d', 'p'].forEach(function (id) {
-    $(id).addEventListener('change', ctrl.render);
+  function formatGrowth(val) {
+    var sign = val > 0 ? '+' : '';
+    return sign + String(val).replace('.', ',') + '% vs periode lalu';
+  }
+
+  function render() {
+    var loading = $('ins-loading');
+    var errBox = $('ins-error');
+    var emptyBox = $('ins-empty');
+    if (loading) loading.hidden = false;
+    if (errBox) errBox.hidden = true;
+
+    try {
+      if (!A || !S) throw new Error('Modul analitik belum dimuat.');
+
+      var opts = {
+        startDate: $('ins-start').value,
+        endDate: $('ins-end').value,
+        roomType: $('ins-room').value
+      };
+      var d = A.loadAll();
+      var k = A.computeKPIs(opts, d);
+      var filtered = A.filterReservations(d.reservations, opts);
+
+      if ($('ins-subtitle')) {
+        $('ins-subtitle').textContent = 'Analisis performa ' + d.profile.name + ' (' + k.startDate + ' s.d. ' + k.endDate + ').';
+      }
+
+      /* KPI Cards */
+      $('st-rev').textContent = C.rupiah(k.totalRevenue);
+      $('st-rev-growth').textContent = formatGrowth(k.revenueGrowth);
+      $('st-res').textContent = String(k.totalReservations);
+      $('st-res-growth').textContent = formatGrowth(k.reservationGrowth);
+      $('st-occ').textContent = k.occupancyRate + '%';
+      $('st-occ-growth').textContent = formatGrowth(k.occupancyGrowth);
+      $('st-adr').textContent = C.rupiah(k.adr);
+      $('st-revpar-note').textContent = 'RevPAR: ' + C.rupiah(k.revpar) + ' · ' + formatGrowth(k.adrGrowth);
+      $('st-rooms').textContent = String(k.availableRooms);
+      $('st-rooms-note').textContent = 'dari ' + k.totalRooms + ' kamar (' + k.occupiedRooms + ' terisi)';
+      $('st-cancel').textContent = String(k.cancelledCount);
+      $('st-cancel-rate').textContent = 'Tingkat batal: ' + k.cancelRate + '%';
+
+      if (emptyBox) emptyBox.hidden = filtered.length > 0;
+
+      /* Grafik Harian vs Bulanan */
+      var gran = $('ins-gran').value;
+      var series = gran === 'monthly'
+        ? A.monthlySeries(6, opts, d)
+        : A.dailySeries(14, opts, d);
+
+      $('ins-rev-chart-title').textContent = gran === 'monthly' ? 'Pendapatan Bulanan (6 Bulan)' : 'Pendapatan Harian (14 Hari)';
+      $('ins-res-chart-title').textContent = gran === 'monthly' ? 'Jumlah Reservasi Bulanan' : 'Jumlah Reservasi Harian';
+      $('ins-occ-chart-title').textContent = gran === 'monthly' ? 'Okupansi Bulanan (%)' : 'Okupansi Harian (%)';
+
+      renderBarChart('insights-rev-chart', 'insights-rev-labels', series.labels, series.revenue, C.rupiah);
+      renderBarChart('insights-res-chart', 'insights-res-labels', series.labels, series.reservations, function (v) { return v + ' reservasi'; });
+      renderBarChart('insights-occ-chart', 'insights-occ-labels', series.labels, series.occupancy, function (v) { return v + '%'; });
+
+      /* Perbandingan Periode Sebelumnya */
+      $('ins-cmp-range').textContent = 'Periode ini (' + k.startDate + '–' + k.endDate + ') vs sebelumnya (' + k.prevStart + '–' + k.prevEnd + ')';
+      var cmpList = $('ins-cmp-list');
+      cmpList.textContent = '';
+      [
+        ['Pendapatan', C.rupiah(k.totalRevenue) + ' vs ' + C.rupiah(k.prevRevenue)],
+        ['Reservasi Aktif', k.totalReservations + ' vs ' + k.prevReservations],
+        ['Okupansi', k.occupancyRate + '% vs ' + k.prevOccupancyRate + '%'],
+        ['ADR', C.rupiah(k.adr) + ' vs ' + C.rupiah(k.prevAdr)]
+      ].forEach(function (pair) {
+        var li = document.createElement('li');
+        li.appendChild(C.el('span', 'text-muted', pair[0]));
+        li.appendChild(C.el('strong', '', pair[1]));
+        cmpList.appendChild(li);
+      });
+
+      /* Distribusi Status Reservasi */
+      var stList = $('ins-status-list');
+      stList.textContent = '';
+      A.statusDistribution(filtered).forEach(function (s) {
+        var li = document.createElement('li');
+        var lbl = C.el('span', '', s.status);
+        lbl.style.minWidth = '130px';
+        var bar = C.el('div', 'bar');
+        bar.style.flex = '1';
+        var fill = document.createElement('span');
+        fill.style.width = s.pct + '%';
+        bar.appendChild(fill);
+        var val = C.el('strong', '', s.count + ' (' + s.pct + '%)');
+        li.appendChild(lbl);
+        li.appendChild(bar);
+        li.appendChild(val);
+        stList.appendChild(li);
+      });
+
+      /* Performa Kanal */
+      var chList = $('ins-channel-list');
+      chList.textContent = '';
+      var chData = A.channelPerformance(filtered, d.channels);
+      if (!chData.length) {
+        chList.appendChild(C.el('li', 'text-muted', 'Belum ada reservasi aktif pada periode ini.'));
+      } else {
+        chData.forEach(function (c) {
+          var li = document.createElement('li');
+          var lbl = C.el('span', '', c.source);
+          lbl.style.minWidth = '110px';
+          var bar = C.el('div', 'bar');
+          bar.style.flex = '1';
+          var fill = document.createElement('span');
+          fill.style.width = c.sharePct + '%';
+          bar.appendChild(fill);
+          var val = C.el('strong', '', c.sharePct + '% (' + C.rupiah(c.revenue) + ')');
+          li.appendChild(lbl);
+          li.appendChild(bar);
+          li.appendChild(val);
+          chList.appendChild(li);
+        });
+      }
+
+      /* Analisis Performa Bisnis */
+      var anList = $('ins-analysis-list');
+      anList.textContent = '';
+      var topChannel = chData[0] ? chData[0].source + ' (' + chData[0].sharePct + '%)' : 'Belum ada';
+      var insightsNotes = [
+        ['Kanal Kontributor Tertinggi', topChannel],
+        ['Pembayaran Terkumpul (Payment Center)', C.rupiah(k.collectedPayments)],
+        ['Tingkat Tamu Kembali (Repeat Guest)', k.repeatRate + '%'],
+        ['Status Sinkronisasi Data', S.getStatus().text]
+      ];
+      insightsNotes.forEach(function (pair) {
+        var li = document.createElement('li');
+        li.appendChild(C.el('span', 'text-muted', pair[0]));
+        li.appendChild(C.el('strong', '', pair[1]));
+        anList.appendChild(li);
+      });
+
+      $('ins-msg').textContent = 'Menampilkan data aktual hingga ' + k.endDate + '.';
+    } catch (err) {
+      if (errBox) {
+        errBox.hidden = false;
+        $('ins-error-text').textContent = 'Gagal memuat Business Insights: ' + (err && err.message ? err.message : String(err));
+      }
+    } finally {
+      if (loading) loading.hidden = true;
+    }
+  }
+
+  $('ins-preset').addEventListener('change', function () {
+    applyPresetDates();
+    render();
   });
+  ['ins-start', 'ins-end'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      $('ins-preset').value = 'custom';
+      render();
+    });
+  });
+  ['ins-room', 'ins-gran'].forEach(function (id) {
+    $(id).addEventListener('change', render);
+  });
+  if ($('ins-btn-refresh')) {
+    $('ins-btn-refresh').addEventListener('click', render);
+  }
+
+  if (S && S.subscribe) {
+    S.subscribe(render);
+  }
+
+  applyPresetDates();
+  render();
 })();

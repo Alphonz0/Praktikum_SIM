@@ -14,3 +14,9 @@ export const ADMIN_NAME = 'Aufa Nur Falah';
 // 'https://<ref>.supabase.co/functions/v1/ical'. Dipakai sebagai proxy
 // agar feed .ics dari OTA bisa diambil tanpa terhalang CORS.
 export const ICAL_PROXY_URL = '';
+
+// Opsional: alamat Edge Function AI Assistant setelah di-deploy, contoh
+// 'https://puqiasyzpezccvpitgxj.supabase.co/functions/v1/ai-assistant'.
+// API key AI (GEMINI_API_KEY / OPENAI_API_KEY) disimpan aman di Supabase
+// Secrets, TIDAK pernah di file frontend ini.
+export const AI_ASSISTANT_URL = '';

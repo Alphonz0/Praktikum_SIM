@@ -97,3 +97,12 @@
   .search:focus-within .search__icon { left: 12px; transform: translateY(-50%); }
   .search:focus-within input { position: static; opacity: 1; cursor: text; }
 }
+
+@media print {
+  .sidebar, .topbar, .sidebar-scrim, .skip-link, .row-actions, .filters, .btn {
+    display: none !important;
+  }
+  .app { display: block; }
+  .main { padding: 0; }
+  .card, .table-wrap { box-shadow: none; break-inside: avoid; }
+}

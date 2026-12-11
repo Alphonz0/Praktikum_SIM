@@ -37,27 +37,42 @@
       { id: 'f-source', key: 'source', label: 'Sumber pemesanan', type: 'select', options: S.SOURCES },
       { id: 'f-payment', key: 'payment', label: 'Status pembayaran', type: 'select', options: S.PAY_STATUS },
       { id: 'f-status', key: 'status', label: 'Status reservasi', type: 'select', options: S.RES_STATUS },
-      { id: 'f-total', key: 'total', label: 'Total tagihan (Rp)', type: 'number', min: 0, step: 10000, defaultValue: 550000 }
+      { id: 'f-total', key: 'total', label: 'Total tagihan (Rp)', type: 'number', min: 0, step: 10000, defaultValue: 550000 },
+      { id: 'f-promo', key: 'promoCode', label: 'Kode promo (opsional)', type: 'text', maxlength: 20, placeholder: 'Misal: AKHIRPEKAN10' }
     ],
-    validate: function (v) {
+    validate: function (v, editingId) {
       var guest = (v.guest || '').trim();
       if (!guest) { return { e: 'Nama tamu wajib diisi.', f: 'f-guest' }; }
       if (!v.checkIn) { return { e: 'Tanggal check-in wajib diisi.', f: 'f-checkin' }; }
       if (!v.checkOut || v.checkOut <= v.checkIn) { return { e: 'Tanggal check-out harus setelah check-in.', f: 'f-checkout' }; }
       var total = Number(v.total);
       if (isNaN(total) || total < 0) { return { e: 'Total tagihan tidak valid.', f: 'f-total' }; }
-      return {
-        ok: {
-          guest: guest,
-          roomType: v.roomType,
-          checkIn: v.checkIn,
-          checkOut: v.checkOut,
-          source: v.source,
-          payment: v.payment,
-          status: v.status,
-          total: total
+      var promoCode = String(v.promoCode || '').trim().toUpperCase();
+      var discountAmount = 0;
+      if (promoCode && !editingId && S.applyPromoCode) {
+        var applied = S.applyPromoCode(promoCode, total, v.checkIn);
+        if (!applied.valid) {
+          return { e: 'Kode promo "' + promoCode + '" tidak aktif atau tidak ditemukan.', f: 'f-promo' };
         }
+        discountAmount = applied.discount;
+        total = applied.netTotal;
+      }
+      var obj = {
+        guest: guest,
+        roomType: v.roomType,
+        checkIn: v.checkIn,
+        checkOut: v.checkOut,
+        source: v.source,
+        payment: v.payment,
+        status: v.status,
+        total: total,
+        promoCode: promoCode,
+        discountAmount: discountAmount
       };
+      if (S.syncGuestFromReservation) {
+        S.syncGuestFromReservation(obj);
+      }
+      return { ok: obj };
     },
     filter: function (r) {
       var q = ($('q').value || '').trim().toLowerCase();

@@ -13,6 +13,10 @@
   var ROOM_KEY = 'staysync.rooms.v1';
   var RULE_KEY = 'staysync.calendar-blocks.v1';
   var CHAN_KEY = 'staysync.channels.v1';
+  var PROMO_KEY = 'staysync.promotions.v1';
+  var PAY_KEY = 'staysync.payments.v1';
+  var GUEST_KEY = 'staysync.guests.v1';
+  var EXP_KEY = 'staysync.expenses.v1';
   var PROFILE_KEY = 'staysync.settings.v1';
 
   var TYPES = ['Standard', 'Deluxe', 'Family Suite'];
@@ -56,10 +60,51 @@
   function seedReservations() {
     var t = todayISO();
     return [
-      { id: 'res1', guest: 'Budi Santoso', roomType: 'Deluxe', checkIn: t, checkOut: addDays(t, 2), source: 'Booking.com', payment: 'Lunas', status: 'Check-in hari ini', total: 1100000, createdAt: nowIso() },
-      { id: 'res2', guest: 'Siti Rahmawati', roomType: 'Standard', checkIn: addDays(t, 1), checkOut: addDays(t, 3), source: 'Agoda', payment: 'DP 50%', status: 'Dikonfirmasi', total: 700000, createdAt: nowIso() },
-      { id: 'res3', guest: 'Andi Pratama', roomType: 'Family Suite', checkIn: addDays(t, -1), checkOut: t, source: 'Langsung', payment: 'Lunas', status: 'Check-out hari ini', total: 850000, createdAt: nowIso() },
-      { id: 'res4', guest: 'Maya Putri', roomType: 'Deluxe', checkIn: addDays(t, 4), checkOut: addDays(t, 7), source: 'Traveloka', payment: 'Belum bayar', status: 'Menunggu', total: 1650000, createdAt: nowIso() }
+      { id: 'res1', guest: 'Budi Santoso', roomType: 'Deluxe', checkIn: t, checkOut: addDays(t, 2), source: 'Booking.com', payment: 'Lunas', status: 'Check-in hari ini', total: 1100000, promoCode: '', discountAmount: 0, createdAt: nowIso() },
+      { id: 'res2', guest: 'Siti Rahmawati', roomType: 'Standard', checkIn: addDays(t, 1), checkOut: addDays(t, 3), source: 'Agoda', payment: 'DP 50%', status: 'Dikonfirmasi', total: 700000, promoCode: '', discountAmount: 0, createdAt: nowIso() },
+      { id: 'res3', guest: 'Andi Pratama', roomType: 'Family Suite', checkIn: addDays(t, -1), checkOut: t, source: 'Langsung', payment: 'Lunas', status: 'Check-out hari ini', total: 765000, promoCode: 'AKHIRPEKAN10', discountAmount: 85000, createdAt: nowIso() },
+      { id: 'res4', guest: 'Maya Putri', roomType: 'Deluxe', checkIn: addDays(t, 4), checkOut: addDays(t, 7), source: 'Traveloka', payment: 'Belum bayar', status: 'Menunggu', total: 1650000, promoCode: '', discountAmount: 0, createdAt: nowIso() }
+    ];
+  }
+
+  function seedPromotions() {
+    var t = todayISO();
+    return [
+      {
+        id: 'pr1', name: 'Diskon Akhir Pekan 10%', description: 'Potongan 10% untuk menginap akhir pekan (Jumat–Minggu) via Direct Booking.',
+        code: 'AKHIRPEKAN10', discountType: 'percent', discountValue: 10,
+        startDate: addDays(t, -30), endDate: addDays(t, 60), period: 'Jum–Min', status: 'Aktif'
+      },
+      {
+        id: 'pr2', name: 'Paket Menginap 3 Malam', description: 'Potongan langsung Rp150.000 untuk reservasi minimal 3 malam.',
+        code: 'LONGSTAY', discountType: 'fixed', discountValue: 150000,
+        startDate: addDays(t, -60), endDate: addDays(t, 180), period: 'Sepanjang tahun', status: 'Aktif'
+      },
+      {
+        id: 'pr3', name: 'Pesan Lebih Awal (Early Bird)', description: 'Diskon 15% untuk pemesanan 14 hari sebelum check-in.',
+        code: 'AWAL15', discountType: 'percent', discountValue: 15,
+        startDate: addDays(t, 5), endDate: addDays(t, 90), period: 'Musim Liburan', status: 'Terjadwal'
+      }
+    ];
+  }
+
+  function seedPayments() {
+    var t = todayISO();
+    return [
+      { id: 'pay1', reservationId: 'res1', code: 'INV-1042', guest: 'Budi Santoso', method: 'QRIS', amount: 1100000, status: 'Berhasil', paidDate: t },
+      { id: 'pay2', reservationId: 'res2', code: 'INV-1043', guest: 'Siti Rahmawati', method: 'Virtual Account', amount: 350000, status: 'Menunggu', paidDate: t },
+      { id: 'pay3', reservationId: 'res3', code: 'INV-1044', guest: 'Andi Pratama', method: 'Transfer Bank', amount: 765000, status: 'Berhasil', paidDate: t },
+      { id: 'pay4', reservationId: 'res4', code: 'INV-1045', guest: 'Maya Putri', method: 'Tautan Bayar', amount: 1650000, status: 'Gagal', paidDate: t }
+    ];
+  }
+
+  function seedGuests() {
+    var t = todayISO();
+    return [
+      { id: 'g1', name: 'Budi Santoso', contact: '0812-****-3456', category: 'Tamu Kembali', stays: 3, spend: 3300000, tag: 'lantai bawah', lastStay: t, history: 'Hari ini · Deluxe · Booking.com\n60 hari lalu · Deluxe · Langsung' },
+      { id: 'g2', name: 'Siti Rahmawati', contact: '0857-****-1209', category: 'Tamu Baru', stays: 1, spend: 700000, tag: '', lastStay: addDays(t, 1), history: 'Besok · Standard · Agoda' },
+      { id: 'g3', name: 'Andi Pratama', contact: '0813-****-7721', category: 'Tamu Kembali', stays: 2, spend: 1615000, tag: 'promo akhir pekan', lastStay: t, history: 'Hari ini · Family Suite · Langsung (AKHIRPEKAN10)' },
+      { id: 'g4', name: 'PT Maju Jaya', contact: '021-****-880', category: 'Korporat', stays: 8, spend: 12800000, tag: 'faktur bulanan', lastStay: addDays(t, -75), history: '75 hari lalu · Kunjungan dinas bulanan' }
     ];
   }
 
@@ -425,6 +470,78 @@
           number: String(r.number), room_type_id: typeId, status: appStatusToDb(r.status)
         };
       }
+    },
+    campaigns: {
+      key: PROMO_KEY,
+      table: 'campaigns',
+      optional: true,
+      fromDb: function (r) {
+        return {
+          id: String(r.id), name: r.name || '', description: r.description || '',
+          code: String(r.code || '').toUpperCase(),
+          discountType: r.discount_type || 'percent',
+          discountValue: Number(r.discount_value) || 0,
+          startDate: r.start_date ? String(r.start_date).slice(0, 10) : '',
+          endDate: r.end_date ? String(r.end_date).slice(0, 10) : '',
+          period: r.period || '', status: r.status || 'Aktif',
+          usageCount: Number(r.usage_count) || 0
+        };
+      },
+      toDb: function (r) {
+        return {
+          id: r.id, name: r.name, description: r.description || '',
+          code: String(r.code || '').toUpperCase(),
+          discount_type: r.discountType === 'fixed' ? 'fixed' : 'percent',
+          discount_value: Number(r.discountValue) || 0,
+          start_date: r.startDate || null, end_date: r.endDate || null,
+          period: r.period || '', status: r.status || 'Aktif',
+          usage_count: Number(r.usageCount) || 0
+        };
+      }
+    },
+    payments: {
+      key: PAY_KEY,
+      table: 'payments',
+      optional: true,
+      fromDb: function (r) {
+        return {
+          id: String(r.id), reservationId: r.reservation_id || '',
+          code: r.code || '', guest: r.guest || '',
+          method: r.method || 'QRIS', amount: Number(r.amount) || 0,
+          status: r.status || 'Menunggu',
+          paidDate: r.paid_date ? String(r.paid_date).slice(0, 10) : ''
+        };
+      },
+      toDb: function (r) {
+        return {
+          id: r.id, reservation_id: r.reservationId || '',
+          code: r.code, guest: r.guest, method: r.method || 'QRIS',
+          amount: Number(r.amount) || 0, status: r.status || 'Menunggu',
+          paid_date: r.paidDate || null
+        };
+      }
+    },
+    guests: {
+      key: GUEST_KEY,
+      table: 'guests',
+      optional: true,
+      fromDb: function (r) {
+        return {
+          id: String(r.id), name: r.name || '', contact: r.contact || '',
+          category: r.category || 'Tamu Baru', stays: Number(r.stays) || 0,
+          spend: Number(r.spend) || 0, tag: r.tag || '',
+          history: r.history || '',
+          lastStay: r.last_stay ? String(r.last_stay).slice(0, 10) : ''
+        };
+      },
+      toDb: function (r) {
+        return {
+          id: r.id, name: r.name, contact: r.contact || '',
+          category: r.category || 'Tamu Baru', stays: Number(r.stays) || 0,
+          spend: Number(r.spend) || 0, tag: r.tag || '',
+          history: r.history || '', last_stay: r.lastStay || null
+        };
+      }
     }
   };
 
@@ -460,6 +577,8 @@
       checkIn: r.check_in || r.checkIn || '', checkOut: r.check_out || r.checkOut || '',
       source: r.source || SOURCES[0], payment: r.payment || PAY_STATUS[0],
       status: r.status || RES_STATUS[0], total: Number(r.total) || 0,
+      promoCode: r.promo_code || r.promoCode || '',
+      discountAmount: Number(r.discount_amount !== undefined ? r.discount_amount : r.discountAmount) || 0,
       createdAt: r.created_at || r.createdAt || nowIso()
     };
   }
@@ -467,7 +586,10 @@
     return {
       id: r.id, guest: r.guest, room_type: r.roomType, check_in: r.checkIn,
       check_out: r.checkOut, source: r.source, payment: r.payment,
-      status: r.status, total: r.total, created_at: r.createdAt || nowIso()
+      status: r.status, total: r.total,
+      promo_code: r.promoCode || '',
+      discount_amount: Number(r.discountAmount) || 0,
+      created_at: r.createdAt || nowIso()
     };
   }
 
@@ -481,6 +603,7 @@
       if (q.error) {
         var msg = String(q.error.message || '').toLowerCase();
         if (q.error.code === 'PGRST205' || /relation|does not exist|404/.test(msg)) {
+          if (cfg.optional) return { ok: true, skipped: true, count: 0 };
           setMode('local', 'Data: lokal (skema belum ada)',
             'Tabel Supabase belum tersedia. Jalankan supabase/app.sql di SQL Editor, lalu klik Sinkronkan.');
         }
@@ -657,16 +780,80 @@
     });
   }
 
+  /** Validasi & hitung diskon kode promo terhadap total tagihan. */
+  function applyPromoCode(code, grossTotal, day) {
+    var clean = String(code || '').trim().toUpperCase();
+    var gross = Math.max(0, Number(grossTotal) || 0);
+    if (!clean) return { valid: false, promo: null, discount: 0, netTotal: gross };
+    var promos = load(PROMO_KEY, seedPromotions());
+    var refDate = day || todayISO();
+    var promo = promos.filter(function (p) {
+      if (String(p.code || '').toUpperCase() !== clean) return false;
+      if (p.status !== 'Aktif') return false;
+      if (p.startDate && refDate < p.startDate) return false;
+      if (p.endDate && refDate > p.endDate) return false;
+      return true;
+    })[0];
+    if (!promo) return { valid: false, promo: null, discount: 0, netTotal: gross };
+    var disc = 0;
+    if (promo.discountType === 'fixed') {
+      disc = Math.min(gross, Math.max(0, Number(promo.discountValue) || 0));
+    } else {
+      var pct = Math.min(100, Math.max(0, Number(promo.discountValue) || 0));
+      disc = Math.round(gross * pct / 100);
+    }
+    return { valid: true, promo: promo, discount: disc, netTotal: Math.max(0, gross - disc) };
+  }
+
+  /** Sinkronkan data tamu di Guest CRM saat reservasi baru/diubah. */
+  function syncGuestFromReservation(resItem) {
+    if (!resItem || !resItem.guest || resItem.status === 'Dibatalkan') return;
+    var guests = load(GUEST_KEY, seedGuests());
+    var nameLower = String(resItem.guest).trim().toLowerCase();
+    var existing = guests.filter(function (g) { return String(g.name || '').trim().toLowerCase() === nameLower; })[0];
+    var line = (resItem.checkIn || todayISO()) + ' · ' + (resItem.roomType || 'Standard') + ' · ' + (resItem.source || 'Langsung') +
+      (resItem.promoCode ? ' (' + resItem.promoCode + ')' : '');
+    if (existing) {
+      if (!existing.history || existing.history.indexOf(line) < 0) {
+        existing.stays = (Number(existing.stays) || 0) + 1;
+        existing.spend = (Number(existing.spend) || 0) + (Number(resItem.total) || 0);
+        existing.history = line + (existing.history ? '\n' + existing.history : '');
+      }
+      if (!existing.lastStay || (resItem.checkIn && resItem.checkIn > existing.lastStay)) {
+        existing.lastStay = resItem.checkIn;
+      }
+      if (existing.stays >= 4 && existing.category === 'Tamu Baru') existing.category = 'Tamu Kembali';
+      if (existing.stays >= 5 && existing.spend >= 5000000 && existing.category !== 'Korporat') existing.category = 'VIP';
+    } else {
+      guests.unshift({
+        id: 'g' + Date.now().toString(36),
+        name: resItem.guest.trim(),
+        contact: '-',
+        category: 'Tamu Baru',
+        stays: 1,
+        spend: Number(resItem.total) || 0,
+        tag: resItem.promoCode ? 'promo:' + resItem.promoCode : '',
+        lastStay: resItem.checkIn || todayISO(),
+        history: line
+      });
+    }
+    save(GUEST_KEY, guests);
+    pushRemote(GUEST_KEY, guests);
+  }
+
   initRemote();
 
   global.StaySyncStore = {
     RES_KEY: RES_KEY, ROOM_KEY: ROOM_KEY, RULE_KEY: RULE_KEY, CHAN_KEY: CHAN_KEY,
+    PROMO_KEY: PROMO_KEY, PAY_KEY: PAY_KEY, GUEST_KEY: GUEST_KEY, EXP_KEY: EXP_KEY,
     TYPES: TYPES, SOURCES: SOURCES, PAY_STATUS: PAY_STATUS, RES_STATUS: RES_STATUS,
     ROOM_STATUS: ROOM_STATUS, MONTH_SHORT: MONTH_SHORT, DAY_SHORT: DAY_SHORT, CHART_VAR: CHART_VAR,
     PROFILE_KEY: PROFILE_KEY, loadProfile: loadProfile, saveProfile: saveProfile,
     todayISO: todayISO, addDays: addDays, diffDays: diffDays, eachNight: eachNight,
     rupiah: rupiah, nowIso: nowIso,
     seedReservations: seedReservations, seedRooms: seedRooms, seedRules: seedRules, seedChannels: seedChannels,
+    seedPromotions: seedPromotions, seedPayments: seedPayments, seedGuests: seedGuests,
+    applyPromoCode: applyPromoCode, syncGuestFromReservation: syncGuestFromReservation,
     load: load, save: save, subscribe: subscribe,
     kpiSummary: kpiSummary, monthlyChannelSeries: monthlyChannelSeries, availabilityMatrix: availabilityMatrix,
     findDataConflicts: findDataConflicts, reconcileRoomStatuses: reconcileRoomStatuses,

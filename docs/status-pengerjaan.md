@@ -76,6 +76,14 @@ Kode terakhir sudah di-merge ke `main`, di-push, dan **ter-deploy otomatis** ke 
 - Semua tanggal hardcoded jadi dinamis (tanggal halaman, header kalender, seed relatif hari ini).
 
 
+### Modul Marketing, AI Assistant, Insights & Laporan (11 Des 2026)
+- `web/js/analytics.js`: Mesin analitik bersama (`StaySyncAnalytics`) sebagai sumber kebenaran tunggal untuk Insights, Laporan, Marketing, dan AI Assistant.
+- `web/js/store.js` & `supabase/modules.sql`: Ditambahkan pemetaan tabel opsional `campaigns`, `payments`, `guests`, serta kolom `promo_code` dan `discount_amount` pada `reservations` + RLS `owner_id = auth.uid()`.
+- **Marketing** (`pages/marketing.html`, `js/marketing.js`): CRUD campaign & kode promo, validasi promo di form `reservations.js`, segmentasi pelanggan dari riwayat reservasi & CRM, serta analisis efektivitas campaign.
+- **AI Assistant** (`pages/ai-assistant.html`, `js/ai-assistant.js`, `supabase/functions/ai-assistant/index.ts`): Chat operasional berbasis konteks bisnis aktual, pembatasan peran, fallback analitik lokal deterministik, dan Edge Function untuk `GEMINI_API_KEY` / `OPENAI_API_KEY`.
+- **Business Insights** (`pages/insights.html`, `js/insights.js`): 6 KPI dinamis, filter periode/tanggal/tipe kamar, grafik harian/bulanan, perbandingan periode lalu, distribusi status, dan performa kanal.
+- **Laporan** (`pages/reports.html`, `js/reports.js`): 7 jenis laporan terintegrasi dengan angka identik dengan Insights, baris total otomatis (`tfoot`), ekspor CSV/Excel UTF-8 BOM, dan cetak/PDF (`@media print`).
+
 ---
 
 ## 4. Yang BELUM / keterbatasan (jangan dianggap selesai)

@@ -13,6 +13,10 @@ const pasangan = [
   { js: 'js/ical-widgets.js', html: 'pages/channels.html', ids: ['ical-summary'] },
   { js: 'js/ical-widgets.js', html: 'pages/calendar.html', ids: ['ical-cal'] },
   { js: 'js/ical-widgets.js', html: 'index.html', ids: ['dash-ical'] },
+  { js: 'js/marketing.js', html: 'pages/marketing.html' },
+  { js: 'js/ai-assistant.js', html: 'pages/ai-assistant.html' },
+  { js: 'js/insights.js', html: 'pages/insights.html' },
+  { js: 'js/reports.js', html: 'pages/reports.html' },
 ];
 
 let gagal = 0;

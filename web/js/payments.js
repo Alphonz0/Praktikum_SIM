@@ -1,18 +1,40 @@
 (function () {
   'use strict';
   var C = window.StaySyncCrud;
+  var S = window.StaySyncStore;
   var $ = C.$;
 
-  var KEY = 'staysync.payments.v1';
+  var KEY = S ? S.PAY_KEY : 'staysync.payments.v1';
   var METHODS = ['QRIS', 'Virtual Account', 'Transfer Bank', 'E-wallet', 'Kartu', 'Tautan Bayar'];
   var STATUSES = ['Berhasil', 'Menunggu', 'Gagal', 'Refund'];
   var BADGE = { 'Berhasil': 'success', 'Menunggu': 'warning', 'Gagal': 'danger', 'Refund': 'neutral' };
 
-  var SEED = [
+  var SEED = S ? S.seedPayments() : [
     { id: 'pay1', code: 'INV-1042', guest: 'Budi Santoso', method: 'QRIS', amount: 1100000, status: 'Berhasil' },
     { id: 'pay2', code: 'INV-1043', guest: 'Siti Rahmawati', method: 'Virtual Account', amount: 350000, status: 'Menunggu' },
     { id: 'pay3', code: 'INV-1044', guest: 'Maya Putri', method: 'Tautan Bayar', amount: 1650000, status: 'Gagal' }
   ];
+
+  function syncReservationPayment(payItem) {
+    if (!S || !payItem || payItem.status !== 'Berhasil') return;
+    var resList = S.load(S.RES_KEY, S.seedReservations());
+    var changed = false;
+    var guestLower = String(payItem.guest || '').trim().toLowerCase();
+    resList.forEach(function (r) {
+      if ((payItem.reservationId && r.id === payItem.reservationId) ||
+          (!payItem.reservationId && String(r.guest || '').trim().toLowerCase() === guestLower && r.payment !== 'Lunas')) {
+        var nextPay = Number(payItem.amount) >= Number(r.total) ? 'Lunas' : 'DP 50%';
+        if (r.payment !== nextPay) {
+          r.payment = nextPay;
+          changed = true;
+        }
+      }
+    });
+    if (changed) {
+      S.save(S.RES_KEY, resList);
+      S.pushRemote(S.RES_KEY, resList);
+    }
+  }
 
   C.createTableCrud({
     key: KEY,
@@ -41,9 +63,12 @@
       if (!code) { return { e: 'Kode faktur wajib diisi.', f: 'f-code' }; }
       if (!guest) { return { e: 'Nama tamu wajib diisi.', f: 'f-guest' }; }
       if (isNaN(amount) || amount < 0) { return { e: 'Jumlah tidak valid.', f: 'f-amount' }; }
-      return {
-        ok: { code: code, guest: guest, method: v.method, amount: amount, status: v.status }
+      var obj = {
+        code: code, guest: guest, method: v.method, amount: amount, status: v.status,
+        paidDate: v.status === 'Berhasil' && S ? S.todayISO() : ''
       };
+      syncReservationPayment(obj);
+      return { ok: obj };
     },
     renderRow: function (r, h) {
       var tr = document.createElement('tr');
