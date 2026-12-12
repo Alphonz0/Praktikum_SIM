@@ -5,7 +5,9 @@ import {
   handleGuestCheckout,
   readList,
   writeList,
+  setPersistHook,
 } from './ops-store.js';
+import { getSession, opsRemote } from './db.js';
 
 const C = window.StaySyncCrud;
 const $ = C.$;
@@ -330,3 +332,42 @@ renderRooms();
 renderKanban();
 renderChecklist();
 renderLogs();
+
+/* ------------------------------ mode database ------------------------------ */
+/* Saat login Supabase: tugas & log housekeeping ditarik dari database
+   (menimpa data lokal — database adalah sumber kebenaran), lalu setiap
+   perubahan diteruskan balik lewat hook persist ops-store. */
+(async function initHkRemote() {
+  try {
+    const sesi = await getSession();
+    if (!sesi) return;
+    const remote = await opsRemote.pull();
+    if (remote[KEYS.HK_TASKS]) {
+      const gabung = gabungDenganLokal(KEYS.HK_TASKS, remote[KEYS.HK_TASKS]);
+      writeList(KEYS.HK_TASKS, gabung);
+    }
+    if (remote[KEYS.HK_LOGS]) {
+      const gabung = gabungDenganLokal(KEYS.HK_LOGS, remote[KEYS.HK_LOGS]);
+      writeList(KEYS.HK_LOGS, gabung);
+    }
+    setPersistHook((key) => {
+      if (key !== KEYS.HK_TASKS && key !== KEYS.HK_LOGS) return;
+      opsRemote.push(key, readList(key, [])).catch(() => {
+        /* jaringan gagal: data tetap aman di localStorage, dicoba lagi nanti */
+      });
+    });
+    renderRooms();
+    renderKanban();
+    renderLogs();
+  } catch (e) {
+    /* tetap mode lokal */
+  }
+})();
+
+/** Gabungkan data remote dengan lokal (remote menang, lokal unik dipertahankan). */
+function gabungDenganLokal(key, remoteList) {
+  const lokal = readList(key, []);
+  const idRemote = new Set(remoteList.map((x) => String(x.id)));
+  const sisaLokal = lokal.filter((x) => !idRemote.has(String(x.id)));
+  return remoteList.concat(sisaLokal);
+}

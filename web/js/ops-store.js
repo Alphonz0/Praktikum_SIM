@@ -68,7 +68,22 @@ export function readList(key, fallback = []) {
 }
 
 export function writeList(key, list) {
-  return adapter.set(key, JSON.stringify(list));
+  const ok = adapter.set(key, JSON.stringify(list));
+  /* Hook persist (dipasang db.js): dorong perubahan ke Supabase secara
+     fire-and-forget; kegagalan jaringan tidak boleh mengganggu UI. */
+  if (ok && persistHook) {
+    try { persistHook(key); } catch (e) { /* abaikan */ }
+  }
+  return ok;
+}
+
+/**
+ * Hook persist: dipasang lapisan database (db.js) saat pengguna login agar
+ * perubahan operasional (tugas, log, langganan) tersimpan ke Supabase.
+ */
+let persistHook = null;
+export function setPersistHook(fn) {
+  persistHook = typeof fn === 'function' ? fn : null;
 }
 
 export function makeId(prefix = 'id') {

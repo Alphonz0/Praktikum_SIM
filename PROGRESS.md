@@ -20,6 +20,14 @@ Produksi live di https://rumahteman.vercel.app dengan kredensial aktif.
       CRUD reservasi, pushRemote, **iCal upsert/pull/delete**); server lokal 200 OK
 - [x] Deploy Vercel production Ready
 
+## Selesai (tambahan putaran terakhir)
+- [x] Migrasi `0005_ops_text_ids.sql` — id text untuk staff/housekeeping/one-time-orders
+- [x] **opsRemote** di `db.js`: tugas & log housekeeping + tagihan langganan tersinkron ke Supabase
+- [x] Hook persist di `ops-store.js`; wiring `housekeeping.js` & `subscription.js` (pull+gabung, push)
+- [x] `rooms.js` mode db menyalin cermin ke localStorage + event — Dashboard/Housekeeping tetap sinkron
+- [x] Migrasi `0006_second_admin_seed.sql` + akun **aufanoorfalah@gmail.com** (password sama dengan admin) — login terverifikasi, 6 kamar + 4 reservasi terlihat
+- [x] E2E ops REST lulus; 50 node --test; check-ids/check-links lulus
+
 ## Cara kerja sinkronisasi
 - Login → `store.js initRemote()` → badge "Data: Supabase" di Dashboard; `syncNow()` menarik
   6 tabel; `pushRemote()` mendorong perubahan; realtime menarik ulang saat database berubah.

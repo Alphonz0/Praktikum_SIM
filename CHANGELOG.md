@@ -1,5 +1,15 @@
 # CHANGELOG — StaySync
 
+## 2026-12-12 (lanjutan 3) — Sinkronisasi ops + akun gmail admin
+- chore(db): migrasi `0005_ops_text_ids.sql` — id text staff/housekeeping/one-time-orders
+- feat(ops): `opsRemote` (tugas, log, langganan) + hook persist `ops-store.js`;
+  wiring `housekeeping.js` & `subscription.js` (pull+gabung saat login, push saat berubah)
+- fix(sync): `rooms.js` mode db menyalin cermin ke localStorage + event `staysync:changed`
+  agar Dashboard/Housekeeping membaca data Supabase (dengan sinkron-balik berjeda)
+- chore(db): migrasi `0006_second_admin_seed.sql` — seed properti/6 kamar/4 reservasi/1 order
+  untuk akun `aufanoorfalah@gmail.com` (password `StaySync#2026`, login terverifikasi)
+- test(e2e): ops REST lulus (RLS blokir anon; upsert task/log/order; pull; cleanup)
+
 ## 2026-12-12 (fix) — loop redirect setelah login
 - fix(auth): `auth.js` kini menyediakan API ter-normalisasi yang dipanggil `layout.js`
   (`getActiveSession`, `subscribeAuthChange`) — sebelumnya tidak ada sehingga layout.js

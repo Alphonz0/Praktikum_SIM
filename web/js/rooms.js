@@ -47,10 +47,25 @@ import { getSession, roomsApi } from './db.js';
   /** Muat daftar kamar sesuai mode data. */
   async function load() {
     if (mode === 'db') {
-      try { return await roomsApi.list(); }
+      try {
+        var hasil = await roomsApi.list();
+        mirrorLocal();
+        return hasil;
+      }
       catch (e) { say('Gagal memuat dari Supabase: ' + e.message + ' — memakai data lokal.'); }
     }
     return loadLocal();
+  }
+  /**
+   * Cermin ke localStorage + acara staysync:changed agar Dashboard,
+   * Housekeeping, dan modul lain yang membaca StaySyncStore tetap sinkron
+   * dengan data Supabase (sumber kebenaran) tanpa reload halaman.
+   */
+  function mirrorLocal() {
+    try { localStorage.setItem(KEY, JSON.stringify(rooms)); } catch (e) { /* abaikan */ }
+    try {
+      window.dispatchEvent(new CustomEvent('staysync:changed', { detail: { key: KEY, source: 'rooms' } }));
+    } catch (e) { /* abaikan di luar browser */ }
   }
   function say(t) { msg.textContent = t; }
   function rupiah(n) { return 'Rp' + Number(n).toLocaleString('id-ID'); }
@@ -137,7 +152,7 @@ import { getSession, roomsApi } from './db.js';
       err.textContent = '';
       if (editingId) { say('Kamar ' + v.ok.number + ' diperbarui.'); }
       else { say('Kamar ' + v.ok.number + ' ditambahkan.'); }
-      if (mode === 'local') { saveLocal(); }
+      if (mode === 'local') { saveLocal(); } else { mirrorLocal(); }
       render(); closeDialog(dlg);
     }).catch(function (e) {
       err.textContent = 'Gagal menyimpan: ' + (e && e.message ? e.message : e);
@@ -165,7 +180,7 @@ import { getSession, roomsApi } from './db.js';
     hapus.then(function () {
       rooms = rooms.filter(function (r) { return r.id !== deletingId; });
       if (room) { say('Kamar ' + room.number + ' dihapus.'); }
-      if (mode === 'local') { saveLocal(); }
+      if (mode === 'local') { saveLocal(); } else { mirrorLocal(); }
       render(); closeDialog(delDlg);
     }).catch(function (e) {
       say('Gagal menghapus: ' + (e && e.message ? e.message : e));
@@ -189,4 +204,20 @@ import { getSession, roomsApi } from './db.js';
   }
   rooms = await load();
   render();
+
+  // Sinkron balik: perubahan dari modul lain (mis. Dashboard menyelaraskan
+  // status kamar) ikut tersimpan ke Supabase. Beri jeda agar pushRemote
+  // pihak lain selesai dahulu sebelum data ditarik ulang.
+  var syncTimer = null;
+  try {
+    window.addEventListener('staysync:changed', function (ev) {
+      if (mode !== 'db') return;
+      if (!ev || !ev.detail || ev.detail.key !== KEY) return;
+      if (ev.detail.source === 'rooms') return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(async function () {
+        try { rooms = await roomsApi.list(); render(); mirrorLocal(); } catch (e) { /* biarkan data terakhir */ }
+      }, 900);
+    });
+  } catch (e) { /* lingkungan tanpa window */ }
 })();

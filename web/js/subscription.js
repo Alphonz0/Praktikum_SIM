@@ -5,7 +5,9 @@ import {
   confirmOneTimeOrder,
   readList,
   writeList,
+  setPersistHook,
 } from './ops-store.js';
+import { getSession, opsRemote } from './db.js';
 
 const C = window.StaySyncCrud;
 const $ = C.$;
@@ -149,3 +151,27 @@ $('btn-reset').addEventListener('click', () => {
 });
 
 renderAll();
+
+/* ------------------------------ mode database ------------------------------ */
+/* Saat login Supabase: tagihan sekali bayar ditarik & digabung dari database,
+   lalu setiap perubahan diteruskan balik lewat hook persist ops-store. */
+(async function initSubRemote() {
+  try {
+    const sesi = await getSession();
+    if (!sesi) return;
+    const remote = await opsRemote.pull();
+    if (remote[KEYS.ONE_TIME_ORDERS]) {
+      const lokal = readList(KEYS.ONE_TIME_ORDERS, []);
+      const idRemote = new Set(remote[KEYS.ONE_TIME_ORDERS].map((x) => String(x.id)));
+      const sisaLokal = lokal.filter((x) => !idRemote.has(String(x.id)));
+      writeList(KEYS.ONE_TIME_ORDERS, remote[KEYS.ONE_TIME_ORDERS].concat(sisaLokal));
+    }
+    setPersistHook((key) => {
+      if (key !== KEYS.ONE_TIME_ORDERS) return;
+      opsRemote.push(key, readList(key, [])).catch(() => { /* tetap lokal */ });
+    });
+    renderAll();
+  } catch (e) {
+    /* tetap mode lokal */
+  }
+})();

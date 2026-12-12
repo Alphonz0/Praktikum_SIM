@@ -173,3 +173,92 @@ export const icalRemote = {
     return { upserted: baris.length, deleted: hapus.length };
   },
 };
+
+/* ------------------------------------------------------------------ *
+ * Sinkronisasi operasional (housekeeping + langganan) — migrasi 0003/0005.
+ * Kunci yang disinkronkan: HK_TASKS -> housekeeping_tasks,
+ * HK_LOGS -> housekeeping_logs, ONE_TIME_ORDERS -> one_time_orders.
+ * Kunci lain (HK_ROOMS, TEAM, dst.) tetap lokal pada versi ini.
+ * ------------------------------------------------------------------ */
+
+const TASK_COLS = ['Belum dikerjakan', 'Sedang dikerjakan', 'Perlu dikerjakan', 'Selesai'];
+const TASK_STATUS_DB = ['pending', 'in_progress', 'review', 'done'];
+
+function taskStatusToDb(col) {
+  const i = TASK_COLS.indexOf(String(col || '').trim());
+  return TASK_STATUS_DB[i >= 0 ? i : 0];
+}
+function taskStatusFromDb(status) {
+  const i = TASK_STATUS_DB.indexOf(String(status || '').trim());
+  return TASK_COLS[i >= 0 ? i : 0];
+}
+
+const OPS_MAPPERS = {
+  'staysync.hk-tasks.v1': {
+    table: 'housekeeping_tasks',
+    fromDb: (r) => ({
+      id: String(r.id), roomNumber: r.room_number || '', title: r.title || '',
+      staff: r.assigned_staff || 'Belum ditugaskan', deadline: r.deadline || '',
+      prio: r.priority || 'Sedang', col: taskStatusFromDb(r.status),
+    }),
+    toDb: (t) => ({
+      id: String(t.id), room_number: String(t.roomNumber || ''), title: String(t.title || '').slice(0, 140),
+      assigned_staff: t.staff || 'Belum ditugaskan', priority: t.prio || 'Sedang',
+      status: taskStatusToDb(t.col), deadline: t.deadline || null,
+      completed_at: t.col === 'Selesai' ? (t.completedAt || new Date().toISOString()) : null,
+    }),
+  },
+  'staysync.hk-logs.v1': {
+    table: 'housekeeping_logs',
+    fromDb: (r) => ({
+      id: String(r.id), roomNumber: r.room_number || '', staffName: r.staff_name || 'Sistem',
+      previousStatus: r.previous_status || '-', newStatus: r.new_status || 'clean',
+      action: r.action || 'Pembaruan status', createdAt: r.created_at || new Date().toISOString(),
+    }),
+    toDb: (l) => ({
+      id: String(l.id), room_number: String(l.roomNumber || ''), staff_name: l.staffName || 'Sistem',
+      previous_status: String(l.previousStatus || '-'), new_status: l.newStatus || 'clean',
+      action: String(l.action || 'Pembaruan status').slice(0, 140), created_at: l.createdAt || new Date().toISOString(),
+    }),
+  },
+  'staysync.onetime.orders.v1': {
+    table: 'one_time_orders',
+    fromDb: (r) => ({
+      id: String(r.id), orderCode: r.order_code || '', packageCode: r.package_code || '',
+      packageName: r.package_name || '', amount: Number(r.amount_idr) || 0,
+      method: r.payment_method || 'QRIS', status: r.status || 'pending',
+      createdAt: r.created_at || new Date().toISOString(), paidAt: r.paid_at || null,
+    }),
+    toDb: (o) => ({
+      id: String(o.id), order_code: String(o.orderCode || ''), package_code: String(o.packageCode || ''),
+      package_name: String(o.packageName || ''), amount_idr: Number(o.amount) || 0,
+      payment_method: o.method || 'QRIS', status: o.status || 'pending',
+      paid_at: o.paidAt || null, activated_at: o.status === 'active' ? (o.paidAt || new Date().toISOString()) : null,
+    }),
+  },
+};
+
+export const opsRemote = {
+  /** Tarik semua kunci ops yang disinkronkan; kembalikan { key: list }. */
+  async pull() {
+    const hasil = {};
+    for (const key of Object.keys(OPS_MAPPERS)) {
+      const cfg = OPS_MAPPERS[key];
+      const { data, error } = await supabase.from(cfg.table).select('*');
+      if (error) throw new Error(error.message);
+      hasil[key] = data.map(cfg.fromDb);
+    }
+    return hasil;
+  },
+
+  /** Dorong satu kunci ops ke tabelnya (upsert by id). */
+  async push(key, list) {
+    const cfg = OPS_MAPPERS[key];
+    if (!cfg) return { skipped: true };
+    const baris = (Array.isArray(list) ? list : []).map(cfg.toDb).filter(Boolean);
+    if (!baris.length) return { upserted: 0 };
+    const { error } = await supabase.from(cfg.table).upsert(baris, { onConflict: 'id' });
+    if (error) throw new Error(error.message);
+    return { upserted: baris.length };
+  },
+};
