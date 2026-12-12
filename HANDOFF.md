@@ -1,7 +1,8 @@
 # HANDOFF — StaySync
 
 ## Titik berhenti
-Setelah implementasi CRUD kamar via Supabase dan sebelum verifikasi deploy produksi.
+Commit `ec06a6c` sudah di `main` (auto-deploy Vercel). Wire CRUD kamar ke Supabase **ditunda**
+karena muncul kerja paralel upstream yang mengubah `rooms.js` ke arsitektur shared store.
 
 ## File yang dimodifikasi (sesi ini)
 - `web/js/config.js` — ganti kredensial ke Supabase aktif `kfvekizmygcpkajaarmn`
