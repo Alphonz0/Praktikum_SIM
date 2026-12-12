@@ -10,10 +10,9 @@ export const SUPABASE_ANON_KEY = 'sb_publishable_92GaMYMoXzJBR6_0Tuoiig_vmvL-zQa
 export const ADMIN_EMAIL = 'aufanoorfalah@gmail.com';
 export const ADMIN_NAME = 'Aufa Nur Falah';
 
-// Opsional: alamat Edge Function iCal setelah di-deploy, contoh
-// 'https://<ref>.supabase.co/functions/v1/ical'. Dipakai sebagai proxy
-// agar feed .ics dari OTA bisa diambil tanpa terhalang CORS.
-export const ICAL_PROXY_URL = '';
+// Proxy iCal: Vercel Serverless Function (web/api/ical.js) — menarik feed
+// OTA dari sisi server agar lolos CORS. Format: /api/ical?src=<url ter-encode>.
+export const ICAL_PROXY_URL = '/api/ical?src=';
 
 // Opsional: alamat Edge Function AI Assistant setelah di-deploy, contoh
 // 'https://puqiasyzpezccvpitgxj.supabase.co/functions/v1/ai-assistant'.
