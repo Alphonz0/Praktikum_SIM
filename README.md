@@ -79,8 +79,9 @@ Praktikum_SIM/
 | Bagian | Status |
 | :--- | :--- |
 | 20 halaman antarmuka (dashboard + 19 modul) | Tampilan selesai, tema terang/gelap, responsif 375–1440px |
-| **Integrasi iCal** | **Berfungsi**: import feed OTA, impor manual, ekspor `.ics`, deteksi konflik, widget di 3 halaman |
-| Supabase | Skema + RLS + Edge Function tersedia; tabel perlu dijalankan manual di SQL Editor |
+| **Supabase** | **Aktif**: skema lengkap 17 tabel + RLS, auth, sinkronisasi dua arah (store.js + adapter iCal/ops) — mode "Data: Supabase" saat login |
+| **Integrasi iCal** | **Berfungsi**: import feed OTA, impor manual, ekspor `.ics`, deteksi konflik, widget di 3 halaman; feed tersimpan ke database saat login |
+| **Modul operasional** | Housekeeping, tim/RBAC, langganan berjalan; tugas/log/order tersinkron ke Supabase saat login |
 | Integrasi API OTA (ARI penuh), pembayaran, WhatsApp | Belum — lihat [`docs/produk/integration-feasibility.md`](docs/produk/integration-feasibility.md) |
 
 Rincian aplikasi: [`web/README.md`](web/README.md).

@@ -87,8 +87,19 @@ Kamar contoh yang konsisten: 101–103 Standard, 201–202 Deluxe, 301 Family Su
 
 ## Konfigurasi Supabase
 
-1. Jalankan [`../supabase/schema.sql`](../supabase/schema.sql) lalu [`../supabase/ical.sql`](../supabase/ical.sql) di SQL Editor Supabase.
-2. Isi `js/config.js`:
+Jalankan file SQL berikut **berurutan** di Supabase SQL Editor:
+
+1. `../supabase/schema.sql` — tabel inti (properties, room_types, rooms + RLS)
+2. `../supabase/ical.sql` — tabel integrasi iCal
+3. `../supabase/app.sql` — tabel aplikasi (reservasi, availability_rules, channels, admin_profiles)
+4. `../supabase/modules.sql` — kampanye, pembayaran, tamu (CRM)
+5. `../supabase/migrations/0002_rooms_attributes.sql` — atribut per kamar + seed
+6. `../supabase/migrations/0003_operations_compat.sql` — tabel operasional (staff, housekeeping, langganan)
+7. `../supabase/migrations/0004_ical_text_ids.sql` — id iCal → text
+8. `../supabase/migrations/0005_ops_text_ids.sql` — id operasional → text
+9. `../supabase/migrations/0006_second_admin_seed.sql` — seed properti/kamar/reservasi contoh
+
+Buat pengguna di Authentication (email dikonfirmasi), lalu isi `js/config.js`:
 
 ```js
 export const SUPABASE_URL = 'https://<project>.supabase.co';
@@ -96,8 +107,17 @@ export const SUPABASE_ANON_KEY = '<kunci publishable>';
 export const ICAL_PROXY_URL = '';   // opsional, lihat di bawah
 ```
 
-3. Bila feed OTA diblokir CORS, deploy Edge Function lalu isi `ICAL_PROXY_URL`:
-   `supabase functions deploy ical --no-verify-jwt`
+Setelah login di `login.html`, Dashboard menampilkan badge **"Data: Supabase"** — seluruh
+CRUD (kamar, reservasi, iCal feed, housekeeping, langganan) tersimpan ke database. Tanpa
+login/modul Supabase, aplikasi tetap berjalan dalam mode prototipe (localStorage).
+
+### Deployment database (yang sudah diterapkan di produksi)
+
+Database aktif (`kfvekizmygcpkajaarmn`, via Vercel Marketplace, region sin1) sudah memuat
+seluruh file di atas. Migrasi baru cukup diterapkan incremental di SQL Editor.
+
+Bila feed OTA diblokir CORS, deploy Edge Function lalu isi `ICAL_PROXY_URL`:
+`npx supabase functions deploy ical --no-verify-jwt --project-ref <ref>` (butuh `supabase login`)
 
 Detail langkah dan catatan keamanan: [`../docs/produk/supabase-setup.md`](../docs/produk/supabase-setup.md).
 
