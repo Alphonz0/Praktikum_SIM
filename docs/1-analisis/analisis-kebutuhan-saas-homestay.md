@@ -26,20 +26,28 @@ Pengelola *homestay* umumnya memiliki keterbatasan sumber daya manusia (sering k
 
 ## 2. Strategi Monetisasi SaaS
 
-Karena target pasar adalah pengelola *homestay* (yang umumnya memiliki 1 hingga 15 kamar dan sensitif terhadap biaya tetap yang besar), model monetisasi harus fleksibel dan terasa terjangkau dibandingkan komisi OTA.
+Karena target pasar adalah pengelola *homestay* (yang umumnya memiliki 1 hingga 15 kamar dan sangat sensitif terhadap biaya tetap bulanan), StaySync memakai model **Lisensi Sekali Bayar Seumur Hidup** sebagai inti, ditambah **Pay-As-You-Go** hanya untuk fitur yang benar-benar menimbulkan biaya operasional berkelanjutan di sisi server.
 
-### A. Tiered Subscription (Langganan Berjenjang Berdasarkan Jumlah Kamar)
-* **Paket Starter (Gratis / Freemium):** Maksimal 1–2 kamar, sinkronisasi maksimal 2 OTA, dasbor dasar. *(Tujuan: Akuisisi pengguna dan validasi produk).*
-* **Paket Basic (Rp 150.000 – Rp 250.000 / bulan):** Maksimal 5 kamar, sinkronisasi *unlimited* OTA, kalender terpusat, dan laporan dasar.
-* **Paket Pro (Rp 350.000 – Rp 500.000 / bulan):** Maksimal 15 kamar, semua fitur Basic + *Direct Booking Engine*, *Automated WhatsApp Messaging*, dan *Dynamic Pricing*.
-* **Paket Enterprise / Multi-Property (Custom):** Untuk pengelola yang memiliki banyak unit homestay di berbagai lokasi.
+### A. Lisensi Sekali Bayar Seumur Hidup (One-Time Payment)
+* **Aktivasi Dasar — Rp 299.000 sekali bayar:** seluruh fitur inti selamanya, tanpa langganan: dashboard, reservasi, kamar, kalender, guest CRM, housekeeping, tim & RBAC, laporan, serta pembaruan aplikasi gratis.
+* Tidak ada batas jumlah kamar, tidak ada biaya bulanan, tidak ada kewajiban apa pun setelah aktivasi. *(Tujuan: menghilangkan hambatan psikologis "tagihan tiap bulan" yang menjadi alasan utama pengelola kecil enggan memakai SaaS.)*
+* Sesuai implementasi nyata di aplikasi (halaman **Langganan**): pembayaran QRIS sekali bayar → lisensi aktif permanen.
 
-### B. Transaction Fee (Biaya Transaksi pada Direct Booking)
-* Mengenakan biaya administrasi kecil (misalnya **1% – 2%** atau flat **Rp 2.500/transaksi**) khusus untuk pemesanan yang masuk melalui *Direct Booking Engine* yang menggunakan *payment gateway* terintegrasi (QRIS, Virtual Account). Angka ini jauh lebih menarik bagi pemilik dibandingkan komisi OTA sebesar 15%–20%.
+### B. Pay-As-You-Go (Bayar Sesuai Pemakaian)
+Hanya berlaku untuk fitur yang **menimbulkan biaya nyata setiap kali dipakai** (biaya serverless, bandwidth, atau API pihak ketiga). Fitur inti **tidak** dikenakan biaya ini.
 
-### C. Add-Ons (Fitur Tambahan Berbayar)
-* **WhatsApp Official API Blast:** Paket kuota pesan otomatis WhatsApp untuk pengiriman *invoice* digital dan kode *smart lock*.
-* **Integrasi Smart Lock (IoT):** Sinkronisasi pembuatan PIN pintu otomatis yang hanya aktif selama durasi menginap tamu.
+| Fitur Tambahan | Harga | Alasan biayanya |
+| :--- | :--- | :--- |
+| **Sinkronisasi iCal Otomatis** (proxy server menarik feed OTA tiap 6 jam) | Rp 5.000 / bulan per feed OTA | Biaya serverless function + bandwidth untuk polling berkala |
+| **Notifikasi WhatsApp Official API** (invoice digital, kode pintu) | Rp 400 / pesan terkirim | Biaya per pesan dari penyedia WhatsApp Business API |
+| **AI Assistant** (saran operasional & analitik) | Rp 500 / permintaan | Biaya token LLM pihak ketiga per permintaan |
+| **Payment Gateway Direct Booking** | Fee provider diturunkan apa adanya (±0,7% + Rp 2.500/QRIS) | Biaya pemrosesan pembayaran pihak ketiga — StaySync tidak menambah margin |
+| **Smart Lock IoT** (PIN pintu otomatis) | Rp 15.000 / bulan per perangkat | Koneksi & pemeliharaan perangkat IoT |
+
+### C. Prinsip Harga
+* **Tanpa kejutan**: pengguna lifetime bisa memakai aplikasi selamanya dengan Rp 0 bulanan.
+* **PAYG opt-in**: fitur berbiaya hanya aktif jika pengguna mengaktifkannya sendiri.
+* **Transparan**: harga PAYG ditampilkan sebelum dipakai dan hanya menutup biaya pihak ketiga + operasional server, jauh lebih murah daripada komisi OTA 15–20%.
 
 ---
 

@@ -3,7 +3,7 @@
 **Fase 2:** QA tampilan (360, 390, 768, 1440px), aksesibilitas, lalu JavaScript ringan: filter, tab, modal.
 **Fase 3:** backend: autentikasi, data properti, kamar, reservasi, kalender, peran pengguna.
 **Fase 4:** integrasi resmi satu per satu, mulai dari yang aksesnya paling pasti (pembayaran), setelah riset kelayakan selesai.
-**Fase 5:** AI, kampanye, analitik nyata, penagihan langganan.
+**Fase 5:** AI, kampanye, analitik nyata, tagihan Pay-As-You-Go (iCal otomatis, WhatsApp, AI Assistant) di atas lisensi sekali bayar.
 
 **Fase 2b (selesai):** modul JavaScript pertama yang berjalan nyata — **Integrasi iCal** (`pages/ical-sync.html`): impor feed OTA, impor manual, ekspor `.ics`, deteksi konflik overbooking, widget di Dashboard/Saluran OTA/Kalender, 44 uji otomatis, skema Supabase + Edge Function.
 
