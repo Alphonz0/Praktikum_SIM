@@ -1,5 +1,14 @@
 # CHANGELOG — StaySync
 
+## 2026-12-12 (lanjutan 8) — Data dummy + popup petunjuk onboarding
+- chore(db): migrasi `0009_dummy_data.sql` — data contoh lengkap untuk kedua akun admin
+  (reservasi, tamu, pembayaran, kampanye, saluran OTA, aturan kalender, admin_profiles;
+  tanggal relatif hari ini, idempotent)
+- feat(onboarding): `web/js/onboarding.js` — popup selamat datang 5 tips untuk pengunjung
+  pertama (sekali per browser, flag localStorage), tombol "?" mengambang untuk buka ulang;
+  memakai token desain variables.css (tema terang/gelap), responsif
+- chore(web): onboarding dimuat dari index.html (dashboard)
+
 ## 2026-12-12 (lanjutan 7) — Checklist & maintenance housekeeping persisten
 - chore(db): migrasi `0008_hk_extras.sql` — tabel `housekeeping_checklists` +
   `housekeeping_maintenance` (id text, RLS owner_id)

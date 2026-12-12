@@ -5,6 +5,15 @@
 tersambung database PostgreSQL dengan RLS. Produksi: https://rumahteman.vercel.app
 
 ## Selesai
+## Selesai (tambahan terakhir)
+- [x] ~~Data dummy agar situs tidak kosong~~ — **SELESAI**: migrasi `0009_dummy_data.sql`
+      (reservasi 10, tamu 8, pembayaran 8, kampanye 6, saluran 8, aturan kalender 6,
+      admin_profiles — untuk kedua akun admin, tanggal relatif hari ini, idempotent)
+- [x] ~~Popup petunjuk pengunjung pertama~~ — **SELESAI**: `web/js/onboarding.js`
+      (popup selamat datang 5 tips, sekali per browser, tombol "?" mengambang
+      untuk buka ulang; ikut tema terang/gelap; responsif)
+- [x] Terverifikasi live: `js/onboarding.js` tersaji di produksi; data dummy terlihat
+      oleh akun admin via REST (9 reservasi, 4 tamu, 4 pembayaran, 4 kanal, 3 kampanye)
 - [x] Audit repositori & infrastruktur (`AUDIT_REPORT.md`)
 - [x] Kredensial Supabase aktif di `web/js/config.js`
 - [x] Skema diterapkan: `schema.sql`, `ical.sql`, `app.sql`, `modules.sql`, migrasi 0002â€“0006
