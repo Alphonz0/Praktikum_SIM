@@ -34,17 +34,19 @@ tersambung database PostgreSQL dengan RLS. Produksi: https://rumahteman.vercel.a
 ## Tertunda
 - [x] ~~Cron sinkronisasi feed berkala~~ — **SELESAI**: Edge Function `ical-sync` dideploy +
       pg_cron menjadwalkan tiap 6 jam (`staysync-ical-sync`) via `0007_cron.sql`
-- [ ] Sync ops sisanya: HK_ROOMS, TEAM, checklist, maintenance (tabel 0003 sudah siap)
-- [ ] ⚠️ **Keamanan**: DUA PAT Supabase (`sbp_…`) sempat dikirim via chat — SEGERA rotate
-      keduanya di Supabase Dashboard → Account → Access Tokens.
+- [x] ~~Sync ops: TEAM/staff~~ — **SELESAI**: mapping `staysync.team.v1` → `staff_members`
+      + wiring `team.js` (pull & gabung saat login, push berjeda saat berubah)
+- [ ] Sync ops sisanya: HK_ROOMS (derived), checklist & maintenance housekeeping
+      (butuh tabel baru 0008 bila mau dipersistenkan)
+- [x] ~~Keamanan PAT~~ — rotasi token dikonfirmasi selesai oleh pemilik
 - [ ] Fitur backlog: AI assistant (butuh API key Gemini/OpenAI di Supabase Secrets), WhatsApp,
       payment gateway.
 
 ## Uji terakhir yang lulus
-50 node --test; check-ids; check-links; E2E REST penuh (rooms/reservations/ical/ops);
-proxy iCal produksi 200 OK; **E2E cron ical-sync lulus** (feed → 31 event tersimpan + log).
+50 node --test; check-ids; check-links; E2E REST penuh (rooms/reservations/ical/ops/staff);
+proxy iCal produksi 200 OK; E2E cron ical-sync lulus (feed → 31 event tersimpan + log).
 
 ## Rekomendasi langkah berikutnya
 1. QA manual browser: login → badge "Data: Supabase" → CRUD → logout.
-2. Setelah konfirmasi pemilik: `vercel.json` crons untuk sinkronisasi feed berkala.
-3. Rotate PAT Supabase yang sempat dikirim via chat.
+2. Opsional: persistenkan checklist & maintenance housekeeping (tabel baru).
+3. Opsional: aktifkan AI assistant dengan API key di Supabase Secrets.

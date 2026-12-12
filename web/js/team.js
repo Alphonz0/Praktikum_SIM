@@ -1,4 +1,5 @@
-import { KEYS, RBAC_ROLES, ROLE_LABELS, normalizeRole } from './ops-store.js';
+import { KEYS, RBAC_ROLES, ROLE_LABELS, normalizeRole, readList, writeList } from './ops-store.js';
+import { getSession, opsRemote } from './db.js';
 
 const C = window.StaySyncCrud;
 const $ = C.$;
@@ -87,3 +88,31 @@ C.createTableCrud({
   },
   deleteConfirm: (r) => `Hapus ${r.name} dari tim?`,
 });
+
+/* ------------------------------ mode database ------------------------------ */
+/* Saat login Supabase: daftar staf ditarik & digabung dari staff_members,
+   lalu setiap perubahan tim diteruskan balik ke database. crud-kit menulis ke
+   localStorage dan menyebar event staysync:changed — kita mendengarkannya. */
+(async function initTeamRemote() {
+  try {
+    const sesi = await getSession();
+    if (!sesi) return;
+    const remote = await opsRemote.pull();
+    if (remote[KEYS.TEAM]) {
+      const lokal = readList(KEYS.TEAM, []);
+      const idRemote = new Set(remote[KEYS.TEAM].map((x) => String(x.id)));
+      const sisaLokal = lokal.filter((x) => !idRemote.has(String(x.id)));
+      writeList(KEYS.TEAM, remote[KEYS.TEAM].concat(sisaLokal));
+    }
+    let timer = null;
+    window.addEventListener('staysync:changed', function (ev) {
+      if (!ev || !ev.detail || ev.detail.key !== KEYS.TEAM) return;
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        opsRemote.push(KEYS.TEAM, readList(KEYS.TEAM, [])).catch(function () { /* tetap lokal */ });
+      }, 700);
+    });
+  } catch (e) {
+    /* tetap mode lokal */
+  }
+})();

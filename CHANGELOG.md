@@ -1,5 +1,12 @@
 # CHANGELOG — StaySync
 
+## 2026-12-12 (lanjutan 6) — Sinkronisasi tim ke Supabase
+- feat(ops): mapping `staysync.team.v1` → `staff_members` di `db.js` (status Aktif/Undangan/Nonaktif
+  ↔ active/invited/inactive, last_active_at)
+- feat(team): wiring `team.js` — pull & gabung staf saat login, push berjeda (700ms) saat berubah
+- test(e2e): staff_members lulus (RLS blokir anon; upsert/pull/cleanup)
+- note: rotasi PAT Supabase dikonfirmasi selesai oleh pemilik
+
 ## 2026-12-12 (lanjutan 5) — Edge Functions + cron sinkronisasi feed
 - feat(ical): **Edge Function `ical-sync` dideploy** (Supabase) — menarik seluruh feed aktif
   dari server, update blocks/event_count/last_sync/log (owner_id eksplisit untuk service role)

@@ -236,6 +236,27 @@ const OPS_MAPPERS = {
       paid_at: o.paidAt || null, activated_at: o.status === 'active' ? (o.paidAt || new Date().toISOString()) : null,
     }),
   },
+  'staysync.team.v1': {
+    table: 'staff_members',
+    fromDb: (r) => {
+      const status = r.status || 'active';
+      const statusUi = status === 'active' ? 'Aktif' : (status === 'invited' ? 'Undangan terkirim' : 'Nonaktif');
+      return {
+        id: String(r.id), name: r.name || '', email: r.email || '',
+        role: r.role || 'receptionist', status: statusUi,
+        lastActive: r.last_active_at ? new Date(r.last_active_at).toLocaleString('id-ID') : '-',
+      };
+    },
+    toDb: (m) => {
+      const st = String(m.status || 'Aktif');
+      return {
+        id: String(m.id), name: String(m.name || '').slice(0, 80), email: String(m.email || ''),
+        role: m.role || 'receptionist',
+        status: st === 'Aktif' ? 'active' : (st === 'Undangan terkirim' ? 'invited' : 'inactive'),
+        last_active_at: st === 'Aktif' && m.lastActive === 'Baru saja' ? new Date().toISOString() : null,
+      };
+    },
+  },
 };
 
 export const opsRemote = {
