@@ -1,8 +1,9 @@
 # HANDOFF — StaySync
 
 ## Titik berhenti
-Commit `ec06a6c` sudah di `main` (auto-deploy Vercel). Wire CRUD kamar ke Supabase **ditunda**
-karena muncul kerja paralel upstream yang mengubah `rooms.js` ke arsitektur shared store.
+Commit `56c4d99`+ di `main` (auto-deploy Vercel). **Skema penuh (app.sql + modules.sql) sudah
+diterapkan ke database dan E2E store.js lulus** — aplikasi siap mode "Data: Supabase".
+`operations.sql` sengaja belum diterapkan (konflik skema dengan app.sql).
 
 ## File yang dimodifikasi (sesi ini)
 - `web/js/config.js` — ganti kredensial ke Supabase aktif `kfvekizmygcpkajaarmn`

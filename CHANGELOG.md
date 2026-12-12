@@ -1,5 +1,11 @@
 # CHANGELOG — StaySync
 
+## 2026-12-12 (lanjutan) — Skema aplikasi penuh aktif
+- chore(db): terapkan `app.sql` + `modules.sql` ke database aktif (13 tabel, RLS penuh)
+- test(e2e): alur store.js terverifikasi — RLS blokir anon, login, sync rooms (join room_types), CRUD reservasi, pushRemote upsert
+- docs: PROGRESS/HANDOFF diperbarui; konflik `operations.sql` vs `app.sql` terdokumentasi
+- deploy: produksi https://rumahteman.vercel.app memuat kredensial Supabase aktif
+
 ## 2026-12-12 — Supabase aktif + CRUD kamar ke database
 - fix(config): ganti project Supabase mati (`puqiasyzpezccvpitgxj`) → aktif (`kfvekizmygcpkajaarmn`, via Vercel Marketplace)
 - feat(db): modul `web/js/db.js` — sesi auth + CRUD tabel rooms + pemetaan status
