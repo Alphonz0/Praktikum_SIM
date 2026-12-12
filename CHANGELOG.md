@@ -1,3 +1,11 @@
+## 2026-12-12 (lanjutan 9) � Restrukturisasi repo sesuai SDLC
+- chore(docs): docs/ disusun ulang menjadi 1-analisis ? 2-desain ? 3-implementasi ?
+  4-pengujian ? 5-deployment ? 6-pemeliharaan (git mv, riwayat terjaga)
+- docs: indeks dokumen SDLC baru (docs/README.md), panduan pengujian & deployment baru
+- docs: semua tautan relatif diperbarui (56 ? 61 tautan tervalidasi check-links)
+- docs: AGENTS.md & project.json diselaraskan dengan struktur baru
+- docs: status-pengerjaan.md menjadi pointer ke PROGRESS.md (satu sumber kebenaran)
+
 # CHANGELOG — StaySync
 
 ## 2026-12-12 (lanjutan 8) — Data dummy + popup petunjuk onboarding

@@ -59,7 +59,7 @@ Sejak versi ini, Dashboard, Reservasi, Kalender, Kamar, dan Saluran OTA memakai 
 | CRUD lintas halaman | Setiap tambah/ubah/hapus memicu peristiwa `staysync:changed` — Dashboard langsung menghitung ulang KPI, grafik, dan kalender tanpa reload. Antar-tab ikut sinkron lewat peristiwa `storage`. |
 | Supabase (opsional) | Bila pengguna masuk via `login.html` dan tabel [`../supabase/app.sql`](../supabase/app.sql) sudah dijalankan, reservasi ditarik/dorong otomatis. Status sumber data ditampilkan jujur sebagai badge "Data: Supabase" atau "Data: lokal (browser)" di Dashboard. |
 | Identitas properti | Nama properti dan pemilik diatur di halaman **Pengaturan → Profil Properti**. Perubahan tersimpan dan langsung tampil di sidebar, topbar, menu akun, judul halaman, dan subtitle Dashboard tanpa reload. |
-| Autentikasi | `login.html` memakai **Supabase Auth**; kata sandi tidak pernah disimpan di kode/browser. Tombol **Mode demo** tersedia untuk mencoba tanpa akun. Lihat [`../docs/produk/authentication.md`](../docs/produk/authentication.md). |
+| Autentikasi | `login.html` memakai **Supabase Auth**; kata sandi tidak pernah disimpan di kode/browser. Tombol **Mode demo** tersedia untuk mencoba tanpa akun. Lihat [`../docs/2-desain/authentication.md`](../docs/2-desain/authentication.md). |
 | Finance | Satu **diagram Sankey** (sumber → pendapatan kotor → komisi/biaya/laba); rincian tabel dapat dibuka lewat panel "Rincian". |
 | Marketing | Campaign management, kode promo & diskon (terhubung ke form Reservasi), segmentasi pelanggan otomatis, serta analisis efektivitas campaign. |
 | AI Assistant | Asisten operasional dengan konteks data aktual (`StaySyncAnalytics`), pembatasan peran, fallback analitik lokal, dan Edge Function `ai-assistant` (Gemini/OpenAI via server secret). |
@@ -119,7 +119,7 @@ seluruh file di atas. Migrasi baru cukup diterapkan incremental di SQL Editor.
 Bila feed OTA diblokir CORS, deploy Edge Function lalu isi `ICAL_PROXY_URL`:
 `npx supabase functions deploy ical --no-verify-jwt --project-ref <ref>` (butuh `supabase login`)
 
-Detail langkah dan catatan keamanan: [`../docs/produk/supabase-setup.md`](../docs/produk/supabase-setup.md).
+Detail langkah dan catatan keamanan: [`../docs/2-desain/supabase-setup.md`](../docs/2-desain/supabase-setup.md).
 
 **Penting:** jangan pernah menaruh kunci `service_role` di folder ini. Hanya kunci publishable yang boleh ada di sisi klien.
 
@@ -142,9 +142,9 @@ Detail langkah dan catatan keamanan: [`../docs/produk/supabase-setup.md`](../doc
 
 ## Dokumen Terkait
 
-- [Kebutuhan produk](../docs/produk/product-requirements.md)
-- [Arsitektur modul](../docs/produk/module-architecture.md)
-- [Design system](../docs/produk/design-system.md)
-- [Peta jalan](../docs/produk/development-roadmap.md)
-- [Kelayakan integrasi](../docs/produk/integration-feasibility.md)
-- [Riset teknis: ARI, iCal vs API, pooled inventory](../docs/riset/riset-channel-manager-ota-dan-pooled-inventory.md)
+- [Kebutuhan produk](../docs/2-desain/product-requirements.md)
+- [Arsitektur modul](../docs/2-desain/module-architecture.md)
+- [Design system](../docs/2-desain/design-system.md)
+- [Peta jalan](../docs/2-desain/development-roadmap.md)
+- [Kelayakan integrasi](../docs/2-desain/integration-feasibility.md)
+- [Riset teknis: ARI, iCal vs API, pooled inventory](../docs/1-analisis/riset/riset-channel-manager-ota-dan-pooled-inventory.md)

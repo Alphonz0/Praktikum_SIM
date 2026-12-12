@@ -1,6 +1,9 @@
 # PROGRESS — StaySync
 
 ## Status keseluruhan
+
+**Repo dirapikan sesuai urutan SDLC** (commit terbaru): docs/ kini tersusun 1-analisis ? 2-desain ?
+3-implementasi ? 4-pengujian ? 5-deployment ? 6-pemeliharaan; semua tautan diperbaiki dan tervalidasi.
 **Integrasi Supabase penuh selesai + proxy iCal LIVE di produksi.** Semua fitur inti
 tersambung database PostgreSQL dengan RLS. Produksi: https://rumahteman.vercel.app
 

@@ -30,20 +30,20 @@
   "dokumen": {
     "indeks": "docs/README.md",
     "riset": [
-      "docs/riset/riset-pasar-homestay.md",
-      "docs/riset/analisis-kompetitor-dan-strategi.md",
-      "docs/riset/riset-harga-dan-ekosistem-ota.md",
-      "docs/riset/analisis-kompetitor-lanjutan.md",
-      "docs/riset/riset-2-analisis-kompetitor-dan-fitur.md",
-      "docs/riset/riset-channel-manager-ota-dan-pooled-inventory.md"
+      "docs/1-analisis/riset/riset-pasar-homestay.md",
+      "docs/1-analisis/riset/analisis-kompetitor-dan-strategi.md",
+      "docs/1-analisis/riset/riset-harga-dan-ekosistem-ota.md",
+      "docs/1-analisis/riset/analisis-kompetitor-lanjutan.md",
+      "docs/1-analisis/riset/riset-2-analisis-kompetitor-dan-fitur.md",
+      "docs/1-analisis/riset/riset-channel-manager-ota-dan-pooled-inventory.md"
     ],
     "produk": [
-      "docs/produk/product-requirements.md",
-      "docs/produk/module-architecture.md",
-      "docs/produk/design-system.md",
-      "docs/produk/development-roadmap.md",
-      "docs/produk/integration-feasibility.md",
-      "docs/produk/supabase-setup.md"
+      "docs/2-desain/product-requirements.md",
+      "docs/2-desain/module-architecture.md",
+      "docs/2-desain/design-system.md",
+      "docs/2-desain/development-roadmap.md",
+      "docs/2-desain/integration-feasibility.md",
+      "docs/2-desain/supabase-setup.md"
     ]
   }
 }

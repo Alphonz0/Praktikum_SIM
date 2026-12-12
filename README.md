@@ -17,7 +17,7 @@ Aplikasi berupa situs statis tanpa build step. Publish directory: **`web`**.
 | **Cloudflare Pages** | Build command kosong, **Build output directory** = `web`. |
 | **GitHub Pages** | Aktifkan *Settings → Pages → Source: GitHub Actions*; workflow `.github/workflows/deploy-pages.yml` akan menerbitkan `web/`. |
 
-Setelah deploy, isi kunci Supabase publishable di [`web/js/config.js`](web/js/config.js) (lihat [`docs/produk/supabase-setup.md`](docs/produk/supabase-setup.md)). Tanpa Supabase, aplikasi tetap bisa dibuka dalam mode prototipe (data contoh di `localStorage`).
+Setelah deploy, isi kunci Supabase publishable di [`web/js/config.js`](web/js/config.js) (lihat [`docs/2-desain/supabase-setup.md`](docs/2-desain/supabase-setup.md)). Tanpa Supabase, aplikasi tetap bisa dibuka dalam mode prototipe (data contoh di `localStorage`).
 
 ---
 
@@ -45,28 +45,37 @@ cd .. && node tools/check-links.cjs   # validasi tautan dokumen
 
 ```text
 Praktikum_SIM/
-├── README.md                  # halaman ini
+├── README.md                  # halaman ini — mulai dari sini
 ├── AGENTS.md                  # aturan kerja agent AI
 ├── project.json               # metadata aplikasi (stack, entrypoint, deploy)
-├── netlify.toml               # publish = "web"
+├── netlify.toml               # publish = "web" (alternatif Netlify)
 │
 ├── web/                       # ★ SATU folder aplikasi yang di-deploy
 │   ├── index.html  login.html
 │   ├── pages/                 # 19 halaman modul
 │   ├── css/  js/              # token, shell, komponen, modul
+│   ├── api/ical.js            # serverless function: proxy & feed iCal
 │   └── tests/  tools/
 │
-├── supabase/                  # backend (deploy terpisah)
-│   ├── schema.sql  ical.sql
-│   └── functions/ical/index.ts
+├── supabase/                  # backend database & edge functions
+│   ├── schema.sql  ical.sql  app.sql  modules.sql  operations.sql
+│   ├── migrations/            # 0002–0009: evolusi skema + seed data
+│   └── functions/             # ical (proxy/ekspor), ical-sync (cron)
 │
-├── docs/                      # semua dokumen, tanpa folder nama orang
-│   ├── README.md              # indeks dokumen
-│   ├── kontribusi.md          # siapa mengerjakan bagian apa
-│   ├── struktur.md            # konvensi repo
-│   ├── analisis-kebutuhan-saas-homestay.md
-│   ├── riset/                 # 7 dokumen riset
-│   └── produk/                # 6 dokumen produk & teknis
+├── docs/                      # ★ dokumentasi, tersusun sesuai urutan SDLC
+│   ├── README.md              # indeks dokumen (mulai dari sini)
+│   ├── 1-analisis/            # riset pasar & kompetitor, analisis kebutuhan
+│   ├── 2-desain/              # kebutuhan produk, arsitektur, design system
+│   ├── 3-implementasi/        # kontribusi anggota, konvensi repo
+│   ├── 4-pengujian/           # panduan pengujian otomatis & manual
+│   ├── 5-deployment/          # panduan deploy (Vercel/Netlify/Pages)
+│   └── 6-pemeliharaan/        # status pengerjaan & peta jalan
+│
+├── AUDIT_REPORT.md            # audit awal repositori
+├── IMPLEMENTATION_REPORT.md   # laporan implementasi akhir
+├── PROGRESS.md                # status pengerjaan saat ini
+├── HANDOFF.md                 # titik berhenti & instruksi lanjut (untuk AI)
+├── CHANGELOG.md               # riwayat perubahan
 │
 ├── tools/check-links.cjs      # pemeriksa tautan dokumen
 └── .github/workflows/deploy-pages.yml
@@ -82,7 +91,7 @@ Praktikum_SIM/
 | **Supabase** | **Aktif**: skema lengkap 17 tabel + RLS, auth, sinkronisasi dua arah (store.js + adapter iCal/ops) — mode "Data: Supabase" saat login |
 | **Integrasi iCal** | **Berfungsi**: import feed OTA, impor manual, ekspor `.ics`, deteksi konflik, widget di 3 halaman; feed tersimpan ke database saat login |
 | **Modul operasional** | Housekeeping, tim/RBAC, langganan berjalan; tugas/log/order tersinkron ke Supabase saat login |
-| Integrasi API OTA (ARI penuh), pembayaran, WhatsApp | Belum — lihat [`docs/produk/integration-feasibility.md`](docs/produk/integration-feasibility.md) |
+| Integrasi API OTA (ARI penuh), pembayaran, WhatsApp | Belum — lihat [`docs/2-desain/integration-feasibility.md`](docs/2-desain/integration-feasibility.md) |
 
 Rincian aplikasi: [`web/README.md`](web/README.md).
 
@@ -97,18 +106,18 @@ Rincian aplikasi: [`web/README.md`](web/README.md).
 | Hayfa Razi | 12010225140070 | Riset pasar homestay & strategi positioning |
 | Herviza Nafis | 12010225140095 | Riset harga & ekosistem OTA, analisis kompetitor lanjutan |
 
-Pemetaan dokumen per anggota: [`docs/kontribusi.md`](docs/kontribusi.md).
+Pemetaan dokumen per anggota: [`docs/3-implementasi/kontribusi.md`](docs/3-implementasi/kontribusi.md).
 
 ---
 
 ## 📚 Dokumen
 
 - Indeks lengkap: [`docs/README.md`](docs/README.md)
-- **Status terkini & handoff untuk agen AI:** [`docs/status-pengerjaan.md`](docs/status-pengerjaan.md)
-- Panduan keamanan/autentikasi: [`docs/produk/authentication.md`](docs/produk/authentication.md)
-- Rumusan masalah, monetisasi, alur As-Is vs To-Be: [`docs/analisis-kebutuhan-saas-homestay.md`](docs/analisis-kebutuhan-saas-homestay.md)
-- Kebutuhan produk: [`docs/produk/product-requirements.md`](docs/produk/product-requirements.md)
-- Riset teknis ARI / iCal / pooled inventory: [`docs/riset/riset-channel-manager-ota-dan-pooled-inventory.md`](docs/riset/riset-channel-manager-ota-dan-pooled-inventory.md)
+- **Status terkini & handoff untuk agen AI:** [`docs/6-pemeliharaan/status-pengerjaan.md`](docs/6-pemeliharaan/status-pengerjaan.md)
+- Panduan keamanan/autentikasi: [`docs/2-desain/authentication.md`](docs/2-desain/authentication.md)
+- Rumusan masalah, monetisasi, alur As-Is vs To-Be: [`docs/1-analisis/analisis-kebutuhan-saas-homestay.md`](docs/1-analisis/analisis-kebutuhan-saas-homestay.md)
+- Kebutuhan produk: [`docs/2-desain/product-requirements.md`](docs/2-desain/product-requirements.md)
+- Riset teknis ARI / iCal / pooled inventory: [`docs/1-analisis/riset/riset-channel-manager-ota-dan-pooled-inventory.md`](docs/1-analisis/riset/riset-channel-manager-ota-dan-pooled-inventory.md)
 
 ---
 
@@ -125,4 +134,4 @@ git commit -m "feat(<topik>): deskripsi singkat"
 git push origin feat/<topik>
 ```
 
-Lalu buat Pull Request ke `main`. Aturan lengkap ada di [`AGENTS.md`](AGENTS.md) dan [`docs/struktur.md`](docs/struktur.md).
+Lalu buat Pull Request ke `main`. Aturan lengkap ada di [`AGENTS.md`](AGENTS.md) dan [`docs/3-implementasi/struktur.md`](docs/3-implementasi/struktur.md).
