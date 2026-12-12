@@ -32,15 +32,17 @@ tersambung database PostgreSQL dengan RLS. Produksi: https://rumahteman.vercel.a
   modul lain lewat event `staysync:changed`.
 
 ## Tertunda
-- [ ] **Cron sinkronisasi feed berkala**: butuh `vercel.json` crons (mengubah konfigurasi
-      build — minta konfirmasi pemilik). Proxy `/api/ical` sudah siap dipakai cron.
+- [x] ~~Cron sinkronisasi feed berkala~~ — **SELESAI**: Edge Function `ical-sync` dideploy +
+      pg_cron menjadwalkan tiap 6 jam (`staysync-ical-sync`) via `0007_cron.sql`
 - [ ] Sync ops sisanya: HK_ROOMS, TEAM, checklist, maintenance (tabel 0003 sudah siap)
-- [ ] ⚠️ **Keamanan**: PAT Supabase (`sbp_…`) sempat dikirim via chat — SEGERA rotate di
-      Supabase Dashboard → Account → Access Tokens.
-- [ ] Fitur backlog: AI assistant (butuh API key), WhatsApp, payment gateway.
+- [ ] ⚠️ **Keamanan**: DUA PAT Supabase (`sbp_…`) sempat dikirim via chat — SEGERA rotate
+      keduanya di Supabase Dashboard → Account → Access Tokens.
+- [ ] Fitur backlog: AI assistant (butuh API key Gemini/OpenAI di Supabase Secrets), WhatsApp,
+      payment gateway.
 
 ## Uji terakhir yang lulus
-50 node --test; check-ids; check-links; E2E REST penuh; proxy iCal produksi 200 OK (31 event).
+50 node --test; check-ids; check-links; E2E REST penuh (rooms/reservations/ical/ops);
+proxy iCal produksi 200 OK; **E2E cron ical-sync lulus** (feed → 31 event tersimpan + log).
 
 ## Rekomendasi langkah berikutnya
 1. QA manual browser: login → badge "Data: Supabase" → CRUD → logout.

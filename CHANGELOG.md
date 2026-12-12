@@ -1,5 +1,15 @@
 # CHANGELOG — StaySync
 
+## 2026-12-12 (lanjutan 5) — Edge Functions + cron sinkronisasi feed
+- feat(ical): **Edge Function `ical-sync` dideploy** (Supabase) — menarik seluruh feed aktif
+  dari server, update blocks/event_count/last_sync/log (owner_id eksplisit untuk service role)
+- chore(db): migrasi **`0007_cron.sql`** — aktifkan pg_net + pg_cron; jadwal
+  `staysync-ical-sync` tiap 6 jam memanggil fungsi via pg_net
+- test(e2e): feed uji dengan URL publik → dipanggil manual → 31 event tersimpan + log cron OK
+- feat(edge): Edge Function `ical` (proxy + ekspor) juga dideploy dengan token "PRAKTIKUM SIM"
+  (catatan: proxy Vercel `web/api/ical.js` tetap dipakai oleh klien karena same-origin)
+- note: PAT "Vercel Rumahteman" ditolak 403 (akun berbeda dari pemilik project marketplace)
+
 ## 2026-12-12 (lanjutan 4) — Proxy iCal live di produksi
 - feat(ical): **`web/api/ical.js`** — port Edge Function ke Vercel Serverless Function
   (proxy feed OTA server-side + feed ekspor via token; kredensial dari env Vercel,
