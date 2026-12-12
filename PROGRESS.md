@@ -1,52 +1,48 @@
 # PROGRESS — StaySync
 
 ## Status keseluruhan
-**Integrasi Supabase penuh selesai**: skema lengkap 17 tabel (app.sql + modules.sql + migrasi
-0002–0004), store.js sinkron aktif, **adapter iCal ke Supabase selesai**, ops tables tersedia.
-Produksi live di https://rumahteman.vercel.app dengan kredensial aktif.
+**Integrasi Supabase penuh selesai + proxy iCal LIVE di produksi.** Semua fitur inti
+tersambung database PostgreSQL dengan RLS. Produksi: https://rumahteman.vercel.app
 
 ## Selesai
 - [x] Audit repositori & infrastruktur (`AUDIT_REPORT.md`)
 - [x] Kredensial Supabase aktif di `web/js/config.js`
-- [x] Skema diterapkan: `schema.sql`, `ical.sql`, `0002_rooms_attributes.sql`, `app.sql`, `modules.sql`,
-      **`0003_operations_compat.sql`** (staff/housekeeping/one-time orders versi kompatibel app.sql),
-      **`0004_ical_text_ids.sql`** (id ical_feeds → text sesuai id klien) — 17 tabel, RLS penuh
-- [x] Auth user admin: `admin@rumahteman.com`
-- [x] `web/js/db.js`: getSession + roomsApi + **icalRemote (pull/pushAll upsert+delete-sync)**
-- [x] **Adapter iCal**: `setPersistHook` di `ical-store.js`; `ical-sync.js` menarik feed dari
-      Supabase saat lokal kosong & mendorong setiap perubahan saat login
-- [x] `check-ids.cjs`: allowlist id dinamis crud-kit (memperbaiki false positive marketing.js)
-- [x] Uji: 50 node --test pass; check-ids & check-links lulus; E2E REST lulus (RLS, rooms join,
-      CRUD reservasi, pushRemote, **iCal upsert/pull/delete**); server lokal 200 OK
-- [x] Deploy Vercel production Ready
-
-## Selesai (tambahan putaran terakhir)
-- [x] Migrasi `0005_ops_text_ids.sql` — id text untuk staff/housekeeping/one-time-orders
-- [x] **opsRemote** di `db.js`: tugas & log housekeeping + tagihan langganan tersinkron ke Supabase
-- [x] Hook persist di `ops-store.js`; wiring `housekeeping.js` & `subscription.js` (pull+gabung, push)
-- [x] `rooms.js` mode db menyalin cermin ke localStorage + event — Dashboard/Housekeeping tetap sinkron
-- [x] Migrasi `0006_second_admin_seed.sql` + akun **aufanoorfalah@gmail.com** (password sama dengan admin) — login terverifikasi, 6 kamar + 4 reservasi terlihat
-- [x] E2E ops REST lulus; 50 node --test; check-ids/check-links lulus
+- [x] Skema diterapkan: `schema.sql`, `ical.sql`, `app.sql`, `modules.sql`, migrasi 0002–0006
+      (17 tabel, RLS penuh, id text selaras klien, seed dua akun admin)
+- [x] Auth: `getActiveSession`/`subscribeAuthChange` (fix loop login), pembersihan sesi paksa
+      saat logout (fix pantulan login), dua akun admin aktif:
+      `admin@rumahteman.com` & `aufanoorfalah@gmail.com` (password sama, disampaikan ke pemilik)
+- [x] `web/js/db.js`: roomsApi + icalRemote + opsRemote
+- [x] Adapter iCal & ops (housekeeping/langganan) — pull/push Supabase saat login
+- [x] `rooms.js` mode db mirror ke localStorage + event (Dashboard/Housekeeping tetap sinkron)
+- [x] `check-ids.cjs` allowlist id dinamis crud-kit
+- [x] Uji: 50 node --test; check-ids/check-links; E2E REST (RLS, rooms, reservations, ical_feeds,
+      housekeeping_tasks/logs, one_time_orders); server lokal 200
+- [x] **Proxy iCal via Vercel Serverless Function (`web/api/ical.js`)** — LIVE di produksi:
+      `GET /api/ical?src=<url>` menarik feed OTA server-side (lolos CORS), teruji 200 OK
+      dengan 31 event; `ICAL_PROXY_URL` diaktifkan (`/api/ical?src=`)
+- [x] README + dokumentasi checkpoint terbarui
 
 ## Cara kerja sinkronisasi
 - Login → `store.js initRemote()` → badge "Data: Supabase" di Dashboard; `syncNow()` menarik
   6 tabel; `pushRemote()` mendorong perubahan; realtime menarik ulang saat database berubah.
 - Modul iCal: saat login, feed ditarik bila lokal kosong; setiap tambah/ubah/hapus feed
   diteruskan ke `ical_feeds` (upsert by id + hapus baris yang tak ada lagi di lokal).
+- Ops (housekeeping/langganan): tugas, log, dan order upsert per id; sinkron balik dari
+  modul lain lewat event `staysync:changed`.
 
 ## Tertunda
-- [ ] **Deploy Edge Functions (iCal, AI) — DIBLOKIR**: `supabase login` menolak non-TTY;
-      butuh `SUPABASE_ACCESS_TOKEN` milik pemilik. Perintah yang siap dijalankan:
-      `npx supabase functions deploy ical --no-verify-jwt --project-ref kfvekizmygcpkajaarmn`
-      lalu isi `ICAL_PROXY_URL = 'https://kfvekizmygcpkajaarmn.supabase.co/functions/v1/ical?src='`
-      di `web/js/config.js`. Tanpa proxy, modul iCal tetap berfungsi via impor manual.
-- [ ] Cron sinkronisasi feed berkala (menunggu Edge Function).
-- [ ] Seed ops (staff/housekeeping) ke database bila modul ops-store mau dinaikkan ke Supabase.
+- [ ] **Cron sinkronisasi feed berkala**: butuh `vercel.json` crons (mengubah konfigurasi
+      build — minta konfirmasi pemilik). Proxy `/api/ical` sudah siap dipakai cron.
+- [ ] Sync ops sisanya: HK_ROOMS, TEAM, checklist, maintenance (tabel 0003 sudah siap)
+- [ ] ⚠️ **Keamanan**: PAT Supabase (`sbp_…`) sempat dikirim via chat — SEGERA rotate di
+      Supabase Dashboard → Account → Access Tokens.
+- [ ] Fitur backlog: AI assistant (butuh API key), WhatsApp, payment gateway.
 
 ## Uji terakhir yang lulus
-50 node --test; check-ids; check-links; E2E REST (RLS, rooms, reservations, ical_feeds); local server 200.
+50 node --test; check-ids; check-links; E2E REST penuh; proxy iCal produksi 200 OK (31 event).
 
 ## Rekomendasi langkah berikutnya
-1. Buka https://rumahteman.vercel.app → login → verifikasi badge "Data: Supabase".
-2. Sediakan SUPABASE_ACCESS_TOKEN (atau jalankan deploy functions manual) untuk iCal proxy + cron.
-3. Naikkan ops-store ke Supabase memakai tabel 0003.
+1. QA manual browser: login → badge "Data: Supabase" → CRUD → logout.
+2. Setelah konfirmasi pemilik: `vercel.json` crons untuk sinkronisasi feed berkala.
+3. Rotate PAT Supabase yang sempat dikirim via chat.
