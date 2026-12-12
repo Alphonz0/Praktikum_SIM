@@ -1,39 +1,56 @@
-(function () {
+/**
+ * StaySync — controller halaman Kelola Kamar.
+ *
+ * Mode data (dipilih otomatis):
+ *  - "db"    : pengguna login Supabase -> CRUD nyata ke tabel rooms (RLS).
+ *  - "local" : mode prototipe -> data contoh di localStorage.
+ * Logika UI tidak berubah; yang diganti hanya lapisan penyimpanannya.
+ */
+import { getSession, roomsApi } from './db.js';
+
+(async function () {
   'use strict';
-  var S = window.StaySyncStore;
-  var KEY = S.ROOM_KEY;
-  var TYPES = S.TYPES;
-  var STATUSES = S.ROOM_STATUS;
+  var KEY = 'staysync.rooms.v1';
+  var TYPES = ['Standard', 'Deluxe', 'Family Suite'];
+  var STATUSES = ['Tersedia', 'Terisi', 'Diblokir'];
   var BADGE = { Tersedia: 'success', Terisi: 'danger', Diblokir: 'neutral' };
-  /* Seed kamar kini BERSAMA dengan dashboard — 101–103 Standard,
-     201–202 Deluxe, 301 Family Suite (sebelumnya 4 kamar yang tidak
-     cocok dengan tampilan dashboard). */
-  var SEED = S.seedRooms();
-  var rooms = load();
-  var editingId = null;
-  var deletingId = null;
+  var SEED = [
+    { id: 's1', number: '101', type: 'Standard', capacity: 2, price: 350000, status: 'Tersedia' },
+    { id: 's2', number: '102', type: 'Standard', capacity: 2, price: 350000, status: 'Terisi' },
+    { id: 's3', number: '201', type: 'Deluxe', capacity: 3, price: 550000, status: 'Diblokir' },
+    { id: 's4', number: '301', type: 'Family Suite', capacity: 5, price: 850000, status: 'Tersedia' }
+  ];
 
   var $ = function (id) { return document.getElementById(id); };
   var rows = $('room-rows'), empty = $('room-empty'), msg = $('room-msg');
   var dlg = $('room-dialog'), form = $('room-form'), err = $('form-error');
   var delDlg = $('del-dialog');
 
+  var session = null;
+  var mode = 'local';
+  var rooms = [];
+  var editingId = null;
+  var deletingId = null;
+
   function copy(list) { return list.map(function (r) { return Object.assign({}, r); }); }
-  function load() {
+  function loadLocal() {
     try {
       var raw = localStorage.getItem(KEY);
       if (raw) { var d = JSON.parse(raw); if (Array.isArray(d)) { return d; } }
     } catch (e) { /* penyimpanan tidak tersedia atau rusak */ }
     return copy(SEED);
   }
-  function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(rooms));
-      /* Beri tahu halaman lain (dashboard) bahwa data kamar berubah. */
-      window.dispatchEvent(new CustomEvent('staysync:changed', { detail: { key: KEY } }));
-      return true;
-    }
+  function saveLocal() {
+    try { localStorage.setItem(KEY, JSON.stringify(rooms)); return true; }
     catch (e) { say('Data tidak bisa disimpan di browser ini.'); return false; }
+  }
+  /** Muat daftar kamar sesuai mode data. */
+  async function load() {
+    if (mode === 'db') {
+      try { return await roomsApi.list(); }
+      catch (e) { say('Gagal memuat dari Supabase: ' + e.message + ' — memakai data lokal.'); }
+    }
+    return loadLocal();
   }
   function say(t) { msg.textContent = t; }
   function rupiah(n) { return 'Rp' + Number(n).toLocaleString('id-ID'); }
@@ -86,7 +103,6 @@
     err.textContent = '';
     openDialog(dlg); $('f-number').focus();
   }
-
   function validate() {
     var number = $('f-number').value.trim();
     var cap = Number($('f-capacity').value), price = Number($('f-price').value);
@@ -105,13 +121,27 @@
     ev.preventDefault();
     var v = validate();
     if (!v.ok) { err.textContent = v.e; $(v.f).focus(); return; }
-    if (editingId) {
-      Object.assign(find(editingId), v.ok); say('Kamar ' + v.ok.number + ' diperbarui.');
+    var simpan = Promise.resolve();
+    if (mode === 'db') {
+      simpan = editingId
+        ? roomsApi.update(editingId, v.ok).then(function (updated) { Object.assign(find(editingId), updated, v.ok); })
+        : roomsApi.create(v.ok).then(function (created) { rooms.push(created); });
     } else {
-      rooms.push(Object.assign({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }, v.ok));
-      say('Kamar ' + v.ok.number + ' ditambahkan.');
+      simpan = new Promise(function (res) {
+        if (editingId) { Object.assign(find(editingId), v.ok); }
+        else { rooms.push(Object.assign({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }, v.ok)); }
+        res();
+      });
     }
-    save(); render(); closeDialog(dlg);
+    simpan.then(function () {
+      err.textContent = '';
+      if (editingId) { say('Kamar ' + v.ok.number + ' diperbarui.'); }
+      else { say('Kamar ' + v.ok.number + ' ditambahkan.'); }
+      if (mode === 'local') { saveLocal(); }
+      render(); closeDialog(dlg);
+    }).catch(function (e) {
+      err.textContent = 'Gagal menyimpan: ' + (e && e.message ? e.message : e);
+    });
   });
 
   rows.addEventListener('click', function (ev) {
@@ -131,11 +161,32 @@
   $('del-cancel').addEventListener('click', function () { closeDialog(delDlg); });
   $('del-ok').addEventListener('click', function () {
     var room = find(deletingId);
-    rooms = rooms.filter(function (r) { return r.id !== deletingId; });
-    if (room) { say('Kamar ' + room.number + ' dihapus.'); }
-    save(); render(); closeDialog(delDlg);
+    var hapus = mode === 'db' ? roomsApi.remove(deletingId) : Promise.resolve();
+    hapus.then(function () {
+      rooms = rooms.filter(function (r) { return r.id !== deletingId; });
+      if (room) { say('Kamar ' + room.number + ' dihapus.'); }
+      if (mode === 'local') { saveLocal(); }
+      render(); closeDialog(delDlg);
+    }).catch(function (e) {
+      say('Gagal menghapus: ' + (e && e.message ? e.message : e));
+      closeDialog(delDlg);
+    });
   });
-  $('btn-reset').addEventListener('click', function () { rooms = copy(SEED); save(); render(); say('Data contoh dikembalikan.'); });
+  if ($('btn-reset')) {
+    $('btn-reset').addEventListener('click', function () { rooms = copy(SEED); saveLocal(); render(); say('Data contoh dikembalikan.'); });
+  }
 
+  // Inisialisasi: tentukan mode data dari sesi Supabase, lalu render.
+  try {
+    session = await getSession();
+    mode = session ? 'db' : 'local';
+  } catch (e) { mode = 'local'; }
+  if (mode === 'db') {
+    say('Mode database: perubahan tersimpan di Supabase.');
+    if ($('btn-reset')) { $('btn-reset').hidden = true; }
+  } else {
+    say('Mode prototipe: data tersimpan di browser (login untuk menyimpan ke database).');
+  }
+  rooms = await load();
   render();
 })();
