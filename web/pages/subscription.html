@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#FFFFFF"><title>Subscription | StaySync</title>
+<meta name="theme-color" content="#FFFFFF"><title>Aktivasi &amp; Paket Sekali Bayar | StaySync</title>
 <link rel="stylesheet" href="../css/reset.css">
 <link rel="stylesheet" href="../css/variables.css">
 <link rel="stylesheet" href="../css/typography.css">
@@ -15,11 +15,11 @@
     <aside class="sidebar" data-layout-sidebar></aside>
 <div class="app__body"><header class="topbar" data-layout-topbar></header>
 <main class="main" id="konten"><div class="container">
-<div class="page-header"><div><h1>Langganan</h1><p>Kelola paket langganan, pemakaian, dan riwayat tagihan Anda.</p></div><button class="btn btn--primary" type="button" id="btn-add">Tambah Tagihan</button></div>
+<div class="page-header"><div><h1>Aktivasi &amp; Paket (One-Time Payment)</h1><p>Aktivasi lisensi sistem dan layanan tambahan berbasis sekali bayar, tanpa tagihan berulang.</p></div><button class="btn btn--primary" type="button" id="btn-add">Buat Tagihan Manual</button></div>
 <p class="text-muted" id="sub-msg" role="status" aria-live="polite"></p>
 <div class="plans" id="plans-grid"></div>
-<section class="card"><h2 id="usage-title">Pemakaian paket</h2><ul class="list" style="margin-top:12px"><li><span style="min-width:90px">Kamar</span><div class="bar" style="flex:1"><span style="width:60%"></span></div><strong id="usage-rooms">9 / 15</strong></li><li><span style="min-width:90px">Properti</span><div class="bar" style="flex:1"><span style="width:100%"></span></div><strong id="usage-props">1 / 1</strong></li><li><span style="min-width:90px">Pengguna</span><div class="bar" style="flex:1"><span style="width:100%"></span></div><strong id="usage-users">3 / 3</strong></li></ul></section>
-<div class="table-wrap" id="inv-table-wrap"><table class="table"><caption class="text-muted" style="text-align:left;padding:8px 16px">Riwayat tagihan</caption><thead><tr><th scope="col">Periode</th><th scope="col">Paket</th><th scope="col">Jumlah</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead><tbody id="inv-rows"></tbody></table></div>
+<section class="card"><h2 id="usage-title">Status lisensi aktif</h2><ul class="list" style="margin-top:12px"><li><span style="min-width:120px">Paket aktif</span><strong id="usage-rooms">Aktivasi Sistem Dasar</strong></li><li><span style="min-width:120px">Jenis tagihan</span><strong id="usage-props">Sekali Bayar (One-Time)</strong></li><li><span style="min-width:120px">Total tagihan lunas</span><strong id="usage-users">1</strong></li></ul></section>
+<div class="table-wrap" id="inv-table-wrap"><table class="table"><caption class="text-muted" style="text-align:left;padding:8px 16px">Riwayat tagihan sekali bayar</caption><thead><tr><th scope="col">Kode</th><th scope="col">Paket / Layanan</th><th scope="col">Metode</th><th scope="col">Jumlah</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead><tbody id="inv-rows"></tbody></table></div>
 <div class="empty" id="inv-empty" hidden><p>Belum ada riwayat tagihan.</p></div>
 <div><button class="btn" type="button" id="btn-reset">Kembalikan data contoh</button></div>
-</div></main></div></div><script src="../js/crud-kit.js"></script><script src="../js/subscription.js"></script></body></html>
+</div></main></div></div><script src="../js/crud-kit.js"></script><script type="module" src="../js/subscription.js"></script></body></html>

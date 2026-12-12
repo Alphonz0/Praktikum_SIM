@@ -11,8 +11,15 @@
      ------------------------------------------------------------------------ */
   var THEME_KEY = 'staysync.theme';
   var SIDEBAR_KEY = 'staysync.sidebar-collapsed';
+  var DEMO_KEY = 'staysync.auth.demo.v1';
   var root = document.documentElement;
+  var scriptEl = document.currentScript;
+  var isLoginPage = /\/login\.html$/i.test(window.location.pathname);
   var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  if (!isLoginPage) {
+    root.setAttribute('data-auth-pending', '1');
+  }
 
   function read(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -94,41 +101,46 @@
      ------------------------------------------------------------------------ */
   var NAV = [
     {
-      title: 'Operasional Harian',
+      title: 'Menu Utama',
       items: [
         { label: 'Dashboard', file: 'index.html', icon: 'grid' },
         { label: 'Reservasi', file: 'reservations.html', icon: 'clipboard' },
         { label: 'Kalender', file: 'calendar.html', icon: 'calendar' },
         { label: 'Kelola Kamar', file: 'rooms.html', icon: 'bed' },
-        { label: 'Housekeeping', file: 'housekeeping.html', icon: 'sparkles' }
-      ]
-    },
-    {
-      title: 'Distribusi & Penjualan',
-      items: [
         { label: 'Saluran OTA', file: 'channels.html', icon: 'globe' },
-        { label: 'Integrasi iCal', file: 'ical-sync.html', icon: 'link' },
-        { label: 'Direct Booking', file: 'direct-booking.html', icon: 'link' },
-        { label: 'Marketing', file: 'marketing.html', icon: 'megaphone' }
+        { label: 'Integrasi iCal', file: 'ical-sync.html', icon: 'link' }
       ]
     },
     {
-      title: 'Tamu & Keuangan',
+      title: 'Komunikasi',
       items: [
         { label: 'Unified Inbox', file: 'inbox.html', icon: 'message' },
         { label: 'Guest CRM', file: 'guest-crm.html', icon: 'users' },
-        { label: 'Guest Experience', file: 'guest-experience.html', icon: 'smile' },
-        { label: 'Payment Center', file: 'payments.html', icon: 'credit-card' },
-        { label: 'Finance', file: 'finance.html', icon: 'wallet' },
-        { label: 'Laporan', file: 'reports.html', icon: 'file-text' }
+        { label: 'Guest Experience', file: 'guest-experience.html', icon: 'smile' }
       ]
     },
     {
-      title: 'Sistem',
+      title: 'Operasional Bisnis',
       items: [
-        { label: 'Team Management', file: 'team.html', icon: 'user-plus' },
+        { label: 'Payment Center', file: 'payments.html', icon: 'credit-card' },
+        { label: 'Direct Booking', file: 'direct-booking.html', icon: 'link' },
+        { label: 'Housekeeping', file: 'housekeeping.html', icon: 'sparkles' },
+        { label: 'Team Management', file: 'team.html', icon: 'user-plus' }
+      ]
+    },
+    {
+      title: 'Pertumbuhan',
+      items: [
+        { label: 'Marketing', file: 'marketing.html', icon: 'megaphone' },
         { label: 'AI Assistant', file: 'ai-assistant.html', icon: 'cpu' },
-        { label: 'Business Insights', file: 'insights.html', icon: 'bar-chart' },
+        { label: 'Business Insights', file: 'insights.html', icon: 'bar-chart' }
+      ]
+    },
+    {
+      title: 'Manajemen',
+      items: [
+        { label: 'Finance', file: 'finance.html', icon: 'wallet' },
+        { label: 'Laporan', file: 'reports.html', icon: 'file-text' },
         { label: 'Pengaturan', file: 'settings.html', icon: 'settings' },
         { label: 'Subscription', file: 'subscription.html', icon: 'crown' }
       ]
@@ -189,8 +201,8 @@
       '<div class="sidebar__foot">' +
         '<div class="plan-card">' +
           '<div class="plan-card__top">' +
-            '<a class="avatar avatar--sm avatar--brand" href="' + base + 'pages/subscription.html" aria-label="Kelola Paket Starter">PJ</a>' +
-            '<span class="plan-card__meta"><strong>Pak Joko</strong><small>Paket Starter</small></span>' +
+            '<a class="avatar avatar--sm avatar--brand" href="' + base + 'pages/subscription.html" aria-label="Kelola Paket Starter" data-auth-avatar>PJ</a>' +
+            '<span class="plan-card__meta"><strong data-auth-name>Pak Joko</strong><small data-auth-plan>Paket Starter</small></span>' +
           '</div>' +
           '<a class="btn btn--soft btn--sm" href="' + base + 'pages/subscription.html">Kelola Paket</a>' +
         '</div>' +
@@ -220,10 +232,9 @@
         '</form>' +
       '</div>' +
       '<div class="topbar__right">' +
-        '<span class="badge badge--warning" id="auth-mode-badge" hidden>Mode demo</span>' +
         '<a class="property-pill" href="' + base + 'pages/settings.html" aria-label="Properti aktif: Villa Asri Ungaran. Ubah di Pengaturan">' +
           '<span class="status status--ok" aria-hidden="true"></span>' +
-          '<strong>Villa Asri Ungaran</strong>' + icon('chevron-down') +
+          '<strong data-auth-property>Villa Asri Ungaran</strong>' + icon('chevron-down') +
         '</a>' +
         '<button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Aktifkan mode gelap" title="Mode gelap">' +
           '<span class="theme-icon theme-icon--sun">' + icon('sun') + '</span>' +
@@ -241,333 +252,26 @@
         '</div>' +
         '<span class="topbar__divider" aria-hidden="true"></span>' +
         '<div class="menu" data-menu>' +
-          '<button class="account" type="button" data-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="Menu akun Pak Joko">' +
-            '<span class="avatar avatar--sm avatar--brand" aria-hidden="true">PJ</span>' +
-            '<span class="account__meta"><strong>Pak Joko</strong><small id="account-email">Pemilik</small></span>' +
+          '<button class="account" type="button" data-menu-trigger aria-haspopup="true" aria-expanded="false" aria-label="Menu akun" data-auth-account-btn>' +
+            '<span class="avatar avatar--sm avatar--brand" aria-hidden="true" data-auth-avatar>PJ</span>' +
+            '<span class="account__meta"><strong data-auth-name>Pak Joko</strong><small data-auth-role>Pemilik</small></span>' +
             icon('chevron-down', 'account__chevron') +
           '</button>' +
           '<div class="menu__panel" role="menu" aria-label="Akun">' +
-            '<div class="menu__label"><span>Pak Joko</span><span class="badge badge--success">Starter</span></div>' +
+            '<div class="menu__label"><span data-auth-name>Pak Joko</span><span class="badge badge--success" data-auth-badge>Aktif</span></div>' +
+            '<div class="menu__sub" data-auth-email hidden></div>' +
             '<div class="menu__sep"></div>' +
             '<a class="menu__item" role="menuitem" href="' + base + 'pages/settings.html">' + icon('user') + 'Profil</a>' +
             '<a class="menu__item" role="menuitem" href="' + base + 'pages/settings.html">' + icon('settings') + 'Pengaturan</a>' +
             '<a class="menu__item" role="menuitem" href="' + base + 'pages/subscription.html">' + icon('crown') + 'Kelola Paket</a>' +
             '<div class="menu__sep"></div>' +
-            '<a class="menu__item menu__item--danger" role="menuitem" href="' + base + 'login.html" data-logout>' + icon('logout') + 'Keluar</a>' +
+            '<button class="menu__item menu__item--danger" type="button" role="menuitem" data-auth-logout>' + icon('logout') + 'Keluar</button>' +
           '</div>' +
         '</div>' +
       '</div>';
   }
 
-  /* ------------------------------------------------------------------------
-     Pencarian global (⌘K / Ctrl+K) — halaman + data CRUD dari penyimpanan
-     ------------------------------------------------------------------------ */
-  var baseRoot = '';
-  var cmdkOverlay = null;
-  var cmdkInput = null;
-  var cmdkList = null;
-  var cmdkItems = [];
-  var cmdkActive = -1;
-
-  function cmdkCollect(base) {
-    var hasil = [];
-    NAV.forEach(function (group) {
-      group.items.forEach(function (item) {
-        hasil.push({
-          group: 'Halaman',
-          label: item.label,
-          sub: group.title,
-          href: base + (item.file === 'index.html' ? 'index.html' : 'pages/' + item.file)
-        });
-      });
-    });
-    function baca(key, peta) {
-      try {
-        var raw = window.localStorage.getItem(key);
-        if (!raw) return;
-        var data = JSON.parse(raw);
-        if (Array.isArray(data)) data.forEach(peta);
-      } catch (e) { /* penyimpanan tidak tersedia */ }
-    }
-    baca('staysync.reservations.v1', function (r) {
-      hasil.push({ group: 'Reservasi', label: String(r.guest || ''), sub: r.roomType + ' \u00b7 ' + r.checkIn, href: base + 'pages/reservations.html' });
-    });
-    baca('staysync.rooms.v1', function (r) {
-      hasil.push({ group: 'Kamar', label: 'Kamar ' + r.number, sub: r.type, href: base + 'pages/rooms.html' });
-    });
-    baca('staysync.channels.v1', function (r) {
-      hasil.push({ group: 'Saluran OTA', label: r.name, sub: r.status, href: base + 'pages/channels.html' });
-    });
-    return hasil;
-  }
-
-  function cmdkRender(query) {
-    if (!cmdkList) return;
-    var q = (query || '').trim().toLowerCase();
-    var semua = cmdkCollect(baseRoot);
-    cmdkItems = semua.filter(function (x) {
-      if (!q) return x.group === 'Halaman';
-      return (x.label + ' ' + x.sub).toLowerCase().indexOf(q) > -1;
-    }).slice(0, 12);
-    cmdkActive = cmdkItems.length ? 0 : -1;
-
-    cmdkList.textContent = '';
-    var grupTerakhir = null;
-    cmdkItems.forEach(function (x, i) {
-      if (x.group !== grupTerakhir) {
-        grupTerakhir = x.group;
-        var head = document.createElement('div');
-        head.className = 'cmdk__group';
-        head.textContent = x.group;
-        cmdkList.appendChild(head);
-      }
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'cmdk__item' + (i === cmdkActive ? ' is-active' : '');
-      btn.setAttribute('role', 'option');
-      btn.setAttribute('aria-selected', i === cmdkActive ? 'true' : 'false');
-      var strong = document.createElement('strong');
-      strong.textContent = x.label;
-      var span = document.createElement('span');
-      span.textContent = x.sub;
-      btn.appendChild(strong);
-      btn.appendChild(span);
-      btn.addEventListener('click', function () {
-        window.location.href = x.href;
-      });
-      cmdkList.appendChild(btn);
-    });
-
-    if (!cmdkItems.length) {
-      var kosong = document.createElement('div');
-      kosong.className = 'cmdk__empty';
-      kosong.textContent = 'Tidak ada hasil untuk "' + q + '".';
-      cmdkList.appendChild(kosong);
-    }
-  }
-
-  function cmdkOpen() {
-    if (!cmdkOverlay) return;
-    cmdkOverlay.hidden = false;
-    if (cmdkInput) {
-      cmdkInput.value = '';
-      cmdkRender('');
-      cmdkInput.focus();
-    }
-  }
-
-  function cmdkClose() {
-    if (!cmdkOverlay) return;
-    cmdkOverlay.hidden = true;
-  }
-
-  function setupCmdk(base) {
-    cmdkOverlay = document.createElement('div');
-    cmdkOverlay.className = 'cmdk';
-    cmdkOverlay.hidden = true;
-    var panel = document.createElement('div');
-    panel.className = 'cmdk__panel';
-    panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-modal', 'true');
-    panel.setAttribute('aria-label', 'Pencarian global');
-
-    var bar = document.createElement('div');
-    bar.className = 'cmdk__bar';
-    var iconWrap = document.createElement('span');
-    iconWrap.className = 'cmdk__icon';
-    iconWrap.innerHTML = icon('search');
-    cmdkInput = document.createElement('input');
-    cmdkInput.type = 'search';
-    cmdkInput.className = 'cmdk__input';
-    cmdkInput.placeholder = 'Cari halaman, reservasi, tamu, atau kamar\u2026';
-    cmdkInput.setAttribute('aria-label', 'Kata kunci pencarian');
-    cmdkInput.autocomplete = 'off';
-    var esc = document.createElement('kbd');
-    esc.textContent = 'Esc';
-    bar.appendChild(iconWrap);
-    bar.appendChild(cmdkInput);
-    bar.appendChild(esc);
-
-    cmdkList = document.createElement('div');
-    cmdkList.className = 'cmdk__list';
-    cmdkList.setAttribute('role', 'listbox');
-    cmdkList.setAttribute('aria-label', 'Hasil pencarian');
-
-    var foot = document.createElement('div');
-    foot.className = 'cmdk__foot';
-    foot.innerHTML = '<span>\u2191\u2193 berpindah</span><span>Enter membuka</span><span>Esc menutup</span>';
-
-    panel.appendChild(bar);
-    panel.appendChild(cmdkList);
-    panel.appendChild(foot);
-    cmdkOverlay.appendChild(panel);
-    document.body.appendChild(cmdkOverlay);
-
-    cmdkOverlay.addEventListener('click', function (e) {
-      if (e.target === cmdkOverlay) cmdkClose();
-    });
-    cmdkInput.addEventListener('input', function () { cmdkRender(cmdkInput.value); });
-
-    /* Klik/menyentuh kolom pencarian topbar membuka overlay */
-    var searchInput = document.querySelector('.search input');
-    if (searchInput) {
-      searchInput.addEventListener('focus', cmdkOpen);
-      searchInput.addEventListener('click', cmdkOpen);
-    }
-  }
-
-  function cmdkKeydown(event) {
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      if (!cmdkItems.length) return;
-      cmdkActive = event.key === 'ArrowDown'
-        ? (cmdkActive + 1) % cmdkItems.length
-        : (cmdkActive - 1 + cmdkItems.length) % cmdkItems.length;
-      cmdkList.querySelectorAll('.cmdk__item').forEach(function (b, i) {
-        b.classList.toggle('is-active', i === cmdkActive);
-        b.setAttribute('aria-selected', i === cmdkActive ? 'true' : 'false');
-        if (i === cmdkActive) b.scrollIntoView({ block: 'nearest' });
-      });
-      return;
-    }
-    if (event.key === 'Enter' && cmdkActive >= 0 && cmdkItems[cmdkActive]) {
-      window.location.href = cmdkItems[cmdkActive].href;
-      return;
-    }
-    if (event.key === 'Escape') cmdkClose();
-  }
-
-  /* ------------------------------------------------------------------------
-     Identitas properti & pemilik — dipakai di sidebar, topbar, akun, dan judul
-     ------------------------------------------------------------------------ */
-  var PROFILE_KEY = 'staysync.settings.v1';
-  var originalTitle = document.title;
-
-  function readProfile() {
-    if (window.StaySyncStore && window.StaySyncStore.loadProfile) {
-      return window.StaySyncStore.loadProfile();
-    }
-    var seed = { name: 'Villa Asri Ungaran', owner: 'Pak Joko' };
-    try {
-      var raw = window.localStorage.getItem(PROFILE_KEY);
-      var p = raw ? JSON.parse(raw) : null;
-      if (!p || typeof p !== 'object' || Array.isArray(p)) return seed;
-      return {
-        name: String(p.name || '').trim().slice(0, 120) || seed.name,
-        owner: String(p.owner || '').trim().slice(0, 80) || seed.owner
-      };
-    } catch (e) { return seed; }
-  }
-
-  function initials(name) {
-    return String(name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2)
-      .map(function (w) { return w.charAt(0).toUpperCase(); }).join('') || 'PJ';
-  }
-
-  function applyProfile() {
-    var p = readProfile();
-    document.querySelectorAll('.property-pill strong').forEach(function (el) { el.textContent = p.name; });
-    document.querySelectorAll('.property-pill').forEach(function (el) {
-      el.setAttribute('aria-label', 'Properti aktif: ' + p.name + '. Ubah di Pengaturan');
-    });
-    document.querySelectorAll('.plan-card__meta strong').forEach(function (el) { el.textContent = p.owner; });
-    document.querySelectorAll('.account__meta strong').forEach(function (el) { el.textContent = p.owner; });
-    document.querySelectorAll('.menu__label > span').forEach(function (el) { el.textContent = p.owner; });
-    document.querySelectorAll('button.account').forEach(function (el) {
-      el.setAttribute('aria-label', 'Menu akun ' + p.owner);
-    });
-    document.querySelectorAll('.plan-card .avatar, .account .avatar').forEach(function (el) {
-      el.textContent = initials(p.owner);
-    });
-    if (originalTitle.indexOf(' | StaySync') > -1) {
-      document.title = originalTitle.replace(' | StaySync', ' \u00b7 ' + p.name + ' | StaySync');
-    }
-  }
-
-  /* Status autentikasi di shell: admin, pengguna, atau mode demo. */
-  function applyAuthState(a, state) {
-    var demo = state.mode === 'demo';
-    var badge = document.getElementById('auth-mode-badge');
-    if (badge) badge.hidden = !demo;
-
-    var emailEl = document.getElementById('account-email');
-    if (emailEl) {
-      emailEl.textContent = demo ? 'Mode demo'
-        : (state.session && state.session.user ? state.session.user.email : 'Data lokal');
-    }
-
-    var label = document.querySelector('.menu__label .badge');
-    if (label && state.session && state.session.user) {
-      var admin = typeof a.isAdmin === 'function' && a.isAdmin(state.session.user.email);
-      label.textContent = admin ? 'Admin' : 'Pengguna';
-      label.className = 'badge badge--' + (admin ? 'success' : 'neutral');
-    }
-
-    var logout = document.querySelector('[data-logout]');
-    if (logout) {
-      logout.innerHTML = icon('logout') + (demo ? ' Keluar mode demo' : ' Keluar');
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     Inisialisasi
-     ------------------------------------------------------------------------ */
-  function init() {
-    var app = document.querySelector('.app');
-    if (!app) return;
-
-    var base = inPagesFolder() ? '../' : '';
-    baseRoot = base;
-    var active = currentFile();
-    var sidebarMount = app.querySelector('[data-layout-sidebar]');
-    var topbarMount = app.querySelector('[data-layout-topbar]');
-
-    if (sidebarMount) {
-      sidebarMount.innerHTML = buildSidebar(base, active);
-    }
-    if (topbarMount) {
-      topbarMount.innerHTML = buildTopbar(base);
-    }
-
-    /* Identitas properti/pemilik + pembaruan langsung saat Pengaturan disimpan */
-    applyProfile();
-    window.addEventListener('staysync:changed', function (e) {
-      if (e && e.detail && e.detail.key === PROFILE_KEY) applyProfile();
-    });
-
-    /* Autentikasi: mode demo eksplisit atau sesi Supabase, jika tidak → login. */
-    import('./auth.js').then(function (a) {
-      return a.requireAuth(base).then(function (state) {
-        if (state.mode === 'redirect') return;
-        applyAuthState(a, state);
-        var logout = document.querySelector('[data-logout]');
-        if (logout) {
-          logout.addEventListener('click', async function (ev) {
-            ev.preventDefault();
-            await a.signOut();
-            window.location.href = base + 'login.html';
-          });
-        }
-        if (typeof a.onAuthChange === 'function') {
-          a.onAuthChange(function (event) {
-            if (event === 'SIGNED_OUT') window.location.href = base + 'login.html';
-          });
-        }
-      });
-    }).catch(function () {
-      /* Modul auth gagal dimuat = jangan pernah membuka data tanpa proteksi.
-         Mode demo eksplisit tetap diizinkan (data lokal, bukan produksi). */
-      var demo = false;
-      try { demo = window.localStorage.getItem('staysync.demo') === '1'; } catch (e) { /* abaikan */ }
-      if (!demo) window.location.replace(base + 'login.html');
-    });
-
-    /* Ikon inline untuk konten halaman: <span data-icon="nama"></span> */
-    document.querySelectorAll('[data-icon]').forEach(function (el) {
-      el.innerHTML = icon(el.getAttribute('data-icon'));
-    });
-
-    /* Tema */
+  function setupTheme() {
     applyTheme(root.getAttribute('data-theme') || theme);
 
     var themeToggle = document.querySelector('[data-theme-toggle]');
@@ -579,7 +283,6 @@
       });
     }
 
-    /* Ikuti perubahan sistem bila pengguna belum memilih */
     if (window.matchMedia) {
       var mq = window.matchMedia('(prefers-color-scheme: dark)');
       var onSystemTheme = function (event) {
@@ -590,6 +293,206 @@
       };
       if (mq.addEventListener) mq.addEventListener('change', onSystemTheme);
       else if (mq.addListener) mq.addListener(onSystemTheme);
+    }
+  }
+
+  function readDemoFallback() {
+    try {
+      var raw = read(DEMO_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && (parsed.mode === 'demo' || parsed.mode === 'local') && parsed.user ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function applySessionUser(session) {
+    if (!session || !session.user) return;
+    var u = session.user;
+    var isDemo = session.mode === 'demo';
+    var isLocal = session.mode === 'local';
+    document.querySelectorAll('[data-auth-name]').forEach(function (el) {
+      el.textContent = u.name || 'Pengguna';
+    });
+    document.querySelectorAll('[data-auth-avatar]').forEach(function (el) {
+      el.textContent = u.initials || 'SS';
+    });
+    document.querySelectorAll('[data-auth-role]').forEach(function (el) {
+      el.textContent = u.role || 'Pemilik';
+    });
+    document.querySelectorAll('[data-auth-property]').forEach(function (el) {
+      el.textContent = u.propertyName || 'Villa Asri Ungaran';
+    });
+    document.querySelectorAll('[data-auth-plan]').forEach(function (el) {
+      el.textContent = isDemo ? 'Mode Demo · Starter' : (isLocal ? 'Akun Lokal · Starter' : 'Paket Starter');
+    });
+    document.querySelectorAll('[data-auth-email]').forEach(function (el) {
+      el.textContent = u.email || '';
+      el.hidden = !u.email;
+    });
+    document.querySelectorAll('[data-auth-badge]').forEach(function (el) {
+      el.textContent = isDemo ? 'Mode Demo' : (isLocal ? 'Akun Lokal' : 'Aktif');
+      el.className = 'badge ' + (isDemo ? 'badge--warning' : (isLocal ? 'badge--info' : 'badge--success'));
+    });
+    var accBtn = document.querySelector('[data-auth-account-btn]');
+    if (accBtn) {
+      accBtn.setAttribute('aria-label', 'Menu akun ' + (u.name || 'Pengguna'));
+    }
+  }
+
+  function buildLoginRedirect(base, reason) {
+    var target = (inPagesFolder() ? 'pages/' : '') + currentFile() + (window.location.search || '');
+    return base + 'login.html?reason=' + encodeURIComponent(reason) + '&next=' + encodeURIComponent(target);
+  }
+
+  function applyRbacGuard(base, role) {
+    var opsUrl = (scriptEl && scriptEl.src)
+      ? new URL('ops-store.js', scriptEl.src).href
+      : base + 'js/ops-store.js';
+
+    import(opsUrl).then(function (ops) {
+      var activeRole = ops.normalizeRole(read(ops.KEYS.ACTIVE_ROLE) || role || 'admin');
+      document.querySelectorAll('[data-auth-role]').forEach(function (el) {
+        el.textContent = ops.ROLE_LABELS[activeRole] || activeRole;
+      });
+
+      document.querySelectorAll('.sidebar .nav__link').forEach(function (a) {
+        var href = a.getAttribute('href') || '';
+        var file = href.split('/').pop().split('?')[0];
+        if (file && !ops.canAccessModule(activeRole, file)) {
+          var li = a.closest('li');
+          if (li) li.hidden = true;
+        }
+      });
+
+      var cur = currentFile();
+      if (!ops.canAccessModule(activeRole, cur)) {
+        var main = document.querySelector('main.main .container') || document.querySelector('main.main');
+        if (main) {
+          main.textContent = '';
+          var box = document.createElement('section');
+          box.className = 'card stack';
+          var h1 = document.createElement('h1');
+          h1.textContent = 'Akses Dibatasi (RBAC)';
+          var p = document.createElement('p');
+          p.className = 'text-muted';
+          p.textContent = 'Peran aktif Anda (' + (ops.ROLE_LABELS[activeRole] || activeRole) + ') tidak memiliki izin untuk membuka halaman ini.';
+          var back = document.createElement('a');
+          back.className = 'btn btn--primary';
+          back.href = base + 'index.html';
+          back.textContent = 'Kembali ke Dashboard';
+          back.style.justifySelf = 'start';
+          box.appendChild(h1);
+          box.appendChild(p);
+          box.appendChild(back);
+          main.appendChild(box);
+        }
+      }
+    }).catch(function () { /* abaikan bila modul gagal dimuat */ });
+  }
+
+  function setupAuth(base) {
+    var authUrl = (scriptEl && scriptEl.src)
+      ? new URL('auth.js', scriptEl.src).href
+      : base + 'js/auth.js';
+
+    function reveal(session) {
+      applySessionUser(session);
+      applyRbacGuard(base, session && session.user && session.user.role);
+      root.removeAttribute('data-auth-pending');
+    }
+
+    function wireLogout(signOutFn) {
+      document.querySelectorAll('[data-auth-logout]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btn.disabled = true;
+          Promise.resolve(signOutFn()).finally(function () {
+            window.location.replace(base + 'login.html?reason=logged-out');
+          });
+        });
+      });
+    }
+
+    import(authUrl).then(function (auth) {
+      auth.getActiveSession().then(function (session) {
+        if (!session.authenticated) {
+          window.location.replace(buildLoginRedirect(base, 'auth-required'));
+          return;
+        }
+        reveal(session);
+        wireLogout(auth.signOut);
+        auth.subscribeAuthChange(function (event) {
+          if (event === 'SIGNED_OUT') {
+            auth.getActiveSession().then(function (latest) {
+              if (!latest.authenticated) {
+                window.location.replace(buildLoginRedirect(base, 'logged-out'));
+              }
+            });
+          }
+        });
+      }).catch(function () {
+        var demo = readDemoFallback();
+        if (!demo) {
+          window.location.replace(buildLoginRedirect(base, 'auth-required'));
+          return;
+        }
+        reveal(demo);
+        wireLogout(function () {
+          try { window.localStorage.removeItem(DEMO_KEY); } catch (e) { /* abaikan */ }
+        });
+      });
+    }).catch(function () {
+      var demo = readDemoFallback();
+      if (!demo) {
+        window.location.replace(buildLoginRedirect(base, 'auth-required'));
+        return;
+      }
+      reveal(demo);
+      wireLogout(function () {
+        try { window.localStorage.removeItem(DEMO_KEY); } catch (e) { /* abaikan */ }
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Inisialisasi
+     ------------------------------------------------------------------------ */
+  function init() {
+    setupTheme();
+
+    var app = document.querySelector('.app');
+    if (!app) return;
+
+    var base = inPagesFolder() ? '../' : '';
+    var active = currentFile();
+    var sidebarMount = app.querySelector('[data-layout-sidebar]');
+    var topbarMount = app.querySelector('[data-layout-topbar]');
+
+    if (sidebarMount) {
+      sidebarMount.innerHTML = buildSidebar(base, active);
+    }
+    if (topbarMount) {
+      topbarMount.innerHTML = buildTopbar(base);
+    }
+
+    setupAuth(base);
+
+    /* Ikon inline untuk konten halaman: <span data-icon="nama"></span> */
+    document.querySelectorAll('[data-icon]').forEach(function (el) {
+      el.innerHTML = icon(el.getAttribute('data-icon'));
+    });
+
+    /* Terapkan ulang status tombol tema setelah topbar terpasang */
+    applyTheme(root.getAttribute('data-theme') || theme);
+
+    var topbarThemeToggle = app.querySelector('[data-theme-toggle]');
+    if (topbarThemeToggle) {
+      topbarThemeToggle.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        write(THEME_KEY, next);
+        applyTheme(next);
+      });
     }
 
     /* Drawer mobile */
@@ -702,15 +605,6 @@
         event.stopPropagation();
         return;
       }
-      var panelItem = event.target.closest('.menu__panel .menu__item');
-      if (panelItem) {
-        /* Panel bisa berupa portal di <body> — cari menu pemiliknya. */
-        document.querySelectorAll('.menu.is-open').forEach(function (menu) {
-          var panel = menu._panel;
-          if (panel && panel.contains(panelItem)) closeMenu(menu);
-        });
-        return;
-      }
       if (event.target.closest('.menu__panel')) return;
       closeMenus(null);
     });
@@ -724,20 +618,17 @@
         if (drawerOpen()) setDrawer(false);
       }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        if (cmdkOverlay && !cmdkOverlay.hidden) cmdkClose();
-        else cmdkOpen();
+        var input = document.querySelector('.search input');
+        if (input) {
+          event.preventDefault();
+          input.focus();
+          input.select();
+        }
       }
     });
 
     window.addEventListener('resize', function () {
       if (window.innerWidth >= 1024 && drawerOpen()) setDrawer(false);
-    });
-
-    /* Pencarian global (⌘K) */
-    setupCmdk(base);
-    document.addEventListener('keydown', function (event) {
-      if (cmdkOverlay && !cmdkOverlay.hidden) cmdkKeydown(event);
     });
   }
 

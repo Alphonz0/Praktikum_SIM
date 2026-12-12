@@ -1,108 +1,151 @@
-(function () {
-  'use strict';
-  var C = window.StaySyncCrud;
-  var $ = C.$;
+import {
+  KEYS,
+  ONE_TIME_PACKAGES,
+  createOneTimeOrder,
+  confirmOneTimeOrder,
+  readList,
+  writeList,
+} from './ops-store.js';
 
-  var PLAN_KEY = 'staysync.plan.v1';
-  var INV_KEY = 'staysync.invoices.v1';
+const C = window.StaySyncCrud;
+const $ = C.$;
 
-  var PLANS = [
-    { id: 'FREE', name: 'FREE', price: 0, rooms: 5, props: 1, users: 1 },
-    { id: 'STARTER', name: 'STARTER', price: 49000, rooms: 15, props: 1, users: 3 },
-    { id: 'GROWTH', name: 'GROWTH', price: 99000, rooms: 30, props: 2, users: 6 },
-    { id: 'BUSINESS', name: 'BUSINESS', price: 199000, rooms: 60, props: 5, users: 15 }
-  ];
+const STATUS_LABEL = { pending: 'Menunggu Bayar', paid: 'Lunas', active: 'Aktif / Lunas', cancelled: 'Dibatalkan' };
+const BADGE = { pending: 'warning', paid: 'success', active: 'success', cancelled: 'neutral' };
 
-  var SEED_INV = [
-    { id: 'iv1', period: 'Nov 2026', plan: 'Starter', amount: 49000, status: 'Lunas' },
-    { id: 'iv2', period: 'Okt 2026', plan: 'Starter', amount: 49000, status: 'Lunas' }
-  ];
+const SEED_ORDERS = [
+  {
+    id: 'otp1',
+    orderCode: 'OTP-2026-001',
+    packageCode: 'ACTIVATION_BASIC',
+    packageName: 'Aktivasi Sistem Dasar',
+    amount: 299000,
+    method: 'QRIS',
+    status: 'active',
+    createdAt: '2026-11-20T08:00:00.000Z',
+    paidAt: '2026-11-20T08:05:00.000Z',
+  },
+];
 
-  var activePlan = C.loadObject(PLAN_KEY, { id: 'STARTER' }).id;
-
-  function renderPlans() {
-    var wrap = $('plans-grid');
-    wrap.textContent = '';
-    var current = PLANS.filter(function (p) { return p.id === activePlan; })[0] || PLANS[1];
-
-    PLANS.forEach(function (p) {
-      var isCurr = p.id === current.id;
-      var card = C.el('article', 'card plan' + (isCurr ? ' plan--current' : ''));
-      card.appendChild(C.el('h2', '', p.name));
-      var price = C.el('div', 'plan__price', C.rupiah(p.price) + ' /bulan');
-      card.appendChild(price);
-      var ul = document.createElement('ul');
-      ul.appendChild(C.el('li', '', p.rooms + ' kamar'));
-      ul.appendChild(C.el('li', '', p.props + ' properti'));
-      ul.appendChild(C.el('li', '', p.users + ' pengguna'));
-      card.appendChild(ul);
-      if (isCurr) {
-        card.appendChild(C.el('span', 'badge badge--info', 'Paket Anda'));
-      } else {
-        var btn = C.el('button', 'btn btn--primary', 'Pilih paket');
-        btn.type = 'button';
-        btn.addEventListener('click', function () {
-          activePlan = p.id;
-          C.save(PLAN_KEY, { id: p.id });
-          renderPlans();
-          $('sub-msg').textContent = 'Paket langganan diubah ke ' + p.name + '.';
-        });
-        card.appendChild(btn);
-      }
-      wrap.appendChild(card);
-    });
-
-    $('usage-title').textContent = 'Pemakaian paket ' + current.name;
-    $('usage-rooms').textContent = '9 / ' + current.rooms;
-    $('usage-props').textContent = '1 / ' + current.props;
-    $('usage-users').textContent = '3 / ' + current.users;
+function ensureSeed() {
+  const list = readList(KEYS.ONE_TIME_ORDERS, []);
+  if (!list.length) {
+    writeList(KEYS.ONE_TIME_ORDERS, SEED_ORDERS);
+    return SEED_ORDERS.map((x) => ({ ...x }));
   }
+  return list;
+}
 
-  C.createTableCrud({
-    key: INV_KEY,
-    seed: SEED_INV,
-    idPrefix: 'iv',
-    tbodyId: 'inv-rows',
-    emptyId: 'inv-empty',
-    wrapId: 'inv-table-wrap',
-    msgId: 'sub-msg',
-    addBtnId: 'btn-add',
-    resetBtnId: 'btn-reset',
-    addTitle: 'Tambah Catatan Tagihan',
-    editTitle: 'Ubah Tagihan',
-    delTitle: 'Hapus Tagihan',
-    fields: [
-      { id: 'ivf-period', key: 'period', label: 'Periode', type: 'text', maxlength: 30, placeholder: 'Misal: Des 2026' },
-      { id: 'ivf-plan', key: 'plan', label: 'Paket', type: 'select', options: ['Free', 'Starter', 'Growth', 'Business'] },
-      { id: 'ivf-amt', key: 'amount', label: 'Jumlah (Rp)', type: 'number', min: 0, step: 1000, defaultValue: 49000 },
-      { id: 'ivf-status', key: 'status', label: 'Status', type: 'select', options: ['Lunas', 'Menunggu', 'Gagal'] }
-    ],
-    validate: function (v) {
-      if (!(v.period || '').trim()) { return { e: 'Periode wajib diisi.', f: 'ivf-period' }; }
-      var amt = Number(v.amount);
-      if (isNaN(amt) || amt < 0) { return { e: 'Jumlah tidak valid.', f: 'ivf-amt' }; }
-      return { ok: { period: v.period.trim(), plan: v.plan, amount: amt, status: v.status } };
-    },
-    renderRow: function (r, h) {
-      var badge = r.status === 'Lunas' ? 'success' : (r.status === 'Menunggu' ? 'warning' : 'danger');
-      var tr = document.createElement('tr');
-      h.cell(tr, r.period);
-      h.cell(tr, r.plan);
-      h.cell(tr, h.rupiah(r.amount));
-      h.badgeCell(tr, r.status, badge);
-      h.actionCell(tr, r.id);
-      return tr;
-    },
-    deleteConfirm: function (r) {
-      return 'Hapus tagihan periode ' + r.period + '?';
+function renderPackages() {
+  const wrap = $('plans-grid');
+  if (!wrap) return;
+  wrap.textContent = '';
+  const orders = ensureSeed();
+  const activeCodes = new Set(orders.filter((o) => o.status === 'active' || o.status === 'paid').map((o) => o.packageCode));
+
+  ONE_TIME_PACKAGES.forEach((pkg) => {
+    const isActive = activeCodes.has(pkg.code);
+    const card = C.el('article', `card plan${isActive ? ' plan--current' : ''}`);
+    card.appendChild(C.el('h2', '', pkg.name));
+    card.appendChild(C.el('div', 'plan__price', `${C.rupiah(pkg.price)} (sekali bayar)`));
+    const desc = C.el('p', 'text-muted', pkg.summary);
+    desc.style.fontSize = '.8125rem';
+    card.appendChild(desc);
+
+    if (isActive) {
+      card.appendChild(C.el('span', 'badge badge--success', 'Aktif / Lunas'));
+    } else {
+      const btn = C.el('button', 'btn btn--primary', 'Buat Tagihan');
+      btn.type = 'button';
+      btn.addEventListener('click', () => {
+        const res = createOneTimeOrder({ packageCode: pkg.code, method: 'QRIS' });
+        if (res.ok) {
+          $('sub-msg').textContent = `Tagihan ${res.order.orderCode} (${pkg.name}) dibuat. Klik "Konfirmasi Bayar" pada tabel di bawah.`;
+          renderAll();
+        }
+      });
+      card.appendChild(btn);
     }
+    wrap.appendChild(card);
   });
 
-  $('btn-reset').addEventListener('click', function () {
-    activePlan = 'STARTER';
-    C.save(PLAN_KEY, { id: activePlan });
-    renderPlans();
+  const activeList = orders.filter((o) => o.status === 'active' || o.status === 'paid');
+  $('usage-rooms').textContent = activeList.map((o) => o.packageName).join(', ') || 'Belum ada';
+  $('usage-props').textContent = 'Sekali Bayar (Tanpa Recurring)';
+  $('usage-users').textContent = String(activeList.length);
+}
+
+function renderOrders() {
+  const orders = ensureSeed();
+  const tbody = $('inv-rows');
+  const empty = $('inv-empty');
+  const wrap = $('inv-table-wrap');
+  tbody.textContent = '';
+
+  orders.forEach((o) => {
+    const tr = document.createElement('tr');
+    C.cell(tr, o.orderCode);
+    C.cell(tr, o.packageName);
+    C.cell(tr, o.method || 'QRIS');
+    C.cell(tr, C.rupiah(o.amount));
+    C.badgeCell(tr, STATUS_LABEL[o.status] || o.status, BADGE[o.status] || 'neutral');
+
+    const td = document.createElement('td');
+    const acts = C.el('div', 'row-actions');
+    if (o.status === 'pending') {
+      const confirmBtn = C.el('button', 'btn btn--sm btn--primary', 'Konfirmasi Bayar');
+      confirmBtn.type = 'button';
+      confirmBtn.addEventListener('click', () => {
+        confirmOneTimeOrder(o.id);
+        $('sub-msg').textContent = `Pembayaran ${o.orderCode} dikonfirmasi! Paket ${o.packageName} kini Aktif.`;
+        renderAll();
+      });
+      acts.appendChild(confirmBtn);
+    }
+    const delBtn = C.el('button', 'btn btn--sm btn--danger', 'Hapus');
+    delBtn.type = 'button';
+    delBtn.addEventListener('click', () => {
+      const next = readList(KEYS.ONE_TIME_ORDERS, []).filter((x) => x.id !== o.id);
+      writeList(KEYS.ONE_TIME_ORDERS, next);
+      renderAll();
+    });
+    acts.appendChild(delBtn);
+    td.appendChild(acts);
+    tr.appendChild(td);
+    tbody.appendChild(tr);
   });
 
-  renderPlans();
-})();
+  empty.hidden = orders.length > 0;
+  wrap.hidden = orders.length === 0;
+}
+
+function renderAll() {
+  renderPackages();
+  renderOrders();
+}
+
+$('btn-add').addEventListener('click', () => {
+  C.openFormModal({
+    title: 'Buat Tagihan Sekali Bayar',
+    fields: [
+      { id: 'of-pkg', key: 'packageCode', label: 'Paket / Layanan', type: 'select', options: ONE_TIME_PACKAGES.map((p) => ({ value: p.code, label: `${p.name} (${C.rupiah(p.price)})` })) },
+      { id: 'of-method', key: 'method', label: 'Metode pembayaran', type: 'select', options: ['QRIS', 'Virtual Account', 'Transfer Bank'] },
+    ],
+    validate: (v) => ({ ok: { packageCode: v.packageCode, method: v.method } }),
+    onSubmit: (v) => {
+      const res = createOneTimeOrder(v);
+      if (res.ok) {
+        $('sub-msg').textContent = `Tagihan ${res.order.orderCode} dibuat.`;
+        renderAll();
+      }
+    },
+  });
+});
+
+$('btn-reset').addEventListener('click', () => {
+  writeList(KEYS.ONE_TIME_ORDERS, SEED_ORDERS);
+  $('sub-msg').textContent = 'Data contoh tagihan sekali bayar dikembalikan.';
+  renderAll();
+});
+
+renderAll();
