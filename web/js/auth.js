@@ -55,7 +55,16 @@ export async function signIn(email, password) {
 export async function signOut() {
   exitDemo();
   if (!isConfigured()) return { ok: true };
-  try { await supabase.auth.signOut(); } catch (e) { /* tetap keluar di sisi klien */ }
+  try { await supabase.auth.signOut(); } catch (e) { /* lanjut pembersihan paksa */ }
+  /* Pembersihan paksa: bila permintaan logout ke server gagal (jaringan) atau
+     race supabase-js menyisakan sesi di penyimpanan, token tidak boleh tinggal —
+     kalau tidak, halaman login akan menganggap pengguna masih masuk. */
+  try {
+    const kunci = Object.keys(window.localStorage).filter(function (k) {
+      return k.indexOf('sb-') === 0 && k.indexOf('-auth-token') !== -1;
+    });
+    kunci.forEach(function (k) { window.localStorage.removeItem(k); });
+  } catch (e) { /* abaikan */ }
   return { ok: true };
 }
 

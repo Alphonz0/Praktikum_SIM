@@ -12,9 +12,21 @@ if (!configured) {
   btn.disabled = true;
 }
 
-/* Pengguna yang sudah masuk tidak perlu mengulang login. */
+/* Pengguna yang sudah masuk tidak perlu mengulang login — KECUALI mereka
+   baru saja logout (reason=logged-out): jangan pernah memantul kembali ke
+   dashboard pada kunjungan langsung setelah logout. */
+const params = new URLSearchParams(window.location.search);
+const dariLogout = params.get('reason') === 'logged-out';
+if (dariLogout) {
+  try {
+    const kunci = Object.keys(window.localStorage).filter(function (k) {
+      return k.indexOf('sb-') === 0 && k.indexOf('-auth-token') !== -1;
+    });
+    kunci.forEach(function (k) { window.localStorage.removeItem(k); });
+  } catch (e) { /* abaikan */ }
+}
 getSession().then((session) => {
-  if (session) window.location.replace('index.html');
+  if (session && !dariLogout) window.location.replace('index.html');
 });
 
 toggle.addEventListener('click', () => {

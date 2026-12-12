@@ -424,11 +424,16 @@
         wireLogout(auth.signOut);
         auth.subscribeAuthChange(function (event) {
           if (event === 'SIGNED_OUT') {
-            auth.getActiveSession().then(function (latest) {
-              if (!latest.authenticated) {
-                window.location.replace(buildLoginRedirect(base, 'logged-out'));
-              }
-            });
+            /* Jangan panggil getActiveSession langsung di dalam callback
+               onAuthStateChange — supabase-js bisa mengembalikan sesi lama
+               (race). Tunda satu tick agar pembersihan sesi selesai. */
+            setTimeout(function () {
+              auth.getActiveSession().then(function (latest) {
+                if (!latest.authenticated) {
+                  window.location.replace(buildLoginRedirect(base, 'logged-out'));
+                }
+              });
+            }, 0);
           }
         });
       }).catch(function () {
