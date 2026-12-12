@@ -350,14 +350,37 @@ renderLogs();
       const gabung = gabungDenganLokal(KEYS.HK_LOGS, remote[KEYS.HK_LOGS]);
       writeList(KEYS.HK_LOGS, gabung);
     }
+    if (remote[CHECK_KEY]) {
+      checks = gabungDenganLokal(CHECK_KEY, remote[CHECK_KEY]);
+      C.save(CHECK_KEY, checks);
+    }
+    if (remote[MAINT_KEY]) {
+      writeList(MAINT_KEY, gabungDenganLokal(MAINT_KEY, remote[MAINT_KEY]));
+    }
     setPersistHook((key) => {
       if (key !== KEYS.HK_TASKS && key !== KEYS.HK_LOGS) return;
       opsRemote.push(key, readList(key, [])).catch(() => {
         /* jaringan gagal: data tetap aman di localStorage, dicoba lagi nanti */
       });
     });
+    /* Checklist & maintenance ditulis lewat crud-kit (C.save) yang tidak
+       memakai hook ops-store — pantau event-nya langsung. */
+    let timerEkstra = null;
+    const dorongEkstra = (key) => {
+      clearTimeout(timerEkstra);
+      timerEkstra = setTimeout(function () {
+        opsRemote.push(key, readList(key, [])).catch(function () { /* tetap lokal */ });
+      }, 700);
+    };
+    window.addEventListener('staysync:changed', function (ev) {
+      if (!ev || !ev.detail) return;
+      if (ev.detail.key === CHECK_KEY || ev.detail.key === MAINT_KEY) {
+        dorongEkstra(ev.detail.key);
+      }
+    });
     renderRooms();
     renderKanban();
+    renderChecklist();
     renderLogs();
   } catch (e) {
     /* tetap mode lokal */

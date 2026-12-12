@@ -257,6 +257,22 @@ const OPS_MAPPERS = {
       };
     },
   },
+  'staysync.hk-checklist.v1': {
+    table: 'housekeeping_checklists',
+    fromDb: (r) => ({ id: String(r.id), text: r.task || '', done: !!r.done }),
+    toDb: (c) => ({ id: String(c.id), task: String(c.text || '').slice(0, 160), done: !!c.done }),
+  },
+  'staysync.hk-maintenance.v1': {
+    table: 'housekeeping_maintenance',
+    fromDb: (r) => ({
+      id: String(r.id), room: r.room_number || '', issue: r.issue || '',
+      staff: r.staff || '-', status: r.status || 'Menunggu', cost: Number(r.cost) || 0,
+    }),
+    toDb: (m) => ({
+      id: String(m.id), room_number: String(m.room || ''), issue: String(m.issue || '').slice(0, 160),
+      staff: m.staff || '-', status: m.status || 'Menunggu', cost: Number(m.cost) || 0,
+    }),
+  },
 };
 
 export const opsRemote = {

@@ -1,5 +1,12 @@
 # CHANGELOG — StaySync
 
+## 2026-12-12 (lanjutan 7) — Checklist & maintenance housekeeping persisten
+- chore(db): migrasi `0008_hk_extras.sql` — tabel `housekeeping_checklists` +
+  `housekeeping_maintenance` (id text, RLS owner_id)
+- feat(ops): mapping kedua kunci di `db.js`; wiring `housekeeping.js`
+  (pull & gabung saat login, dorong lewat event crud-kit)
+- test(e2e): checklist & maintenance lulus (RLS blokir anon; upsert/update/delete)
+
 ## 2026-12-12 (lanjutan 6) — Sinkronisasi tim ke Supabase
 - feat(ops): mapping `staysync.team.v1` → `staff_members` di `db.js` (status Aktif/Undangan/Nonaktif
   ↔ active/invited/inactive, last_active_at)
