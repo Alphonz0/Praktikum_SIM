@@ -5,11 +5,12 @@
  * Semua render memakai textContent/createElement (bukan innerHTML) agar
  * data dari feed eksternal tidak bisa menyuntikkan HTML.
  */
-import {
-  loadFeeds, updateFeed, removeFeed, addFeed, addManualFeed, saveFeeds,
+import { loadFeeds, updateFeed, removeFeed, addFeed, addManualFeed, saveFeeds,
   syncFeed, syncAll, loadLog, clearLog, summaryOf, buildExportIcs,
+  setPersistHook,
   CHANNELS, ROOM_TYPES, channelLabel,
 } from './ical-store.js';
+import { getSession, icalRemote } from './db.js';
 import { findConflicts, addDays, diffDays } from './ical.js';
 
 const $ = (id) => document.getElementById(id);
@@ -391,4 +392,30 @@ $('btn-example').addEventListener('click', () => {
 });
 
 renderSemua();
+
+/* ------------------------------ mode database ------------------------------ */
+/* Bila pengguna login Supabase: feed ditarik dari database saat lokal masih
+   kosong, lalu setiap perubahan feed diteruskan ke Supabase (hook persist).
+   Log sinkronisasi tetap lokal (riwayat sesi perangkat). */
+(async function initIcalRemote() {
+  try {
+    const sesi = await getSession();
+    if (!sesi) return;
+    const lokal = loadFeeds();
+    const remote = await icalRemote.pull();
+    if (lokal.length === 0 && remote.length > 0) {
+      saveFeeds(remote);
+      say(`${remote.length} feed dimuat dari Supabase.`);
+    }
+    setPersistHook(() => {
+      icalRemote.pushAll(loadFeeds()).catch(() => {
+        say('Perubahan feed belum tersimpan ke Supabase (jaringan).', 'error');
+      });
+    });
+    renderSemua();
+  } catch (e) {
+    /* gagal jaringan: tetap mode lokal, pesan status biar jujur */
+    say('Supabase tidak dapat dihubungi: ' + (e && e.message ? e.message : 'jaringan') + ' — memakai data lokal.', 'error');
+  }
+})();
 

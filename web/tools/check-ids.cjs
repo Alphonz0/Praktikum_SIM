@@ -21,6 +21,16 @@ const pasangan = [
 
 let gagal = 0;
 
+/**
+ * Id yang dibuat secara dinamis saat runtime oleh crud-kit (ensureFormModal /
+ * ensureDeleteModal), sehingga memang tidak ada di markup statis. Diperbolehkan
+ * bila file JS terkait memanggil ensureFormModal/ensureDeleteModal.
+ */
+const ID_DINAMIS_CRUD_KIT = [
+  'ccf-title', 'ccf-day', 'ccf-plat',
+  'cal-content-form', 'cal-content-err', 'cal-content-cancel',
+];
+
 pasangan.forEach(({ js, html, ids }) => {
   const kode = fs.readFileSync(path.join(process.cwd(), js), 'utf8');
   const markup = fs.readFileSync(path.join(process.cwd(), html), 'utf8');
@@ -37,9 +47,12 @@ pasangan.forEach(({ js, html, ids }) => {
 
   (ids || []).forEach((id) => dipakai.add(id));
 
+  const pakaiCrudKit = /ensureFormModal|ensureDeleteModal/.test(kode);
   const hilang = [];
   dipakai.forEach((id) => {
-    if (!new RegExp(`id="${id}"`).test(markup)) hilang.push(id);
+    if (new RegExp(`id="${id}"`).test(markup)) return;
+    if (pakaiCrudKit && ID_DINAMIS_CRUD_KIT.includes(id)) return;
+    hilang.push(id);
   });
 
   if (hilang.length) {

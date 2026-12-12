@@ -98,3 +98,78 @@ export const roomsApi = {
     if (error) throw new Error(error.message);
   },
 };
+
+/* ------------------------------------------------------------------ *
+ * Sinkronisasi feed iCal (tabel ical_feeds — id text, migrasi 0004).
+ * Model: localStorage tetap sumber kerja modul iCal; setiap penulisan
+ * diteruskan ke Supabase lewat hook persist (fire-and-forget). Saat init,
+ * bila lokal kosong, feed diambil dari database.
+ * ------------------------------------------------------------------ */
+
+function feedFromDb(r) {
+  return {
+    id: String(r.id),
+    name: r.name || '',
+    channel: r.channel || 'other',
+    roomType: r.room_type || 'Standard',
+    url: r.url || '',
+    manual: !!r.manual,
+    enabled: !!r.enabled,
+    blocks: Array.isArray(r.blocks) ? r.blocks : [],
+    eventCount: Number(r.event_count) || 0,
+    lastSync: r.last_sync || null,
+    lastStatus: r.last_status || 'never',
+    lastError: r.last_error || '',
+    createdAt: r.created_at || null,
+  };
+}
+
+function feedToDb(f) {
+  return {
+    id: String(f.id),
+    name: String(f.name || 'Feed').slice(0, 120),
+    channel: f.channel || 'other',
+    room_type: f.roomType || 'Standard',
+    url: f.url || null,
+    manual: !!f.manual,
+    enabled: !!f.enabled,
+    blocks: Array.isArray(f.blocks) ? f.blocks : [],
+    event_count: Number(f.eventCount) || 0,
+    last_sync: f.lastSync || null,
+    last_status: f.lastStatus || 'never',
+    last_error: f.lastError || '',
+  };
+}
+
+export const icalRemote = {
+  /**
+   * Ambil semua feed milik pengguna. Mengembalikan array (kosong bila
+   * tidak ada), atau melempar Error bila koneksi gagal.
+   */
+  async pull() {
+    const { data, error } = await supabase.from('ical_feeds').select('*');
+    if (error) throw new Error(error.message);
+    return data.map(feedFromDb);
+  },
+
+  /**
+   * Dorong seluruh daftar feed lokal: upsert berdasarkan id, dan hapus
+   * baris database yang sudah tidak ada di daftar lokal (sinkron hapus).
+   */
+  async pushAll(feeds) {
+    const daftar = Array.isArray(feeds) ? feeds : [];
+    const { data: ada, error: errAda } = await supabase.from('ical_feeds').select('id');
+    if (errAda) throw new Error(errAda.message);
+    const lokal = new Set(daftar.map((f) => String(f.id)));
+    const hapus = (ada || []).map((r) => r.id).filter((id) => !lokal.has(String(id)));
+    if (hapus.length) {
+      const { error } = await supabase.from('ical_feeds').delete().in('id', hapus);
+      if (error) throw new Error(error.message);
+    }
+    if (!daftar.length) return { upserted: 0, deleted: hapus.length };
+    const baris = daftar.map(feedToDb);
+    const { error } = await supabase.from('ical_feeds').upsert(baris, { onConflict: 'id' });
+    if (error) throw new Error(error.message);
+    return { upserted: baris.length, deleted: hapus.length };
+  },
+};

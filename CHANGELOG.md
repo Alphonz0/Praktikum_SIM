@@ -1,5 +1,16 @@
 # CHANGELOG — StaySync
 
+## 2026-12-12 (lanjutan 2) — Adapter iCal + ops tables + perbaikan tooling
+- chore(db): migrasi `0003_operations_compat.sql` — staff_members, housekeeping_tasks/logs,
+  one_time_orders (pola owner_id, kompatibel app.sql; tanpa duplikasi reservations/payments)
+- chore(db): migrasi `0004_ical_text_ids.sql` — id ical_feeds/ical_sync_log/ical_export_tokens → text
+- feat(ical): `setPersistHook` di `ical-store.js`; `ical-sync.js` menarik feed dari Supabase saat
+  lokal kosong & mendorong setiap perubahan (`icalRemote.pushAll`: upsert + hapus-sync)
+- fix(tools): `check-ids.cjs` — allowlist id dinamis crud-kit (false positive marketing.js)
+- test: 50 node --test pass; check-ids/check-links lulus; E2E REST iCal (upsert/pull/delete) lulus;
+  server lokal 200 OK
+- docs: checkpoint diperbarui; blokir Edge Functions (butuh SUPABASE_ACCESS_TOKEN) terdokumentasi
+
 ## 2026-12-12 (lanjutan) — Skema aplikasi penuh aktif
 - chore(db): terapkan `app.sql` + `modules.sql` ke database aktif (13 tabel, RLS penuh)
 - test(e2e): alur store.js terverifikasi — RLS blokir anon, login, sync rooms (join room_types), CRUD reservasi, pushRemote upsert
@@ -7,10 +18,3 @@
 - deploy: produksi https://rumahteman.vercel.app memuat kredensial Supabase aktif
 
 ## 2026-12-12 — Supabase aktif + CRUD kamar ke database
-- fix(config): ganti project Supabase mati (`puqiasyzpezccvpitgxj`) → aktif (`kfvekizmygcpkajaarmn`, via Vercel Marketplace)
-- feat(db): modul `web/js/db.js` — sesi auth + CRUD tabel rooms + pemetaan status
-- feat(rooms): modul Kelola Kamar tersimpan ke Supabase saat login; fallback prototipe localStorage
-- chore(db): migrasi `supabase/migrations/0002_rooms_attributes.sql` (kolom capacity/price_idr, seed properti/3 tipe kamar/4 kamar)
-- chore(auth): buat user admin `admin@rumahteman.com` (email dikonfirmasi via SQL)
-- test: 44 uji iCal lulus; check-ids & check-links lulus; E2E CRUD+RLS via REST lulus
-- docs: AUDIT_REPORT.md, PROGRESS.md, HANDOFF.md, CHANGELOG.md

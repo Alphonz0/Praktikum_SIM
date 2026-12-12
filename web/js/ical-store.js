@@ -92,7 +92,21 @@ function writeJson(key, value) {
       window.dispatchEvent(new CustomEvent('staysync:changed', { detail: { key: key, source: 'ical' } }));
     }
   } catch (e) { /* abaikan di luar browser */ }
+  /* Hook persist (dipasang db.js): dorong perubahan ke Supabase secara
+     fire-and-forget; kegagalan jaringan tidak boleh mengganggu UI. */
+  if (hasil && persistHook) {
+    try { persistHook(key); } catch (e) { /* abaikan */ }
+  }
   return hasil;
+}
+
+/**
+ * Hook persist: dipasang lapisan database (db.js) saat pengguna login agar
+ * setiap penulisan feed ikut tersimpan ke Supabase.
+ */
+var persistHook = null;
+export function setPersistHook(fn) {
+  persistHook = typeof fn === 'function' ? fn : null;
 }
 
 /* ------------------------------------------------------------------ *
