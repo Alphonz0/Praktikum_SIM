@@ -1,0 +1,113 @@
+﻿<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FFFFFF"><title>Marketing | StaySync</title>
+<link rel="stylesheet" href="../css/reset.css">
+<link rel="stylesheet" href="../css/variables.css">
+<link rel="stylesheet" href="../css/typography.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/dashboard.css">
+<link rel="stylesheet" href="../css/marketing.css">
+<link rel="stylesheet" href="../css/responsive.css">
+<script src="../js/layout.js" defer></script>
+</head><body><a class="skip-link" href="#konten">Lewati ke konten</a>
+<div class="app"><button class="sidebar-scrim" type="button" data-sidebar-scrim aria-label="Tutup menu"></button>
+    <aside class="sidebar" data-layout-sidebar></aside>
+<div class="app__body"><header class="topbar" data-layout-topbar></header>
+<main class="main" id="konten"><div class="container">
+<div class="page-header">
+  <div>
+    <h1>Marketing &amp; Campaign</h1>
+    <p>Kelola campaign promosi, kode diskon, segmentasi pelanggan, dan analisis efektivitas.</p>
+  </div>
+  <div class="row-actions">
+    <button class="btn btn--primary" type="button" id="btn-add">Buat Campaign</button>
+    <button class="btn" type="button" id="btn-add-content">Tambah Konten</button>
+  </div>
+</div>
+
+<p class="text-muted" id="mkt-msg" role="status" aria-live="polite"></p>
+
+<div class="grid grid--4">
+  <div class="card stat"><span class="stat__label">Campaign Aktif</span><span class="metric" id="mkt-st-active">0</span><span class="stat__note" id="mkt-st-total">dari 0 campaign</span></div>
+  <div class="card stat"><span class="stat__label">Penggunaan Promo</span><span class="metric" id="mkt-st-usage">0</span><span class="stat__note">reservasi memakai kode</span></div>
+  <div class="card stat"><span class="stat__label">Pelanggan Pakai Promo</span><span class="metric" id="mkt-st-guests">0</span><span class="stat__note">tamu unik</span></div>
+  <div class="card stat"><span class="stat__label">Pendapatan Promo</span><span class="metric" id="mkt-st-rev">Rp0</span><span class="stat__note" id="mkt-st-disc">Diskon: Rp0</span></div>
+</div>
+
+<div class="table-wrap" id="promo-table-wrap">
+  <table class="table">
+    <caption class="text-muted" style="text-align:left;padding:8px 16px">Daftar campaign &amp; kode promo</caption>
+    <thead>
+      <tr>
+        <th scope="col">Campaign</th>
+        <th scope="col">Kode Promo</th>
+        <th scope="col">Diskon</th>
+        <th scope="col">Periode</th>
+        <th scope="col">Dipakai</th>
+        <th scope="col">Status</th>
+        <th scope="col">Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="promo-rows"></tbody>
+  </table>
+</div>
+<div class="empty" id="promo-empty" hidden><p>Belum ada campaign promosi.</p></div>
+
+<div class="pair">
+  <section class="card stack">
+    <div class="card__head">
+      <div>
+        <h2>Efektivitas Campaign</h2>
+        <p class="text-muted">Dihitung dari reservasi aktif yang menggunakan kode promo.</p>
+      </div>
+    </div>
+    <ul class="list" id="mkt-eff-list"></ul>
+  </section>
+
+  <section class="card stack">
+    <div class="card__head">
+      <div>
+        <h2>Segmentasi Pelanggan</h2>
+        <p class="text-muted">Berdasarkan riwayat reservasi &amp; Guest CRM.</p>
+      </div>
+      <div class="field" style="min-width:160px">
+        <label for="mkt-seg-filter" class="sr-only">Filter segmen</label>
+        <select class="input" id="mkt-seg-filter">
+          <option value="Semua">Semua segmen</option>
+          <option value="Aktif">Aktif</option>
+          <option value="Lama Tidak Reservasi">Lama Tidak Reservasi</option>
+          <option value="VIP / Loyal">VIP / Loyal</option>
+          <option value="Tamu Baru">Tamu Baru</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap" id="mkt-seg-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Pelanggan</th>
+            <th scope="col">Segmen</th>
+            <th scope="col">Menginap</th>
+            <th scope="col">Total Belanja</th>
+            <th scope="col">Terakhir</th>
+          </tr>
+        </thead>
+        <tbody id="mkt-seg-rows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="mkt-seg-empty" hidden><p>Tidak ada pelanggan pada segmen ini.</p></div>
+  </section>
+</div>
+
+<section class="stack">
+  <h2>Kalender konten minggu ini</h2>
+  <div class="week" id="content-week"></div>
+</section>
+<div><button class="btn" type="button" id="btn-reset">Kembalikan data contoh</button></div>
+</div></main></div></div>
+<script src="../js/crud-kit.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/marketing.js"></script>
+</body></html>

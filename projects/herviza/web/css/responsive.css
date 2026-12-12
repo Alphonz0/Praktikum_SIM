@@ -1,0 +1,108 @@
+﻿/* Responsif ΓÇö mobile-first. Titik uji: 375 / 768 / 1024 / 1440. */
+
+/* Tablet (640ΓÇô1023px): tabel tidak lagi terpotong ΓÇö kolom melipat
+   dan teks boleh menyusun ke bawah, jadi semua kolom terlihat tanpa
+   scroll horizontal yang sembunyi. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .table { min-width: 0; }
+  .table th, .table td { white-space: normal; }
+  .table .cell-actions { min-width: 52px; }
+  .table .row-actions { flex-wrap: wrap; justify-content: flex-start; }
+}
+
+/* Utility grid */
+@media (min-width: 768px) {
+  .grid--3, .grid--4, .grid--6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cards-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { padding: 20px; }
+}
+
+@media (min-width: 1024px) {
+  .grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid--6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid--4 .metric, .grid--6 .metric { font-size: 1.625rem; }
+  .filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .split { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .inbox { grid-template-columns: 300px minmax(0, 1fr) 280px; }
+}
+
+@media (min-width: 1280px) {
+  .grid--6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .grid--6 .metric { font-size: 1.25rem; }
+  .grid--6 .stat__note { font-size: .6875rem; }
+}
+
+/* Tablet: sedikit lebih rapat */
+@media (max-width: 767px) {
+  .table-toolbar { padding: 12px; }
+  .page-head { align-items: flex-start; }
+  .page-head__actions { width: 100%; }
+  .page-head__date { margin-left: auto; }
+}
+
+/* Layar sangat kecil (375px) */
+@media (max-width: 400px) {
+  .topbar { gap: 4px; padding: 0 10px; }
+  .topbar__right { gap: 0; }
+  .topbar__divider { margin: 0 2px; }
+  .account { padding: 4px; }
+  .search { margin-left: 0; }
+  .main { padding: 16px 12px 40px; }
+  .kpi__value { font-size: 1.5rem; }
+  .legend { gap: 4px 10px; }
+  .legend__item { font-size: .65625rem; }
+  .tl__tag { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: .001ms !important;
+    animation-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Pencarian menjadi ikon di layar kecil, melebar saat difokuskan */
+@media (max-width: 639px) {
+  .topbar__left { position: relative; }
+  .search {
+    flex: 0 0 40px;
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+    background: transparent;
+    border-color: transparent;
+  }
+  .search .search__icon { left: 50%; transform: translate(-50%, -50%); color: var(--text-muted); }
+  .search input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+  .search kbd { display: none; }
+  .search:focus-within {
+    position: absolute;
+    left: 40px;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: auto;
+    flex: 1 1 auto;
+    z-index: 5;
+    padding: 0 8px 0 38px;
+    background: var(--bg-surface);
+    border-color: var(--brand-400);
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+  .search:focus-within .search__icon { left: 12px; transform: translateY(-50%); }
+  .search:focus-within input { position: static; opacity: 1; cursor: text; }
+}
+
+@media print {
+  .sidebar, .topbar, .sidebar-scrim, .skip-link, .row-actions, .filters, .btn {
+    display: none !important;
+  }
+  .app { display: block; }
+  .main { padding: 0; }
+  .card, .table-wrap { box-shadow: none; break-inside: avoid; }
+}

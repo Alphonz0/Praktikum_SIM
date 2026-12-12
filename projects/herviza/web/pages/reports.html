@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FFFFFF"><title>Laporan | StaySync</title>
+<link rel="stylesheet" href="../css/reset.css">
+<link rel="stylesheet" href="../css/variables.css">
+<link rel="stylesheet" href="../css/typography.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/dashboard.css">
+<link rel="stylesheet" href="../css/responsive.css">
+<script src="../js/layout.js" defer></script>
+</head><body><a class="skip-link" href="#konten">Lewati ke konten</a>
+<div class="app"><button class="sidebar-scrim" type="button" data-sidebar-scrim aria-label="Tutup menu"></button>
+    <aside class="sidebar" data-layout-sidebar></aside>
+<div class="app__body"><header class="topbar" data-layout-topbar></header>
+<main class="main" id="konten"><div class="container">
+<div class="page-header">
+  <div>
+    <h1>Laporan Bisnis Terintegrasi</h1>
+    <p id="rep-subtitle">Laporan lintas modul yang sinkron dengan Business Insights.</p>
+  </div>
+  <div class="row-actions">
+    <button class="btn" type="button" id="btn-export-pdf">Ekspor PDF / Cetak</button>
+    <button class="btn btn--primary" type="button" id="btn-export-csv">Ekspor Excel (CSV)</button>
+  </div>
+</div>
+
+<div class="filters">
+  <div class="field">
+    <label for="rep-type">Jenis laporan</label>
+    <select class="input" id="rep-type">
+      <option value="reservations">1. Laporan Reservasi</option>
+      <option value="revenue">2. Laporan Pendapatan</option>
+      <option value="payments">3. Laporan Pembayaran</option>
+      <option value="rooms">4. Laporan Penggunaan Kamar</option>
+      <option value="customers">5. Laporan Pelanggan</option>
+      <option value="performance">6. Laporan Performa Bisnis</option>
+      <option value="campaigns">7. Laporan Promosi &amp; Campaign</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="rep-start">Dari tanggal</label>
+    <input class="input" id="rep-start" type="date">
+  </div>
+  <div class="field">
+    <label for="rep-end">Sampai tanggal</label>
+    <input class="input" id="rep-end" type="date">
+  </div>
+  <div class="field">
+    <label for="rep-status">Status reservasi</label>
+    <select class="input" id="rep-status">
+      <option value="Semua">Semua status</option>
+      <option value="Dikonfirmasi">Dikonfirmasi</option>
+      <option value="Check-in hari ini">Check-in hari ini</option>
+      <option value="Check-out hari ini">Check-out hari ini</option>
+      <option value="Menunggu">Menunggu</option>
+      <option value="Dibatalkan">Dibatalkan</option>
+    </select>
+  </div>
+</div>
+
+<p class="text-muted" id="rep-msg" role="status" aria-live="polite"></p>
+
+<div class="grid grid--4">
+  <div class="card stat"><span class="stat__label">Total Pendapatan</span><span class="metric" id="st-rev">Rp0</span><span class="stat__note" id="st-rev-note">-</span></div>
+  <div class="card stat"><span class="stat__label">Tingkat Hunian</span><span class="metric" id="st-occ">0%</span><span class="stat__note" id="st-res-note">0 reservasi</span></div>
+  <div class="card stat"><span class="stat__label">ADR</span><span class="metric" id="st-adr">Rp0</span><span class="stat__note">rata-rata harian</span></div>
+  <div class="card stat"><span class="stat__label">RevPAR</span><span class="metric" id="st-revpar">Rp0</span><span class="stat__note" id="st-pay-note">Pembayaran: Rp0</span></div>
+</div>
+
+<section class="card">
+  <h2 id="rep-chart-title">Tren Pendapatan 6 Bulan Terakhir</h2>
+  <div class="chart" id="rep-chart" role="img" aria-label="Grafik batang pendapatan bulanan"></div>
+  <div class="chart-labels" id="rep-labels"></div>
+</section>
+
+<div class="table-wrap" id="rep-table-wrap">
+  <table class="table">
+    <caption class="text-muted" id="rep-table-caption" style="text-align:left;padding:8px 16px">Rincian laporan</caption>
+    <thead id="rep-head"></thead>
+    <tbody id="rep-rows"></tbody>
+    <tfoot id="rep-foot"></tfoot>
+  </table>
+</div>
+<div class="empty" id="rep-empty" hidden><p>Tidak ada data untuk filter laporan ini.</p></div>
+</div></main></div></div>
+<script src="../js/crud-kit.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/reports.js"></script>
+</body></html>

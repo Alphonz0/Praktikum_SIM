@@ -1,0 +1,163 @@
+﻿<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FFFFFF"><title>Business Insights | StaySync</title>
+<link rel="stylesheet" href="../css/reset.css">
+<link rel="stylesheet" href="../css/variables.css">
+<link rel="stylesheet" href="../css/typography.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/dashboard.css">
+<link rel="stylesheet" href="../css/responsive.css">
+<script src="../js/layout.js" defer></script>
+</head><body><a class="skip-link" href="#konten">Lewati ke konten</a>
+<div class="app"><button class="sidebar-scrim" type="button" data-sidebar-scrim aria-label="Tutup menu"></button>
+    <aside class="sidebar" data-layout-sidebar></aside>
+<div class="app__body"><header class="topbar" data-layout-topbar></header>
+<main class="main" id="konten"><div class="container">
+<div class="page-header">
+  <div>
+    <h1>Business Insights</h1>
+    <p id="ins-subtitle">Dashboard Business Intelligence real-time dari data aktual properti.</p>
+  </div>
+  <div class="row-actions">
+    <button class="btn" type="button" id="ins-btn-refresh">Muat Ulang</button>
+    <a class="btn btn--primary" href="reports.html">Buka Laporan</a>
+  </div>
+</div>
+
+<div class="filters">
+  <div class="field">
+    <label for="ins-preset">Periode</label>
+    <select class="input" id="ins-preset">
+      <option value="month">Bulan ini</option>
+      <option value="7d">7 hari terakhir</option>
+      <option value="30d">30 hari terakhir</option>
+      <option value="6m">6 bulan terakhir</option>
+      <option value="year">Tahun ini</option>
+      <option value="custom">Rentang kustom</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="ins-start">Dari tanggal</label>
+    <input class="input" id="ins-start" type="date">
+  </div>
+  <div class="field">
+    <label for="ins-end">Sampai tanggal</label>
+    <input class="input" id="ins-end" type="date">
+  </div>
+  <div class="field">
+    <label for="ins-room">Tipe kamar</label>
+    <select class="input" id="ins-room">
+      <option value="Semua">Semua tipe kamar</option>
+      <option value="Standard">Standard</option>
+      <option value="Deluxe">Deluxe</option>
+      <option value="Family Suite">Family Suite</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="ins-gran">Grafik</label>
+    <select class="input" id="ins-gran">
+      <option value="daily">Harian (14 hari)</option>
+      <option value="monthly">Bulanan (6 bulan)</option>
+    </select>
+  </div>
+</div>
+
+<p class="text-muted" id="ins-msg" role="status" aria-live="polite"></p>
+<div class="card" id="ins-loading" hidden><p class="text-muted">Memuat metrik bisnisΓÇª</p></div>
+<div class="card" id="ins-error" hidden><p class="err" id="ins-error-text"></p></div>
+
+<div class="grid grid--3" id="ins-kpis">
+  <div class="card stat">
+    <span class="stat__label">Total Revenue</span>
+    <span class="metric" id="st-rev">Rp0</span>
+    <span class="stat__note" id="st-rev-growth">0% vs periode lalu</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__label">Total Reservations</span>
+    <span class="metric" id="st-res">0</span>
+    <span class="stat__note" id="st-res-growth">0% vs periode lalu</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__label">Occupancy Rate</span>
+    <span class="metric" id="st-occ">0%</span>
+    <span class="stat__note" id="st-occ-growth">0% vs periode lalu</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__label">Average Daily Revenue (ADR)</span>
+    <span class="metric" id="st-adr">Rp0</span>
+    <span class="stat__note" id="st-revpar-note">RevPAR: Rp0</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__label">Available Rooms</span>
+    <span class="metric" id="st-rooms">0</span>
+    <span class="stat__note" id="st-rooms-note">dari 0 kamar</span>
+  </div>
+  <div class="card stat">
+    <span class="stat__label">Cancelled Reservations</span>
+    <span class="metric" id="st-cancel">0</span>
+    <span class="stat__note" id="st-cancel-rate">Tingkat batal: 0%</span>
+  </div>
+</div>
+
+<div class="empty" id="ins-empty" hidden>
+  <p>Belum ada data reservasi pada periode dan filter yang dipilih.</p>
+</div>
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+  <section class="card">
+    <div class="card__head">
+      <h2 id="ins-rev-chart-title">Grafik Pendapatan</h2>
+      <span class="badge badge--neutral" id="ins-rev-chart-badge">Aktual</span>
+    </div>
+    <div class="chart" id="insights-rev-chart" role="img" aria-label="Grafik pendapatan"></div>
+    <div class="chart-labels" id="insights-rev-labels"></div>
+  </section>
+
+  <section class="card">
+    <div class="card__head">
+      <h2 id="ins-res-chart-title">Grafik Jumlah Reservasi</h2>
+      <span class="badge badge--info" id="ins-res-chart-badge">Aktual</span>
+    </div>
+    <div class="chart" id="insights-res-chart" role="img" aria-label="Grafik jumlah reservasi"></div>
+    <div class="chart-labels" id="insights-res-labels"></div>
+  </section>
+
+  <section class="card">
+    <div class="card__head">
+      <h2 id="ins-occ-chart-title">Grafik Tingkat Okupansi (%)</h2>
+      <span class="badge badge--success" id="ins-occ-chart-badge">%</span>
+    </div>
+    <div class="chart" id="insights-occ-chart" role="img" aria-label="Grafik tingkat okupansi"></div>
+    <div class="chart-labels" id="insights-occ-labels"></div>
+  </section>
+</div>
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+  <section class="card stack">
+    <h2>Perbandingan Periode Sebelumnya</h2>
+    <p class="text-muted" id="ins-cmp-range">-</p>
+    <ul class="list" id="ins-cmp-list"></ul>
+  </section>
+
+  <section class="card stack">
+    <h2>Distribusi Status Reservasi</h2>
+    <ul class="list" id="ins-status-list"></ul>
+  </section>
+
+  <section class="card stack">
+    <h2>Performa Kanal Pemesanan</h2>
+    <ul class="list" id="ins-channel-list"></ul>
+  </section>
+</div>
+
+<section class="card stack">
+  <h2>Analisis Performa Bisnis</h2>
+  <ul class="list" id="ins-analysis-list"></ul>
+</section>
+</div></main></div></div>
+<script src="../js/crud-kit.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/analytics.js"></script>
+<script src="../js/insights.js"></script>
+</body></html>
