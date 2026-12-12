@@ -102,9 +102,9 @@ Rincian aplikasi: [`web/README.md`](web/README.md).
 | Nama | NIM | Kontribusi utama |
 | :--- | :--- | :--- |
 | Aufa Nur Falah | 12010224130027 | Aplikasi StaySync: arsitektur, 20 halaman UI, modul integrasi iCal, Supabase + Edge Function, uji otomatis |
-| Holy Candlelin | 12010225140051 | Analisis kompetitor & matriks fitur SaaS channel manager |
+| Holy Candlelin | 12010225140051 | Analisis kompetitor & matriks fitur SaaS channel manager &  |
 | Hayfa Razi | 12010225140070 | Riset pasar homestay & strategi positioning |
-| Herviza Nafis | 12010225140095 | Riset harga & ekosistem OTA, analisis kompetitor lanjutan |
+| Herviza Nafis | 12010225140095 | Riset harga & ekosistem OTA, analisis kompetitor lanjutan, page marketing, page ai assistant, page insight page laporan |
 
 Pemetaan dokumen per anggota: [`docs/3-implementasi/kontribusi.md`](docs/3-implementasi/kontribusi.md).
 
