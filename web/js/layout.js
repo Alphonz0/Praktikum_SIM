@@ -439,7 +439,7 @@
         }
         reveal(demo);
         wireLogout(function () {
-          try { window.localStorage.removeItem(DEMO_KEY); } catch (e) { /* abaikan */ }
+          try { window.localStorage.removeItem(DEMO_KEY); window.localStorage.removeItem('staysync.demo'); } catch (e) { /* abaikan */ }
         });
       });
     }).catch(function () {
@@ -450,7 +450,7 @@
       }
       reveal(demo);
       wireLogout(function () {
-        try { window.localStorage.removeItem(DEMO_KEY); } catch (e) { /* abaikan */ }
+        try { window.localStorage.removeItem(DEMO_KEY); window.localStorage.removeItem('staysync.demo'); } catch (e) { /* abaikan */ }
       });
     });
   }

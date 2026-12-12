@@ -1,5 +1,13 @@
 # CHANGELOG — StaySync
 
+## 2026-12-12 (fix) — loop redirect setelah login
+- fix(auth): `auth.js` kini menyediakan API ter-normalisasi yang dipanggil `layout.js`
+  (`getActiveSession`, `subscribeAuthChange`) — sebelumnya tidak ada sehingga layout.js
+  selalu melempar error dan mengembalikan pengguna ke login walaupun login sukses
+- fix(auth): selaraskan penyimpanan mode demo dua format (`staysync.demo` + `staysync.auth.demo.v1`)
+- fix(layout): logout demo membersihkan kedua kunci demo
+- chore(auth): (dicoba) buat user `aufanoorfalah@gmail.com` — tertahan rate-limit 429 Supabase
+
 ## 2026-12-12 (lanjutan 2) — Adapter iCal + ops tables + perbaikan tooling
 - chore(db): migrasi `0003_operations_compat.sql` — staff_members, housekeeping_tasks/logs,
   one_time_orders (pola owner_id, kompatibel app.sql; tanpa duplikasi reservations/payments)
